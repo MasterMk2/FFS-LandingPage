@@ -85,10 +85,27 @@ def _sleep_items() -> list[dict]:
     ]
 
 
+def _zone_days() -> list[dict]:
+    """11/1 は中程度とピークあり、11/2 は軽いゾーンだけ、11/3 (今日) は途中で知らないキーつき。"""
+    return [
+        {"local_date": "2026-11-01",
+         "zones": {"LIGHT": 1100.0, "MODERATE": 30.0, "VIGOROUS": 0.0, "PEAK": 2.0}},
+        {"local_date": "2026-11-02",
+         "zones": {"LIGHT": 1200.0, "MODERATE": 0.0, "VIGOROUS": 0.0, "PEAK": 0.0}},
+        {"local_date": "2026-11-03",
+         "zones": {"LIGHT": 500.0, "MODERATE": 12.0, "VIGOROUS": 5.0, "PEAK": 0.0,
+                   "UNKNOWN": 7.0, "SOMETHING_NEW": 3.0}},
+    ]
+
+
 class FakeGhc:
-    def __init__(self, status: int = 200, body=None):
+    """zones=None はゾーンの口を持たない版の GHC (404)。list を渡すとその日次を返す。"""
+
+    def __init__(self, status: int = 200, body=None, zones=None, zones_status: int = 200):
         self.status = status
         self.body = body
+        self.zones = zones
+        self.zones_status = zones_status
         self.requests: list[httpx.Request] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -98,6 +115,13 @@ class FakeGhc:
         if self.body is not None:
             return httpx.Response(200, json=self.body)
         days = int(request.url.params["days"])
+        if request.url.path == "/api/zones/daily":
+            if self.zones_status != 200:
+                return httpx.Response(self.zones_status, text=UPSTREAM_MARKER)
+            if self.zones is None:
+                return httpx.Response(404)
+            return httpx.Response(200, json={"data_type": "time-in-heart-rate-zone",
+                                             "unit": "min", "days": self.zones})
         if request.url.path == "/api/summary":
             return httpx.Response(200, json=_summary(days))
         if request.url.path == "/api/points":
@@ -133,6 +157,13 @@ def dash_on(monkeypatch, login_on):
 @pytest.fixture
 def upstream(monkeypatch):
     fake = FakeGhc()
+    monkeypatch.setattr(ghc, "TRANSPORT", httpx.MockTransport(fake))
+    return fake
+
+
+@pytest.fixture
+def upstream_zones(monkeypatch):
+    fake = FakeGhc(zones=_zone_days())
     monkeypatch.setattr(ghc, "TRANSPORT", httpx.MockTransport(fake))
     return fake
 
@@ -207,7 +238,8 @@ def test_panel_is_private_and_sends_the_token_only_upstream(dash_on, upstream):
     assert res.headers["cache-control"] == "private, no-store"
     assert res.headers["x-robots-tag"] == "noindex, nofollow"
     assert GHC_TOKEN not in res.text
-    assert {r.url.path for r in upstream.requests} == {"/api/summary", "/api/points"}
+    assert {r.url.path for r in upstream.requests} == {
+        "/api/summary", "/api/points", "/api/zones/daily"}
     assert all(r.headers["authorization"] == f"Bearer {GHC_TOKEN}" for r in upstream.requests)
 
 
@@ -356,3 +388,117 @@ def test_caddy_keeps_the_machine_token_internal():
     # 既定の並びでは uri が respond より先に走るので、route の中でこの順に書いてあること。
     assert (block.index("route {") < block.index("respond @ghc_token 403")
             < block.index("uri query -token") < block.index("reverse_proxy "))
+
+
+# --- 心拍ゾーン -----------------------------------------------------------------
+
+ZONES_TITLE = "心拍ゾーン別の滞在時間"
+
+
+def test_zone_chart_stacks_moderate_and_above(dash_on, upstream_zones):
+    html = _panel(7).text
+    assert ZONES_TITLE in html
+    assert "中程度以上。軽いゾーンは表に" in html
+    for cls in ("hd-zn-moderate", "hd-zn-vigorous", "hd-zn-peak"):
+        assert f'class="hd-seg {cls}"' in html
+    # 吹き出し: ある日は内訳、軽いゾーンだけの日はその旨、記録の無い日は「記録なし」。
+    assert 'data-d="11/1 (日)" data-v="中程度 30分\nピーク 2分"' in html
+    assert 'data-d="11/2 (月)" data-v="中程度以上の記録なし"' in html
+    assert 'data-d="10/31 (土)" data-v="記録なし"' in html
+    # 「軽い」は図に積まず、表にだけ載せる (安静時を含むと分かる列名で)。
+    assert "hd-zn-light" not in html
+    assert "軽い (安静時を含む)" in html
+    assert "18時間20分" in html                     # 11/1 の軽いゾーン 1,100 分
+    # GHC が返す知らないキーは読み飛ばす。
+    assert "UNKNOWN" not in html and "SOMETHING_NEW" not in html
+
+
+def test_zone_request_carries_the_token_and_the_range(dash_on, upstream_zones):
+    _panel(90)
+    (req,) = [r for r in upstream_zones.requests if r.url.path == "/api/zones/daily"]
+    assert req.headers["authorization"] == f"Bearer {GHC_TOKEN}"
+    assert req.url.params["days"] == "90"
+
+
+def test_todays_zone_minutes_are_marked_without_changing_the_colour(dash_on, upstream_zones):
+    html = _panel(7).text
+    # 今日ぶんは途中。濃淡は負荷の強さに使っているので、色ではなく文字で示す。
+    assert 'data-d="11/3 (火)" data-v="中程度 12分\n激しい 5分\n今日は途中経過"' in html
+    block = html.split(ZONES_TITLE, 1)[1].split("</h4>", 1)[0]
+    assert "今日 (途中)" in block
+    assert "hd-seg--partial" not in html
+    assert ">12分*<" in html                        # 表では * を付ける
+
+
+def test_zone_axis_is_scaled_by_what_is_stacked_not_by_the_light_zone():
+    dates = [TODAY - timedelta(days=1), TODAY]
+    by_date = health_dash._zones_by_date([
+        {"local_date": dates[0].isoformat(),
+         "zones": {"LIGHT": 1100.0, "MODERATE": 30.0, "VIGOROUS": 0.0, "PEAK": 2.0}},
+    ])
+    info = health_dash._zone_chart(by_date, dates, TODAY, "ja")
+    assert info["chart"].vmax == 40.0               # 32 分 → 10 分刻みの 40 分 (1,100 分ではない)
+    assert [g["label"] for g in info["grid"]] == ["10分", "20分", "30分", "40分"]
+    assert [l["k"] for l in info["legend"]] == ["moderate", "peak"]
+    assert info["partial_today"] is False
+
+
+@pytest.mark.parametrize(
+    ("vmax", "step"),
+    [(3, 5), (22, 5), (35, 10), (70, 15), (100, 30), (200, 60), (470, 120), (2000, 240)],
+)
+def test_zone_grid_step_keeps_the_gridlines_few(vmax, step):
+    assert health_dash._zone_step(vmax) == step
+
+
+def test_zone_axis_uses_hours_for_long_days():
+    assert health_dash._fmt_axis_minutes(120, 60, "ja") == "2時間"
+    assert health_dash._fmt_axis_minutes(30, 15, "en") == "30m"
+
+
+def test_ghc_without_the_zone_endpoint_shows_no_zone_block(dash_on, upstream):
+    # 口を持たない版の GHC (404)。図も注記も出さず、ほかは今までどおり。
+    html = _panel().text
+    assert ZONES_TITLE not in html
+    assert "取得できませんでした" not in html
+    assert "歩数" in html and "安静時心拍数" in html
+    assert "軽い (安静時を含む)" not in html
+
+
+def test_zone_failure_keeps_the_rest_and_is_not_cached(dash_on, monkeypatch):
+    fake = FakeGhc(zones_status=500)
+    monkeypatch.setattr(ghc, "TRANSPORT", httpx.MockTransport(fake))
+    html = _panel().text
+    assert "心拍ゾーン別の内訳を取得できませんでした" in html
+    assert "記録を取得できませんでした" not in html     # 全体は失敗扱いにしない
+    assert "歩数" in html and "睡眠ステージの内訳" in html
+    assert UPSTREAM_MARKER not in html
+    # 取り損ねた結果は持たない。次に開いたときに取り直す。
+    n = len(fake.requests)
+    _panel()
+    assert len(fake.requests) == 2 * n
+
+
+def test_zone_shape_error_is_a_zone_failure_only(dash_on, monkeypatch):
+    fake = FakeGhc(zones={"not": "a list"})
+    monkeypatch.setattr(ghc, "TRANSPORT", httpx.MockTransport(fake))
+    html = _panel().text
+    assert "心拍ゾーン別の内訳を取得できませんでした" in html
+    assert "歩数" in html
+
+
+def test_zone_block_says_so_when_nothing_is_moderate_or_above(dash_on, monkeypatch):
+    zones = [{"local_date": TODAY.isoformat(), "zones": {"LIGHT": 600.0}}]
+    monkeypatch.setattr(ghc, "TRANSPORT", httpx.MockTransport(FakeGhc(zones=zones)))
+    html = _panel(7).text
+    assert ZONES_TITLE in html
+    assert "この期間に、中程度以上の記録はありません。" in html
+    assert 'class="hd-seg hd-zn-' not in html
+
+
+def test_zone_labels_in_english(dash_on, upstream_zones):
+    html = _panel(7, lang="en").text
+    assert "Time in heart rate zones" in html
+    assert "Moderate 30m" in html
+    assert "Light (incl. rest)" in html
+    assert "中程度" not in html

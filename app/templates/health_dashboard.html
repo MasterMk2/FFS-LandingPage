@@ -7,6 +7,38 @@
   <rect class="hd-hit" x="{{ c.x }}" y="0" width="{{ c.w }}" height="{{ h }}" data-d="{{ c.d }}" data-v="{{ c.v }}"/>
   {%- endfor %}
 {%- endmacro %}
+{# 日ごとの内訳の積み上げ図 (睡眠ステージ、心拍ゾーン)。prefix は配色のクラス (hd-st- / hd-zn-)。 #}
+{% macro stack(info, title, prefix, note='', chip='') -%}
+    {% set c = info.chart %}
+    <div class="hd-big">
+      <div class="hd-big-head">
+        <h4>{{ title }}{% if note %} <span class="hd-big-note">{{ note }}</span>{% endif %}{% if chip %}<span class="hd-asof hd-asof--partial">{{ chip }}</span>{% endif %}</h4>
+        <ul class="hd-legend">
+          {%- for l in info.legend %}
+          <li><span class="hd-swatch {{ prefix }}{{ l.k }}"></span>{{ l.label }}</li>
+          {%- endfor %}
+        </ul>
+      </div>
+      <div class="hd-big-plot">
+        <svg viewBox="0 0 {{ c.w }} {{ c.h }}" preserveAspectRatio="none" role="img" aria-label="{{ title }} {{ d.x_start }}–{{ d.x_end }}">
+          {%- for gl in c.grid %}
+          <line class="hd-grid" x1="0" y1="{{ gl.y }}" x2="{{ c.w }}" y2="{{ gl.y }}"/>
+          {%- endfor %}
+          <line class="hd-base" x1="0" y1="{{ c.h }}" x2="{{ c.w }}" y2="{{ c.h }}"/>
+          {%- for s in c.segs %}
+          <rect class="hd-seg {{ prefix }}{{ info.order[s.k] }}" x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="{{ s.h }}"/>
+          {%- endfor %}
+          {{ hits(info.hits, c.h) }}
+        </svg>
+        <div class="hd-ylabels" aria-hidden="true">
+          {%- for gl in info.grid %}
+          <span style="top:{{ gl.top }}%">{{ gl.label }}</span>
+          {%- endfor %}
+        </div>
+      </div>
+      <div class="hd-x hd-x--big"><span>{{ d.x_start }}</span><span>{{ d.x_end }}</span></div>
+    </div>
+{%- endmacro %}
 {% if error %}
   <p class="error">{{ t('hd_failed') }} <span class="hd-err-kind">({{ error }})</span></p>
 {% else %}
@@ -78,35 +110,7 @@
 
     {% if g.sleep %}
     {% if g.sleep.stages.has_data %}
-    {% set c = g.sleep.stages.chart %}
-    <div class="hd-big">
-      <div class="hd-big-head">
-        <h4>{{ t('hd_stages_title') }}</h4>
-        <ul class="hd-legend">
-          {%- for l in g.sleep.stages.legend %}
-          <li><span class="hd-swatch hd-st-{{ l.k }}"></span>{{ l.label }}</li>
-          {%- endfor %}
-        </ul>
-      </div>
-      <div class="hd-big-plot">
-        <svg viewBox="0 0 {{ c.w }} {{ c.h }}" preserveAspectRatio="none" role="img" aria-label="{{ t('hd_stages_title') }} {{ d.x_start }}–{{ d.x_end }}">
-          {%- for gl in c.grid %}
-          <line class="hd-grid" x1="0" y1="{{ gl.y }}" x2="{{ c.w }}" y2="{{ gl.y }}"/>
-          {%- endfor %}
-          <line class="hd-base" x1="0" y1="{{ c.h }}" x2="{{ c.w }}" y2="{{ c.h }}"/>
-          {%- for s in c.segs %}
-          <rect class="hd-seg hd-st-{{ g.sleep.stages.order[s.k] }}" x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="{{ s.h }}"/>
-          {%- endfor %}
-          {{ hits(g.sleep.stages.hits, c.h) }}
-        </svg>
-        <div class="hd-ylabels" aria-hidden="true">
-          {%- for gl in g.sleep.stages.grid %}
-          <span style="top:{{ gl.top }}%">{{ gl.label }}</span>
-          {%- endfor %}
-        </div>
-      </div>
-      <div class="hd-x hd-x--big"><span>{{ d.x_start }}</span><span>{{ d.x_end }}</span></div>
-    </div>
+    {{ stack(g.sleep.stages, t('hd_stages_title'), 'hd-st-') }}
     {% endif %}
 
     {% if g.sleep.schedule.has_data %}
@@ -134,6 +138,23 @@
       <div class="hd-x hd-x--big"><span>{{ d.x_start }}</span><span>{{ d.x_end }}</span></div>
     </div>
     {% endif %}
+    {% endif %}
+
+    {% if g.zones %}
+    {% if g.zones.has_data %}
+    {{ stack(g.zones, t('hd_zones_title'), 'hd-zn-', note=t('hd_zones_note'),
+             chip=t('hd_asof_partial') if g.zones.partial_today else '') }}
+    {% else %}
+    <div class="hd-big">
+      <div class="hd-big-head"><h4>{{ t('hd_zones_title') }}</h4></div>
+      <p class="hd-note">{{ t('hd_zones_empty') }}</p>
+    </div>
+    {% endif %}
+    {% elif g.zones_failed %}
+    <div class="hd-big">
+      <div class="hd-big-head"><h4>{{ t('hd_zones_title') }}</h4></div>
+      <p class="hd-note">{{ t('hd_zones_failed') }}</p>
+    </div>
     {% endif %}
 
     <details class="hd-table">

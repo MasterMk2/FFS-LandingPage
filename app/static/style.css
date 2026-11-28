@@ -55,6 +55,8 @@
   /* 睡眠ステージ (覚醒 → レム → 浅い → 深い)。1 色相の濃淡で、深いほど地から遠い色。 */
   --hd-st-awake:#aaa4d5; --hd-st-rem:#857bbe; --hd-st-light:#6355a2; --hd-st-deep:#413275;
   --hd-st-unstaged:#9aa094;
+  /* 心拍ゾーン (中程度 → 激しい → ピーク)。心拍の赤の濃淡で、負荷が強いほど地から遠い色。 */
+  --hd-zn-moderate:#cd7b73; --hd-zn-vigorous:#a53d36; --hd-zn-peak:#66201b;
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -88,6 +90,7 @@
   --awake-rgb:131,171,138; --awake-fg:#83ab8a;
   --hd-st-awake:#585082; --hd-st-rem:#7a6fb1; --hd-st-light:#9d94d9; --hd-st-deep:#c9c3f6;
   --hd-st-unstaged:#6b6f76;
+  --hd-zn-moderate:#9b5650; --hd-zn-vigorous:#cf8d87; --hd-zn-peak:#f6d1cd;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -472,7 +475,8 @@ footer small{font-size:.75rem}
 .ph-footer{font-size:.75rem;color:var(--muted);text-align:right;margin-top:.85rem;opacity:.6}
 
 /* ── Health dashboard (/panel/health-dashboard、持ち主本人のログイン時だけ) ──
-   図の色は群ごとに 1 色 (--hd-c)。睡眠ステージだけは深さの順の 1 色相 4 段 (--hd-st-*)。 */
+   図の色は群ごとに 1 色 (--hd-c)。順序のある内訳だけは 1 色相の濃淡にする:
+   睡眠ステージは深さの順の 4 段 (--hd-st-*)、心拍ゾーンは負荷の順の 3 段 (--hd-zn-*)。 */
 .hd-g-activity{--hd-c:var(--chart-rx)}
 .hd-g-sleep{--hd-c:var(--sleep-fg)}
 .hd-g-heart{--hd-c:var(--hr)}
@@ -530,6 +534,10 @@ footer small{font-size:.75rem}
 .hd-st-rem{--c:var(--hd-st-rem)}
 .hd-st-awake{--c:var(--hd-st-awake)}
 .hd-st-unstaged{--c:var(--hd-st-unstaged)}
+.hd-zn-moderate{--c:var(--hd-zn-moderate)}
+.hd-zn-vigorous{--c:var(--hd-zn-vigorous)}
+.hd-zn-peak{--c:var(--hd-zn-peak)}
+.hd-big-head .hd-asof{margin-left:.35rem}
 .hd-seg{fill:var(--c)}
 .hd-span{fill:var(--hd-c)}
 .hd-table{margin-top:.75rem}

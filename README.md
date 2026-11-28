@@ -50,9 +50,9 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 ## 本人用ヘルスダッシュボード (/health)
 
 - **見える人**: データの持ち主本人 (`HEALTH_OWNER_DISCORD_ID`) が Discord でログインしているときだけ、`/health` の心拍パネルの下に出る。ほかの人には今までどおりで、`/panel/health-dashboard` は 404 を返す (その環境で有効にしているかどうかも知らせない)。ログインは `/rewards` のボタンから行う。
-- **データ**: 姉妹 repo GoogleHealthCollector の認証付き API (`/api/summary` と `/api/points?type=sleep`) を、サイト側が Bearer トークン付きで読む (`app/ghc.py`)。同じ期間は 120 秒だけメモリに持つ。GoogleHealthCollector の公開 API (`GHC_PUBLIC_TYPES`) は広げていないので、認証なしで取れるのは引き続き心拍だけ。
-- **内容**: 活動 (歩数・距離・消費カロリーなど)、睡眠 (時間・ステージ内訳・就寝と起床)、心臓の指標 (安静時心拍・HRV など)、体の計測値 (SpO2・呼吸数・皮膚温・体重・体脂肪率)。期間は 7 / 30 / 90 日。組み立ては `app/health_dash.py`、図は `app/charts.py`。
-- **表示の決めごと**: 歩数のように 1 日かけて積み上がる値は今日ぶんを「途中」と示し、平均・最小・最大から外す。期間内に記録が無い指標は値を出さず、最後の記録日だけを添える。
+- **データ**: 姉妹 repo GoogleHealthCollector の認証付き API (`/api/summary`、`/api/points?type=sleep`、`/api/zones/daily`) を、サイト側が Bearer トークン付きで読む (`app/ghc.py`)。`/api/zones/daily` は後から足された口で、持たない版の GoogleHealthCollector (404) ではゾーンの図を出さないだけで、ほかは今までどおり動く。この口だけが失敗したときは、ほかの群を出したまま注記を出す。同じ期間は 120 秒だけメモリに持つ。GoogleHealthCollector の公開 API (`GHC_PUBLIC_TYPES`) は広げていないので、認証なしで取れるのは引き続き心拍だけ。
+- **内容**: 活動 (歩数・距離・消費カロリーなど)、睡眠 (時間・ステージ内訳・就寝と起床)、心臓の指標 (安静時心拍・HRV・心拍ゾーン別の滞在時間など)、体の計測値 (SpO2・呼吸数・皮膚温・体重・体脂肪率)。期間は 7 / 30 / 90 日。組み立ては `app/health_dash.py`、図は `app/charts.py`。
+- **表示の決めごと**: 歩数のように 1 日かけて積み上がる値は今日ぶんを「途中」と示し、平均・最小・最大から外す。期間内に記録が無い指標は値を出さず、最後の記録日だけを添える。心拍ゾーンの図に積むのは「中程度」以上だけで、安静時を含む「軽い」は表にだけ載せる (積むとほかが見えなくなる)。ゾーンの色は負荷の順の濃淡なので、今日ぶんが途中であることは色でなく、見出しの印・吹き出し・表の `*` で示す。
 - **無効化**: `GHC_BASE_URL` / `GHC_AUTH_TOKEN` (32 文字以上) / `HEALTH_OWNER_DISCORD_ID` のどれかが欠けるか、Discord ログインが無効なら、枠ごと出ない。
 - **トークンの届く範囲**: `GHC_AUTH_TOKEN` は GoogleHealthCollector の全データを読めるので、内部ネットワーク専用にしている。外向きの `/health/v2/` では、Caddy が `?token=` 付きの要求を 403 で返し、`Authorization` ヘッダを取り除く (`caddy/Caddyfile`)。外からの入口はパスワードのログインだけで、サイトは Caddy を通らず `GHC_BASE_URL` へ直接つなぐ。
 - **テスト**: `tests/test_health_dashboard.py`。GoogleHealthCollector は `ghc.TRANSPORT` を MockTransport に差し替えて偽装し、値はすべて合成したものを使う。

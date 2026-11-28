@@ -80,6 +80,12 @@ services:
       FITBIT_CLIENT_SECRET: "${FITBIT_CLIENT_SECRET:-}"
       FITBIT_REFRESH_TOKEN: "${FITBIT_REFRESH_TOKEN:-}"
       FITBIT_TOKEN_FILE: "/data/fitbit_tokens.json"
+      # 本人用ヘルスダッシュボード (/health、持ち主のログイン時だけ出る)。
+      # 3 つすべて揃い、Discord ログインも有効なときだけ動く。値は .env で設定する。
+      # GHC は姉妹 repo の GoogleHealthCollector (同じ dcs_network 上にいる)。
+      GHC_BASE_URL: "${GHC_BASE_URL:-}"
+      GHC_AUTH_TOKEN: "${GHC_AUTH_TOKEN:-}"
+      HEALTH_OWNER_DISCORD_ID: "${HEALTH_OWNER_DISCORD_ID:-}"
     volumes:
       # ホストリソース監視用。read-only で /proc だけ露出 (/sys や / は不要)。
       - /proc:/host/proc:ro

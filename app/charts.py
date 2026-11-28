@@ -147,3 +147,209 @@ def sparkline_pair(a: list[float], b: list[float]) -> tuple[Spark, Spark]:
         return Spark(), Spark()
     vmin, vmax = min(combined), max(combined)
     return _build_spark(a, vmin, vmax), _build_spark(b, vmin, vmax)
+
+
+# ── 日次ダッシュボード (/panel/health-dashboard) ─────────────────────────────
+# 1 日 1 スロットの小さな図。x は日付の並び、値の無い日は None で渡す。
+# 縦横同じ比率で拡大縮小する前提 (preserveAspectRatio 既定) で、座標は viewBox の px。
+
+DAY_W = 300
+DAY_H = 64
+BIG_W = 720
+BIG_H = 150
+_BAR_MAX_W = 24.0
+_LINE_MARGIN = 6.0  # 端の点 (半径 4) が上下で切れないための余白
+
+
+@dataclass
+class DayChart:
+    w: int = DAY_W
+    h: int = DAY_H
+    bars: list = field(default_factory=list)   # [{d, partial}] 棒 (上端だけ丸める)
+    path: str = ""                             # 折れ線
+    dots: list = field(default_factory=list)   # 前後とつながらない点 [{x, y}]
+    end: dict | None = None                    # 最新の点 {x, y}
+    slot: float = 0.0                          # 1 日ぶんの幅
+    n: int = 0                                 # 値のある日数
+
+
+def _bar_path(x: float, y: float, w: float, base: float) -> str:
+    """上端 (データ側) だけ丸め、基線側は角のままの棒。細い棒は丸めない。"""
+    r = min(4.0, w / 2, base - y) if w >= 6 else 0.0
+    if r <= 0:
+        return f"M {x:.1f} {base:.1f} V {y:.1f} H {x + w:.1f} V {base:.1f} Z"
+    return (
+        f"M {x:.1f} {base:.1f} V {y + r:.1f} Q {x:.1f} {y:.1f} {x + r:.1f} {y:.1f} "
+        f"H {x + w - r:.1f} Q {x + w:.1f} {y:.1f} {x + w:.1f} {y + r:.1f} V {base:.1f} Z"
+    )
+
+
+def _bar_geometry(n: int, w: int) -> tuple[float, float]:
+    slot = w / max(n, 1)
+    return slot, min(_BAR_MAX_W, max(1.0, slot * 0.72))
+
+
+def build_day_bars(
+    values: list, partial_last: bool = False, w: int = DAY_W, h: int = DAY_H
+) -> DayChart:
+    """日ごとの合計を 0 起点の棒にする。partial_last は末尾 (今日) が途中値のとき。"""
+    present = [v for v in values if v is not None]
+    chart = DayChart(w=w, h=h, n=len(present))
+    if not values:
+        return chart
+    slot, bar_w = _bar_geometry(len(values), w)
+    chart.slot = slot
+    vmax = max(present, default=0.0)
+    if vmax <= 0:
+        return chart
+    scale = (h - 2) / vmax  # 最大の棒の上に 2px 空ける
+    last = len(values) - 1
+    for i, v in enumerate(values):
+        if v is None or v <= 0:
+            continue
+        bar_h = max(1.0, v * scale)
+        x = i * slot + (slot - bar_w) / 2
+        chart.bars.append({
+            "d": _bar_path(x, h - bar_h, bar_w, float(h)),
+            "partial": partial_last and i == last,
+        })
+    return chart
+
+
+def build_day_line(
+    values: list, connect_gap: int = 3, w: int = DAY_W, h: int = DAY_H
+) -> DayChart:
+    """日ごとの測定値を折れ線にする。縦軸は値の範囲に合わせる (0 起点にしない)。
+
+    connect_gap 日を超えて空いたところは線を切る。前後とつながらない点は点で描く。
+    """
+    present = [v for v in values if v is not None]
+    chart = DayChart(w=w, h=h, n=len(present))
+    if not values:
+        return chart
+    slot = w / len(values)
+    chart.slot = slot
+    if not present:
+        return chart
+    lo, hi = min(present), max(present)
+    if hi == lo:
+        lo, hi = lo - 1.0, hi + 1.0
+    usable = h - 2 * _LINE_MARGIN
+
+    def xy(i: int, v: float) -> tuple[float, float]:
+        return i * slot + slot / 2, _LINE_MARGIN + (hi - v) / (hi - lo) * usable
+
+    runs: list[list[tuple[float, float]]] = []
+    prev_i: int | None = None
+    for i, v in enumerate(values):
+        if v is None:
+            continue
+        if prev_i is None or i - prev_i > connect_gap:
+            runs.append([])
+        runs[-1].append(xy(i, v))
+        prev_i = i
+
+    parts: list[str] = []
+    for run in runs:
+        if len(run) == 1:
+            chart.dots.append({"x": round(run[0][0], 1), "y": round(run[0][1], 1)})
+            continue
+        parts.append("M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in run))
+    chart.path = " ".join(parts)
+    ex, ey = runs[-1][-1]
+    chart.end = {"x": round(ex, 1), "y": round(ey, 1)}
+    return chart
+
+
+@dataclass
+class StackChart:
+    w: int = BIG_W
+    h: int = BIG_H
+    segs: list = field(default_factory=list)   # [{x, y, w, h, k}] k は積む順の番号
+    grid: list = field(default_factory=list)   # [{y, label}] 目盛り
+    slot: float = 0.0
+    vmax: float = 0.0
+
+
+def build_stage_stack(
+    rows: list, step: float, w: int = BIG_W, h: int = BIG_H
+) -> StackChart:
+    """日ごとの内訳を積み上げ棒にする。rows の各要素は下から積む順の値の list (無い日は None)。
+
+    step は目盛りの間隔 (値と同じ単位)。区切りは枠線でなく 1px の隙間で表す。
+    """
+    chart = StackChart(w=w, h=h)
+    if not rows:
+        return chart
+    slot, bar_w = _bar_geometry(len(rows), w)
+    chart.slot = slot
+    totals = [sum(r) for r in rows if r]
+    vmax = max(totals, default=0.0)
+    if vmax <= 0:
+        return chart
+    # 上端を目盛りに揃える (最大値のすぐ上の step の倍数)。
+    top = step * max(1, -(-vmax // step))
+    chart.vmax = top
+    scale = (h - 2) / top
+    for i, row in enumerate(rows):
+        if not row:
+            continue
+        x = i * slot + (slot - bar_w) / 2
+        y = float(h)
+        for k, v in enumerate(row):
+            if v <= 0:
+                continue
+            seg_h = v * scale
+            y -= seg_h
+            gap = 1.0 if seg_h > 2 else 0.0
+            chart.segs.append({
+                "x": round(x, 1), "y": round(y + gap, 1),
+                "w": round(bar_w, 1), "h": round(seg_h - gap, 1), "k": k,
+            })
+    t = step
+    while t <= top:
+        chart.grid.append({"y": round(h - t * scale, 1), "v": t})
+        t += step
+    return chart
+
+
+@dataclass
+class SpanChart:
+    w: int = BIG_W
+    h: int = BIG_H
+    spans: list = field(default_factory=list)  # [{x, y, w, h}] 就寝〜起床の帯
+    grid: list = field(default_factory=list)   # [{y, v}] v は時間数 (両端を含む)
+    slot: float = 0.0
+
+
+def build_span_chart(
+    spans: list, axis_start: float, axis_end: float, grid_every: float = 3.0,
+    w: int = BIG_W, h: int = BIG_H,
+) -> SpanChart:
+    """日ごとの区間 (時間数の (start, end)。無い日は None) を縦の帯にする。
+
+    上が axis_start、下が axis_end。軸からはみ出す分は端で切る。
+    """
+    chart = SpanChart(w=w, h=h)
+    if not spans or axis_end <= axis_start:
+        return chart
+    slot, bar_w = _bar_geometry(len(spans), w)
+    chart.slot = slot
+    scale = h / (axis_end - axis_start)
+    for i, span in enumerate(spans):
+        if not span:
+            continue
+        start = max(axis_start, min(axis_end, span[0]))
+        end = max(axis_start, min(axis_end, span[1]))
+        if end <= start:
+            continue
+        chart.spans.append({
+            "x": round(i * slot + (slot - bar_w) / 2, 1),
+            "y": round((start - axis_start) * scale, 1),
+            "w": round(bar_w, 1), "h": round(max(1.0, (end - start) * scale), 1),
+        })
+    t = axis_start
+    while t <= axis_end:
+        chart.grid.append({"y": round((t - axis_start) * scale, 1), "v": t})
+        t += grid_every
+    return chart

@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import auth, cache, db, dcssb, fitbit as _fitbit, i18n, points, sysmon, theme
+from . import auth, cache, db, dcssb, fitbit as _fitbit, ghc, health_dash, i18n, points, sysmon, theme
 
 logging.basicConfig(
     level=logging.INFO,
@@ -566,9 +566,54 @@ async def panel_servers(request: Request):
     )
 
 
+def _health_owner_config(request: Request) -> ghc.Config | None:
+    """本人用ダッシュボードを返してよいセッションなら GHC の設定を返す。
+
+    機能が無効 (env が揃わない、Discord ログインが無効) のときと、ログインしていない・
+    持ち主以外のセッションのときは None。
+    """
+    cfg = ghc.config()
+    auth_cfg = auth.config()
+    if cfg is None or auth_cfg is None:
+        return None
+    uid = auth.read_session(auth_cfg, request.cookies.get(auth.SESSION_COOKIE))
+    return cfg if ghc.is_owner(cfg, uid) else None
+
+
 @app.get("/health", response_class=HTMLResponse)
 async def health_page(request: Request):
-    return render(request, "health.html")
+    owner = _health_owner_config(request) is not None
+    resp = render(request, "health.html", {
+        "show_dash": owner,
+        "dash_days": health_dash.normalize_days(request.query_params.get("days")),
+    })
+    # ダッシュボードの枠は Cookie で出し分けるので、共有キャッシュに載せない。
+    resp.headers["Vary"] = "Cookie"
+    if owner:
+        resp.headers["Cache-Control"] = "private, no-store"
+    return resp
+
+
+@app.get("/panel/health-dashboard", response_class=HTMLResponse)
+async def panel_health_dashboard(request: Request):
+    # 持ち主本人以外には 404 を返す (この環境で有効にしているかどうかも知らせない)。
+    cfg = _health_owner_config(request)
+    if cfg is None:
+        raise HTTPException(404)
+    lang = i18n.resolve_lang(request)
+    days = health_dash.normalize_days(request.query_params.get("days"))
+    ctx: dict = {"d": None, "error": None}
+    try:
+        ctx["d"] = health_dash.build(await ghc.fetch(cfg, days), days, lang)
+    except Exception as e:
+        # 画面には分類だけ出す (上流の URL や応答本文を出さない)。詳細はログに残す。
+        log.exception("health dashboard: failed to load")
+        ctx["error"] = cache.public_error(e)
+    resp = render(request, "health_dashboard.html", ctx)
+    resp.headers["Cache-Control"] = "private, no-store"
+    resp.headers["Vary"] = "Cookie"
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
 
 
 @app.get("/panel/fitbit", response_class=HTMLResponse)

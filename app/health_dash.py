@@ -8,6 +8,8 @@
   の計算から外す (途中の値が混ざると実際より低く見える)。
 - 窓の中に記録が無い指標は値を出さず、最後に記録のある日だけを添える
   (古い値を今日の値のように見せない)。
+- 睡眠時間のタイルは、ステージの図と同じ睡眠セッションから求める。GHC の日次集計は
+  セッションが後から更新されたときに古いまま残ることがあり、図と数字が食い違うため。
 """
 from __future__ import annotations
 
@@ -28,6 +30,8 @@ _FALLBACK_TZ = timezone(timedelta(hours=9))
 # 表示する範囲は記録に合わせて 3 時間刻みで決める (最大で前日 12:00〜当日 24:00)。
 _SCHEDULE_ORIGIN_HOUR = 18
 _SCHEDULE_STEP = 3.0
+_SCHEDULE_WIDE_STEP = 6.0       # 範囲がこれより広いときの刻み (3 時間刻みだと目盛りが重なる)
+_SCHEDULE_WIDE_SPAN = 18.0
 _SCHEDULE_MIN, _SCHEDULE_MAX = -6.0, 30.0
 _SCHEDULE_MIN_SPAN = 9.0
 
@@ -159,12 +163,15 @@ def _hits(dates: list[date], slot: float, texts: list[str | None], lang: str) ->
 
 # --- 1 指標のタイル -------------------------------------------------------------
 
-def _tile(metric: Metric, raw: dict, dates: list[date], today: date, lang: str) -> dict:
-    by_date: dict[str, float] = {}
-    for row in raw.get("recent") or []:
-        v = row.get(metric.agg) if isinstance(row, dict) else None
-        if isinstance(v, (int, float)) and not isinstance(v, bool) and row.get("local_date"):
-            by_date[str(row["local_date"])] = float(v) * metric.scale
+def _tile(metric: Metric, raw: dict, dates: list[date], today: date, lang: str,
+          by_date: dict[str, float] | None = None) -> dict:
+    """1 指標のタイル。by_date を渡すと、GHC の日次集計の代わりにその値 (日付 → 値) を使う。"""
+    if by_date is None:
+        by_date = {}
+        for row in raw.get("recent") or []:
+            v = row.get(metric.agg) if isinstance(row, dict) else None
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and row.get("local_date"):
+                by_date[str(row["local_date"])] = float(v) * metric.scale
     values = [by_date.get(d.isoformat()) for d in dates]
     idx = [i for i, v in enumerate(values) if v is not None]
     partial_last = bool(metric.partial_today and idx and dates[idx[-1]] == today)
@@ -247,7 +254,8 @@ def _local_time(raw: str | None, offset: str | None) -> datetime | None:
 
 
 def _sleep_by_date(items: list) -> dict[str, dict]:
-    """起きた日ごとに、ステージ別の分数 (全セッションの合計) と本睡眠の就寝・起床をまとめる。"""
+    """起きた日ごとに、ステージ別の分数と睡眠時間 (どちらも全セッションの合計)、
+    本睡眠の就寝・起床をまとめる。"""
     out: dict[str, dict] = {}
     for item in items:
         if not isinstance(item, dict):
@@ -256,13 +264,25 @@ def _sleep_by_date(items: list) -> dict[str, dict]:
         payload = item.get("payload")
         if not day or not isinstance(payload, dict):
             continue
-        entry = out.setdefault(str(day), {"stages": dict.fromkeys(_STAGE_KEYS, 0.0), "main": None})
+        entry = out.setdefault(
+            str(day), {"stages": dict.fromkeys(_STAGE_KEYS, 0.0), "asleep": 0.0, "main": None}
+        )
         summary = payload.get("summary") or {}
+        staged = 0.0
         for stage in summary.get("stagesSummary") or []:
             if not isinstance(stage, dict):
                 continue
             key = _STAGE_OF.get(str(stage.get("type") or "").upper(), "unstaged")
-            entry["stages"][key] += _num(stage.get("minutes"))
+            minutes = _num(stage.get("minutes"))
+            entry["stages"][key] += minutes
+            if key != "awake":
+                staged += minutes
+        # 睡眠時間は GHC が各セッションに付けた代表値 (覚醒を除く分数)。無ければステージの合計。
+        value = item.get("value")
+        entry["asleep"] += (
+            float(value) if isinstance(value, (int, float)) and not isinstance(value, bool)
+            else staged
+        )
 
         interval = payload.get("interval") or {}
         bed = _local_time(interval.get("startTime"), interval.get("startUtcOffset"))
@@ -283,24 +303,34 @@ def _fmt_hours(minutes: float, lang: str) -> str:
     return f"{h}時間" if lang == "ja" else f"{h}h"
 
 
-def _schedule_axis(spans: list) -> tuple[float, float]:
-    """就寝・起床の図の縦軸の範囲。記録が収まる 3 時間刻みの範囲にする。"""
+def _schedule_axis(spans: list) -> tuple[float, float, float]:
+    """就寝・起床の図の縦軸: (上端, 下端, 目盛りの刻み)。記録が収まる範囲にする。
+
+    ふだんは 3 時間刻み。昼寝ぐらいの時間帯まで広がる期間は 6 時間刻みに切り替える。
+    """
     present = [s for s in spans if s]
     if not present:
-        return 0.0, _SCHEDULE_MIN_SPAN
+        return 0.0, _SCHEDULE_MIN_SPAN, _SCHEDULE_STEP
+    first, last = min(s[0] for s in present), max(s[1] for s in present)
+
+    def bounds(step: float) -> tuple[float, float]:
+        return (max(_SCHEDULE_MIN, (first // step) * step),
+                min(_SCHEDULE_MAX, -((-last) // step) * step))
+
     step = _SCHEDULE_STEP
-    lo = max(_SCHEDULE_MIN, (min(s[0] for s in present) // step) * step)
-    hi = min(_SCHEDULE_MAX, -((-max(s[1] for s in present)) // step) * step)
+    lo, hi = bounds(step)
+    if hi - lo > _SCHEDULE_WIDE_SPAN:
+        step = _SCHEDULE_WIDE_STEP
+        lo, hi = bounds(step)
     while hi - lo < _SCHEDULE_MIN_SPAN:
         if hi < _SCHEDULE_MAX:
             hi += step
         else:
             lo -= step
-    return lo, hi
+    return lo, hi, step
 
 
-def _sleep_charts(items: list, dates: list[date], lang: str) -> dict:
-    by_date = _sleep_by_date(items)
+def _sleep_charts(by_date: dict[str, dict], dates: list[date], lang: str) -> dict:
     stage_rows: list = []
     stage_texts: list = []
     spans: list = []
@@ -341,8 +371,8 @@ def _sleep_charts(items: list, dates: list[date], lang: str) -> dict:
         table[d.isoformat()] = cell
 
     stack = charts.build_stage_stack(stage_rows, _STAGE_GRID_MIN)
-    axis_lo, axis_hi = _schedule_axis(spans)
-    sched = charts.build_span_chart(spans, axis_lo, axis_hi, grid_every=_SCHEDULE_STEP)
+    axis_lo, axis_hi, axis_step = _schedule_axis(spans)
+    sched = charts.build_span_chart(spans, axis_lo, axis_hi, grid_every=axis_step)
     used = [k for i, k in enumerate(_STAGE_KEYS) if any(r and r[i] > 0 for r in stage_rows)]
     return {
         "stages": {
@@ -407,14 +437,18 @@ def build(data: dict, days: int, lang: str) -> dict:
         t["key"]: t for t in summary.get("tiles") or [] if isinstance(t, dict) and t.get("key")
     }
 
+    sleep_by_date = _sleep_by_date(data.get("sleep") or [])
+    asleep = {day: entry["asleep"] for day, entry in sleep_by_date.items() if entry["asleep"] > 0}
+
     groups = []
     for group in GROUPS:
         # GHC が一度も収集していない指標 (summary に出てこない) はタイルごと出さない。
         tiles = [
-            _tile(m, raw_tiles[m.key], dates, today, lang)
+            _tile(m, raw_tiles[m.key], dates, today, lang,
+                  by_date=asleep if m.key == "sleep" else None)
             for m in METRICS if m.group == group and m.key in raw_tiles
         ]
-        sleep = _sleep_charts(data.get("sleep") or [], dates, lang) if group == "sleep" else None
+        sleep = _sleep_charts(sleep_by_date, dates, lang) if group == "sleep" else None
         if sleep is not None and not (sleep["stages"]["has_data"] or sleep["schedule"]["has_data"]):
             sleep = None
         if not tiles and sleep is None:

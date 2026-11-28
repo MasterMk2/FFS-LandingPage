@@ -49,6 +49,8 @@ def _summary(days: int) -> dict:
              "recent": _daily(days, lambda i: 58 + i % 3, skip=(last,))},
             # 窓の外で止まっている指標。
             {"key": "daily-vo2-max", "latest_time": "2026-07-05T15:00:00Z", "recent": []},
+            # 日次集計は空 (再計算漏れを模す)。値は睡眠セッションから出る。
+            {"key": "sleep", "latest_time": "2026-11-02T16:30:00Z", "recent": []},
             {"key": "weight", "latest_time": "2026-11-02T22:00:00Z",
              "recent": _daily(days, lambda i: 60.0 + i * 0.1, skip=tuple(range(1, last - 1)))},
             # ダッシュボードの対象にしていない型は無視される。
@@ -325,8 +327,18 @@ def test_span_chart_clips_to_the_axis():
 
 def test_schedule_axis_follows_the_records():
     # 前日 18:00 を 0 とした時間数。01:30〜08:00 に寝た日だけなら 0:00〜9:00 の範囲になる。
-    assert health_dash._schedule_axis([(7.5, 14.0), None]) == (6.0, 15.0)
+    assert health_dash._schedule_axis([(7.5, 14.0), None]) == (6.0, 15.0, 3.0)
     # 短い記録だけでも、最低 9 時間ぶんの軸を取る。
-    lo, hi = health_dash._schedule_axis([(8.0, 9.0)])
+    lo, hi, _ = health_dash._schedule_axis([(8.0, 9.0)])
     assert hi - lo == 9.0
-    assert health_dash._schedule_axis([None]) == (0.0, 9.0)
+    assert health_dash._schedule_axis([None]) == (0.0, 9.0, 3.0)
+    # 夜の睡眠と昼の睡眠が混ざって範囲が広がったら、6 時間刻みにして目盛りを減らす。
+    assert health_dash._schedule_axis([(7.5, 14.0), (17.0, 25.5)]) == (6.0, 30.0, 6.0)
+
+
+def test_sleep_tile_uses_the_same_sessions_as_the_stage_chart(dash_on, upstream):
+    # GHC の日次集計 (summary) に睡眠の行が無くても、タイルはセッションから値を出す。
+    # 11/3 のセッション: 深い 70 + 浅い 200 + レム 90 = 6 時間 00 分 (覚醒 30 分は含めない)。
+    html = _panel().text
+    assert "睡眠時間 (仮眠を含む)" in html
+    assert ">6時間00分<" in html

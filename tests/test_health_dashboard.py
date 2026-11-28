@@ -5,6 +5,7 @@ GoogleHealthCollector (GHC) は ghc.TRANSPORT に httpx.MockTransport を差し�
 Secure cookie を通すため base_url は https にする。
 """
 from datetime import date, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -342,3 +343,16 @@ def test_sleep_tile_uses_the_same_sessions_as_the_stage_chart(dash_on, upstream)
     html = _panel().text
     assert "睡眠時間 (仮眠を含む)" in html
     assert ">6時間00分<" in html
+
+
+def test_caddy_keeps_the_machine_token_internal():
+    # GHC の機械用トークンは全データを読める。外向きの /health/v2/ では Caddy が ?token= を
+    # 403 で返し、Authorization を取り除く。この設定が消えたら気づけるようにする番人。
+    path = Path(__file__).resolve().parents[1] / "caddy" / "Caddyfile"
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    block = text.split("handle_path /health/v2/* {", 1)[1].split("\n\t}\n", 1)[0]
+    for directive in ("respond @ghc_token 403", "uri query -token", "header_up -Authorization"):
+        assert directive in block
+    # 既定の並びでは uri が respond より先に走るので、route の中でこの順に書いてあること。
+    assert (block.index("route {") < block.index("respond @ghc_token 403")
+            < block.index("uri query -token") < block.index("reverse_proxy "))

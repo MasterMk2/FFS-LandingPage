@@ -54,6 +54,7 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 - **内容**: 活動 (歩数・距離・消費カロリーなど)、睡眠 (時間・ステージ内訳・就寝と起床)、心臓の指標 (安静時心拍・HRV など)、体の計測値 (SpO2・呼吸数・皮膚温・体重・体脂肪率)。期間は 7 / 30 / 90 日。組み立ては `app/health_dash.py`、図は `app/charts.py`。
 - **表示の決めごと**: 歩数のように 1 日かけて積み上がる値は今日ぶんを「途中」と示し、平均・最小・最大から外す。期間内に記録が無い指標は値を出さず、最後の記録日だけを添える。
 - **無効化**: `GHC_BASE_URL` / `GHC_AUTH_TOKEN` (32 文字以上) / `HEALTH_OWNER_DISCORD_ID` のどれかが欠けるか、Discord ログインが無効なら、枠ごと出ない。
+- **トークンの届く範囲**: `GHC_AUTH_TOKEN` は GoogleHealthCollector の全データを読めるので、内部ネットワーク専用にしている。外向きの `/health/v2/` では、Caddy が `?token=` 付きの要求を 403 で返し、`Authorization` ヘッダを取り除く (`caddy/Caddyfile`)。外からの入口はパスワードのログインだけで、サイトは Caddy を通らず `GHC_BASE_URL` へ直接つなぐ。
 - **テスト**: `tests/test_health_dashboard.py`。GoogleHealthCollector は `ghc.TRANSPORT` を MockTransport に差し替えて偽装し、値はすべて合成したものを使う。
 
 ## 更新配信 (/updates/)

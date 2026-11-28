@@ -47,6 +47,15 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 - **Discord Developer Portal**: Application を作る (Bot は不要)。OAuth2 → Redirects に `DISCORD_REDIRECT_URI` と同じ URL (例 `https://freedomflight.jp/auth/discord/callback`) を登録する。Client Secret は OAuth2 の画面で確認・再生成できる。
 - **テスト**: `tests/test_points_board.py` (公開ボードの表示と上流障害)、`tests/test_discord_login.py` (OAuth の state 照合、本人欄、ログアウト、無効化)。Discord と DCSSB は `auth.TRANSPORT` / `dcssb.TRANSPORT` を MockTransport に差し替えて偽装し、実際の通信はしない。
 
+## 本人用ヘルスダッシュボード (/health)
+
+- **見える人**: データの持ち主本人 (`HEALTH_OWNER_DISCORD_ID`) が Discord でログインしているときだけ、`/health` の心拍パネルの下に出る。ほかの人には今までどおりで、`/panel/health-dashboard` は 404 を返す (その環境で有効にしているかどうかも知らせない)。ログインは `/rewards` のボタンから行う。
+- **データ**: 姉妹 repo GoogleHealthCollector の認証付き API (`/api/summary` と `/api/points?type=sleep`) を、サイト側が Bearer トークン付きで読む (`app/ghc.py`)。同じ期間は 120 秒だけメモリに持つ。GoogleHealthCollector の公開 API (`GHC_PUBLIC_TYPES`) は広げていないので、認証なしで取れるのは引き続き心拍だけ。
+- **内容**: 活動 (歩数・距離・消費カロリーなど)、睡眠 (時間・ステージ内訳・就寝と起床)、心臓の指標 (安静時心拍・HRV など)、体の計測値 (SpO2・呼吸数・皮膚温・体重・体脂肪率)。期間は 7 / 30 / 90 日。組み立ては `app/health_dash.py`、図は `app/charts.py`。
+- **表示の決めごと**: 歩数のように 1 日かけて積み上がる値は今日ぶんを「途中」と示し、平均・最小・最大から外す。期間内に記録が無い指標は値を出さず、最後の記録日だけを添える。
+- **無効化**: `GHC_BASE_URL` / `GHC_AUTH_TOKEN` (32 文字以上) / `HEALTH_OWNER_DISCORD_ID` のどれかが欠けるか、Discord ログインが無効なら、枠ごと出ない。
+- **テスト**: `tests/test_health_dashboard.py`。GoogleHealthCollector は `ghc.TRANSPORT` を MockTransport に差し替えて偽装し、値はすべて合成したものを使う。
+
 ## 更新配信 (/updates/)
 
 EddiePDF / Transinglater / IshikawADE / GUNYUPDF / ALLOCR / DcsMissionStudio のアプリ内更新の取得元。Caddy の file_server で

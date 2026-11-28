@@ -1,0 +1,168 @@
+{# 本人用ヘルスダッシュボード — /panel/health-dashboard が返し、/health の #health-dash に入る。
+   データの持ち主本人のセッションにしか返さない (出し分けは main.py)。
+   図は 1 日 1 スロット。.hd-hit は日ごとの当たり判定で、health.html のスクリプトが
+   data-d (日付) と data-v (値) を吹き出しに出す。同じ値は「表で見る」でも読める。 #}
+{% macro hits(list, h) -%}
+  {%- for c in list %}
+  <rect class="hd-hit" x="{{ c.x }}" y="0" width="{{ c.w }}" height="{{ h }}" data-d="{{ c.d }}" data-v="{{ c.v }}"/>
+  {%- endfor %}
+{%- endmacro %}
+{% if error %}
+  <p class="error">{{ t('hd_failed') }} <span class="hd-err-kind">({{ error }})</span></p>
+{% else %}
+<div class="hd">
+  <div class="hd-bar">
+    <nav class="hd-ranges" aria-label="{{ t('hd_range_label') }}">
+      {%- for r in d.ranges %}
+      <a class="hd-range" href="/health?days={{ r.days }}#dashboard"{% if r.active %} aria-current="true"{% endif %}>{{ r.label }}</a>
+      {%- endfor %}
+    </nav>
+    <span class="hd-period">{{ d.period }}</span>
+  </div>
+
+  {% if not d.groups %}
+  <p class="loading">{{ t('hd_empty') }}</p>
+  {% endif %}
+
+  {% for g in d.groups %}
+  <section class="hd-group hd-g-{{ g.key }}" aria-labelledby="hd-title-{{ g.key }}">
+    <h3 class="hd-group-title" id="hd-title-{{ g.key }}">{{ g.title }}</h3>
+
+    {% if g.tiles %}
+    <div class="hd-tiles">
+      {% for tile in g.tiles %}
+      <article class="hd-tile">
+        <header class="hd-tile-head">
+          <h4>{{ tile.label }}</h4>
+          {% if tile.asof %}<span class="hd-asof hd-asof--{{ tile.asof_kind }}">{{ tile.asof }}</span>{% endif %}
+        </header>
+        {% if tile.value is not none %}
+        <p class="hd-value"><span class="hd-num">{{ tile.value }}</span>{% if tile.unit %}<span class="hd-unit">{{ tile.unit }}</span>{% endif %}</p>
+        {% else %}
+        <p class="hd-value hd-value--none">—</p>
+        {% endif %}
+        {% if tile.note %}<p class="hd-note">{{ tile.note }}</p>{% endif %}
+        {% if tile.chart.n %}
+        <div class="hd-chart">
+          <svg viewBox="0 0 {{ tile.chart.w }} {{ tile.chart.h }}" role="img" aria-label="{{ tile.label }} {{ tile.x_start }}–{{ tile.x_end }}">
+            {%- if tile.form == 'bars' %}
+            <line class="hd-base" x1="0" y1="{{ tile.chart.h }}" x2="{{ tile.chart.w }}" y2="{{ tile.chart.h }}"/>
+            {%- for b in tile.chart.bars %}
+            <path class="hd-mark{% if b.partial %} hd-mark--partial{% endif %}" d="{{ b.d }}"/>
+            {%- endfor %}
+            {%- else %}
+            {%- if tile.chart.path %}<path class="hd-line" d="{{ tile.chart.path }}"/>{% endif %}
+            {%- for p in tile.chart.dots %}
+            <circle class="hd-dot" cx="{{ p.x }}" cy="{{ p.y }}" r="2.5"/>
+            {%- endfor %}
+            {%- if tile.chart.end %}
+            <circle class="hd-end" cx="{{ tile.chart.end.x }}" cy="{{ tile.chart.end.y }}" r="4"/>
+            {%- endif %}
+            {%- endif %}
+            {{ hits(tile.hits, tile.chart.h) }}
+          </svg>
+          <div class="hd-x"><span>{{ tile.x_start }}</span><span>{{ tile.x_end }}</span></div>
+        </div>
+        {% endif %}
+        {% if tile.stats %}
+        <dl class="hd-stats">
+          {%- for s in tile.stats %}
+          <div><dt>{{ s.k }}</dt><dd>{{ s.v }}</dd></div>
+          {%- endfor %}
+        </dl>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if g.sleep %}
+    {% if g.sleep.stages.has_data %}
+    {% set c = g.sleep.stages.chart %}
+    <div class="hd-big">
+      <div class="hd-big-head">
+        <h4>{{ t('hd_stages_title') }}</h4>
+        <ul class="hd-legend">
+          {%- for l in g.sleep.stages.legend %}
+          <li><span class="hd-swatch hd-st-{{ l.k }}"></span>{{ l.label }}</li>
+          {%- endfor %}
+        </ul>
+      </div>
+      <div class="hd-big-plot">
+        <svg viewBox="0 0 {{ c.w }} {{ c.h }}" preserveAspectRatio="none" role="img" aria-label="{{ t('hd_stages_title') }} {{ d.x_start }}–{{ d.x_end }}">
+          {%- for gl in c.grid %}
+          <line class="hd-grid" x1="0" y1="{{ gl.y }}" x2="{{ c.w }}" y2="{{ gl.y }}"/>
+          {%- endfor %}
+          <line class="hd-base" x1="0" y1="{{ c.h }}" x2="{{ c.w }}" y2="{{ c.h }}"/>
+          {%- for s in c.segs %}
+          <rect class="hd-seg hd-st-{{ g.sleep.stages.order[s.k] }}" x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="{{ s.h }}"/>
+          {%- endfor %}
+          {{ hits(g.sleep.stages.hits, c.h) }}
+        </svg>
+        <div class="hd-ylabels" aria-hidden="true">
+          {%- for gl in g.sleep.stages.grid %}
+          <span style="top:{{ gl.top }}%">{{ gl.label }}</span>
+          {%- endfor %}
+        </div>
+      </div>
+      <div class="hd-x hd-x--big"><span>{{ d.x_start }}</span><span>{{ d.x_end }}</span></div>
+    </div>
+    {% endif %}
+
+    {% if g.sleep.schedule.has_data %}
+    {% set c = g.sleep.schedule.chart %}
+    <div class="hd-big">
+      <div class="hd-big-head">
+        <h4>{{ t('hd_sched_title') }} <span class="hd-big-note">{{ t('hd_sched_note') }}</span></h4>
+      </div>
+      <div class="hd-big-plot">
+        <svg viewBox="0 0 {{ c.w }} {{ c.h }}" preserveAspectRatio="none" role="img" aria-label="{{ t('hd_sched_title') }} {{ d.x_start }}–{{ d.x_end }}">
+          {%- for gl in c.grid %}
+          <line class="hd-grid" x1="0" y1="{{ gl.y }}" x2="{{ c.w }}" y2="{{ gl.y }}"/>
+          {%- endfor %}
+          {%- for s in c.spans %}
+          <rect class="hd-span" x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="{{ s.h }}"/>
+          {%- endfor %}
+          {{ hits(g.sleep.schedule.hits, c.h) }}
+        </svg>
+        <div class="hd-ylabels" aria-hidden="true">
+          {%- for gl in g.sleep.schedule.grid %}
+          <span style="top:{{ gl.top }}%">{{ gl.label }}</span>
+          {%- endfor %}
+        </div>
+      </div>
+      <div class="hd-x hd-x--big"><span>{{ d.x_start }}</span><span>{{ d.x_end }}</span></div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <details class="hd-table">
+      <summary>{{ t('hd_table_show') }}</summary>
+      <div class="hd-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('hd_col_date') }}</th>
+              {%- for col in g.table.cols %}
+              <th scope="col" class="num">{{ col }}</th>
+              {%- endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {%- for row in g.table.rows %}
+            <tr>
+              <th scope="row" class="ts">{{ row.date }}</th>
+              {%- for cell in row.cells %}
+              <td class="num">{{ cell.text }}{% if cell.partial %}*{% endif %}</td>
+              {%- endfor %}
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if g.table.has_partial %}<p class="hd-note">{{ t('hd_table_partial') }}</p>{% endif %}
+    </details>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}

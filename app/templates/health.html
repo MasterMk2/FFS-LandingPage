@@ -10,6 +10,18 @@
   <p class="loading">loading...</p>
 </section>
 
+{# 持ち主本人のログイン時だけ出す。中身は /panel/health-dashboard (本人以外には 404)。 #}
+{% if show_dash %}
+<h2 class="section-title" id="dashboard">{{ t('hd_title') }}<span class="badge">{{ t('hd_owner_only') }}</span></h2>
+<section
+  id="health-dash"
+  hx-get="/panel/health-dashboard?days={{ dash_days }}"
+  hx-trigger="load"
+  hx-swap="innerHTML">
+  <p class="loading">loading...</p>
+</section>
+{% endif %}
+
 <h2 class="section-title">{% if lang == 'ja' %}公開 API{% else %}Public API{% endif %}</h2>
 <section class="api-doc">
   {% if lang == 'ja' %}
@@ -219,4 +231,50 @@ print(s["count"], "points", "decimated" if s["truncated"] else "as recorded")</c
   }
 })();
 </script>
+{% if show_dash %}
+<script>
+// ダッシュボードの図の吹き出し。日ごとの当たり判定 (.hd-hit) に触れると日付と値を出す。
+// パネルは htmx で差し替わるので、枠 (#health-dash) に委譲して 1 回だけ登録する。
+// 値はサーバーが整形済みの文字列で、textContent でしか入れない。
+(() => {
+  const root = document.getElementById('health-dash');
+  if (!root) return;
+  const tip = document.createElement('div');
+  tip.className = 'hd-tip';
+  tip.hidden = true;
+  tip.setAttribute('aria-hidden', 'true');
+  const value = document.createElement('strong');
+  const day = document.createElement('span');
+  tip.append(value, day);
+  document.body.append(tip);
+
+  const hide = () => { tip.hidden = true; };
+  const show = (hit) => {
+    value.textContent = hit.dataset.v || '';
+    day.textContent = hit.dataset.d || '';
+    tip.hidden = false;
+    const r = hit.getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    // 図の上に出す。上に収まらないときは下へ。
+    const top = r.top - h - 8 >= 8 ? r.top - h - 8 : r.bottom + 8;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  };
+
+  root.addEventListener('pointerover', (e) => {
+    const hit = e.target.closest('.hd-hit');
+    if (hit) show(hit);
+  });
+  // 指で触れたときは離しても残す (次に別の場所へ触れるか、スクロールで消える)。
+  root.addEventListener('pointerout', (e) => {
+    if (e.pointerType !== 'touch' && e.target.closest('.hd-hit')) hide();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.hd-hit')) hide();
+  });
+  window.addEventListener('scroll', hide, { passive: true });
+})();
+</script>
+{% endif %}
 {% endblock %}

@@ -87,10 +87,34 @@ async def _get_json(client: httpx.AsyncClient, path: str, params: dict) -> dict:
     return data
 
 
-async def fetch(cfg: Config, days: int) -> dict:
-    """直近 days 日ぶんの材料を返す: {"summary": ..., "sleep": [...]}。
+async def _get_zones(client: httpx.AsyncClient, days: int) -> tuple[list | None, bool]:
+    """心拍ゾーン別の日次集計: (日ごとの行, 取得に失敗したか)。
 
-    失敗は例外で返す (呼び出し側が cache.public_error で分類して画面に出す)。
+    この口は GHC に後から足したもの。まだ持たない版 (404) では (None, False) を返し、
+    ダッシュボードはゾーンの図を出さないだけで今までどおり動く。それ以外の失敗は
+    ほかの材料を巻き込まず、(None, True) で「取れなかった」とだけ伝える。
+    """
+    try:
+        res = await client.get("/api/zones/daily", params={"days": days})
+        if res.status_code == 404:
+            return None, False
+        res.raise_for_status()
+        data = res.json()
+        rows = data.get("days") if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            raise ValueError("unexpected zones shape")
+        return rows, False
+    except (httpx.HTTPError, ValueError) as e:
+        log.warning("GHC のゾーン別集計を取得できません (%s)", type(e).__name__)
+        return None, True
+
+
+async def fetch(cfg: Config, days: int) -> dict:
+    """直近 days 日ぶんの材料を返す:
+    {"summary": ..., "sleep": [...], "zones": [...] | None, "zones_failed": bool}。
+
+    summary と sleep の失敗は例外で返す (呼び出し側が cache.public_error で分類して画面に出す)。
+    zones だけは失敗しても全体を止めない (_get_zones)。
     """
     async with _lock:
         hit = _cache.get(days)
@@ -102,17 +126,20 @@ async def fetch(cfg: Config, days: int) -> dict:
             transport=TRANSPORT,
             headers={"Authorization": f"Bearer {cfg.token}", "Accept": "application/json"},
         ) as client:
-            summary, sleep = await asyncio.gather(
+            summary, sleep, (zones, zones_failed) = await asyncio.gather(
                 _get_json(client, "/api/summary", {"days": days}),
                 # 睡眠は「起きた日」に付くので、窓の初日ぶんを拾うために 1 日多く取る。
                 _get_json(client, "/api/points",
                           {"type": "sleep", "days": days + 1, "limit": _SLEEP_LIMIT}),
+                _get_zones(client, days),
             )
         if not isinstance(summary.get("tiles"), list) or not isinstance(summary.get("date"), str):
             raise ValueError("unexpected summary shape")
         items = sleep.get("items")
         if not isinstance(items, list):
             raise ValueError("unexpected sleep shape")
-        data = {"summary": summary, "sleep": items}
-        _cache[days] = (time.monotonic(), data)
+        data = {"summary": summary, "sleep": items, "zones": zones, "zones_failed": zones_failed}
+        # ゾーンを取り損ねた結果は持たない (次に開いたときに取り直す)。
+        if not zones_failed:
+            _cache[days] = (time.monotonic(), data)
         return data

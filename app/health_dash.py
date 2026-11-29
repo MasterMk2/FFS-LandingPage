@@ -10,6 +10,9 @@
   (古い値を今日の値のように見せない)。
 - 睡眠時間のタイルは、ステージの図と同じ睡眠セッションから求める。GHC の日次集計は
   セッションが後から更新されたときに古いまま残ることがあり、図と数字が食い違うため。
+- 心拍ゾーンの図に積むのは「中程度」以上だけ。「軽い」は安静時を含んで 1 日の大半を
+  占めるので、積むとほかが見えなくなる (表には載せる)。今日ぶんが途中であることは
+  色の濃淡では示さない (濃淡は負荷の強さに使っている)。見出しの印・吹き出し・表で示す。
 """
 from __future__ import annotations
 
@@ -39,6 +42,15 @@ _SCHEDULE_MIN_SPAN = 9.0
 _STAGE_KEYS = ("deep", "light", "rem", "unstaged", "awake")
 _STAGE_OF = {"DEEP": "deep", "LIGHT": "light", "REM": "rem", "AWAKE": "awake"}
 _STAGE_GRID_MIN = 120.0  # 目盛りは 2 時間ごと
+
+# 心拍ゾーン (GHC の /api/zones/daily)。図に積む順 (下から) = 負荷の軽い順。
+# 配色もこの順の 1 色相の濃淡で、負荷が強いほど地から遠い色。
+_ZONE_KEYS = ("moderate", "vigorous", "peak")
+_ZONE_TABLE_KEYS = _ZONE_KEYS + ("light",)
+_ZONE_OF = {"LIGHT": "light", "MODERATE": "moderate", "VIGOROUS": "vigorous", "PEAK": "peak"}
+# 目盛りの刻みの候補 (分)。期間によって上端が数十分にも数時間にもなる。
+_ZONE_STEPS = (5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 180.0, 240.0)
+_ZONE_MAX_GRID = 5
 
 
 @dataclass(frozen=True)
@@ -397,11 +409,90 @@ def _sleep_charts(by_date: dict[str, dict], dates: list[date], lang: str) -> dic
     }
 
 
+# --- 心拍ゾーン -------------------------------------------------------------------
+
+def _zones_by_date(rows: list) -> dict[str, dict[str, float]]:
+    """日付 → ゾーン別の分数。GHC が返す知らないキー (UNKNOWN など) は読み飛ばす。"""
+    out: dict[str, dict[str, float]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        day, zones = row.get("local_date"), row.get("zones")
+        if not day or not isinstance(zones, dict):
+            continue
+        entry = dict.fromkeys(_ZONE_TABLE_KEYS, 0.0)
+        for name, minutes in zones.items():
+            key = _ZONE_OF.get(str(name).upper())
+            if key and isinstance(minutes, (int, float)) and not isinstance(minutes, bool):
+                entry[key] += max(0.0, float(minutes))
+        out[str(day)] = entry
+    return out
+
+
+def _zone_step(vmax: float) -> float:
+    """目盛りの刻み (分)。目盛りが 5 本以内に収まる、いちばん細かい刻み。"""
+    for step in _ZONE_STEPS:
+        if vmax <= step * _ZONE_MAX_GRID:
+            return step
+    return _ZONE_STEPS[-1]
+
+
+def _fmt_axis_minutes(minutes: float, step: float, lang: str) -> str:
+    """ゾーンの図の目盛り。刻みが 1 時間以上なら時間、それ未満なら分で書く。"""
+    if step >= 60:
+        return _fmt_hours(minutes, lang)
+    m = int(round(minutes))
+    return f"{m}分" if lang == "ja" else f"{m}m"
+
+
+def _zone_chart(by_date: dict[str, dict[str, float]], dates: list[date], today: date,
+                lang: str) -> dict:
+    rows: list = []
+    texts: list = []
+    table: dict[str, dict | None] = {}
+    for d in dates:
+        entry = by_date.get(d.isoformat())
+        table[d.isoformat()] = entry
+        if entry is None:
+            rows.append(None)
+            texts.append(None)
+            continue
+        active = [entry[k] for k in _ZONE_KEYS]
+        rows.append(active if sum(active) > 0 else None)
+        lines = [
+            f"{i18n.t(lang, 'hd_zone_' + k)} {_fmt_hm(entry[k], lang)}"
+            for k in _ZONE_KEYS if entry[k] > 0
+        ] or [i18n.t(lang, "hd_zone_none")]
+        if d == today:
+            lines.append(i18n.t(lang, "hd_zone_partial"))
+        texts.append("\n".join(lines))
+
+    # 上端は図に積むぶん (中程度以上) だけで決める。「軽い」は入れない。
+    vmax = max((sum(r) for r in rows if r), default=0.0)
+    step = _zone_step(vmax)
+    stack = charts.build_stage_stack(rows, step)
+    used = [k for i, k in enumerate(_ZONE_KEYS) if any(r and r[i] > 0 for r in rows)]
+    return {
+        "chart": stack,
+        "has_data": bool(stack.segs),
+        "order": list(_ZONE_KEYS),
+        "legend": [{"k": k, "label": i18n.t(lang, "hd_zone_" + k)} for k in used],
+        "grid": [{"top": round(g["y"] / stack.h * 100, 2),
+                  "label": _fmt_axis_minutes(g["v"], step, lang)} for g in stack.grid],
+        "hits": _hits(dates, stack.slot, texts, lang),
+        "table": table,
+        "partial_today": by_date.get(today.isoformat()) is not None,
+    }
+
+
 # --- 表 (図と同じ値を、ホバーなしで読める形で) -----------------------------------
 
 def _table(tiles: list[dict], dates: list[date], today: date, lang: str,
-           sleep: dict | None = None) -> dict:
+           sleep: dict | None = None, zones: dict | None = None) -> dict:
     cols = [t["label"] + (f" ({t['unit']})" if t["unit"] else "") for t in tiles]
+    if zones is not None:
+        cols += [i18n.t(lang, "hd_zone_" + k) for k in _ZONE_KEYS]
+        cols.append(i18n.t(lang, "hd_zone_light"))
     if sleep is not None:
         cols += [i18n.t(lang, "hd_stage_" + k) for k in sleep["stage_keys"]]
         cols += [i18n.t(lang, "hd_col_bed"), i18n.t(lang, "hd_col_wake")]
@@ -415,6 +506,13 @@ def _table(tiles: list[dict], dates: list[date], today: date, lang: str,
             partial = t["partial_last"] and d == today and v is not None
             has_partial = has_partial or partial
             cells.append({"text": "—" if v is None else t["plain"][i], "partial": partial})
+        if zones is not None:
+            entry = zones["table"][d.isoformat()]
+            partial = entry is not None and d == today
+            has_partial = has_partial or partial
+            for k in _ZONE_TABLE_KEYS:
+                cells.append({"text": _fmt_hm(entry[k], lang) if entry else "—",
+                              "partial": partial})
         if sleep is not None:
             cell = sleep["table"][d.isoformat()]
             for k in sleep["stage_keys"]:
@@ -439,6 +537,9 @@ def build(data: dict, days: int, lang: str) -> dict:
 
     sleep_by_date = _sleep_by_date(data.get("sleep") or [])
     asleep = {day: entry["asleep"] for day, entry in sleep_by_date.items() if entry["asleep"] > 0}
+    # GHC にゾーンの口が無い版では zones が None (図ごと出さない)。取り損ねは注記にする。
+    zone_rows = data.get("zones")
+    zones_failed = bool(data.get("zones_failed"))
 
     groups = []
     for group in GROUPS:
@@ -451,14 +552,20 @@ def build(data: dict, days: int, lang: str) -> dict:
         sleep = _sleep_charts(sleep_by_date, dates, lang) if group == "sleep" else None
         if sleep is not None and not (sleep["stages"]["has_data"] or sleep["schedule"]["has_data"]):
             sleep = None
-        if not tiles and sleep is None:
+        zones = None
+        if group == "heart" and isinstance(zone_rows, list):
+            zones = _zone_chart(_zones_by_date(zone_rows), dates, today, lang)
+        failed = group == "heart" and zones_failed
+        if not tiles and sleep is None and zones is None and not failed:
             continue
         groups.append({
             "key": group,
             "title": i18n.t(lang, "hd_group_" + group),
             "tiles": tiles,
             "sleep": sleep,
-            "table": _table(tiles, dates, today, lang, sleep),
+            "zones": zones,
+            "zones_failed": failed,
+            "table": _table(tiles, dates, today, lang, sleep, zones),
         })
 
     return {

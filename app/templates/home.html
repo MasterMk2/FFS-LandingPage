@@ -2,7 +2,7 @@
 {% block title %}FFS — Freedom Flight Server{% endblock %}
 {% block head %}
 {# ムービーより先にポスターを読ませる (最初の表示はこの静止画) #}
-<link rel="preload" as="image" href="{{ url_for('static', path='media/ffs-hero-poster.jpg') }}?v=1">
+<link rel="preload" as="image" href="{{ url_for('static', path='media/ffs-hero-poster.jpg') }}?v=2">
 {% endblock %}
 
 {% block hero %}
@@ -12,9 +12,9 @@
 <section class="home-hero" aria-labelledby="home-hero-title">
   <div class="home-hero-media">
     <video class="home-hero-video" id="home-hero-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
-           poster="{{ url_for('static', path='media/ffs-hero-poster.jpg') }}?v=1"
-           data-webm="{{ url_for('static', path='media/ffs-hero-1080p.webm') }}?v=1"
-           data-mp4="{{ url_for('static', path='media/ffs-hero-720p.mp4') }}?v=1"></video>
+           poster="{{ url_for('static', path='media/ffs-hero-poster.jpg') }}?v=2"
+           data-webm="{{ url_for('static', path='media/ffs-hero-1080p.webm') }}?v=2"
+           data-mp4="{{ url_for('static', path='media/ffs-hero-720p.mp4') }}?v=2"></video>
     <div class="home-hero-shade"></div>
   </div>
   <div class="home-hero-copy">

@@ -211,7 +211,7 @@ footer small{font-size:.75rem}
    狭い画面: ヘッダーと見出しはムービーの外 (地の上) に出し、ムービーは横長の枠に収める。
    中身の幅は main と同じ 1100px にそろえる (左右の余白を calc で出す)。 */
 .home-hero{--hero-pad:max(1.5rem,calc((100% - 1100px) / 2 + 1.5rem));position:relative;background:var(--film-bg);color:var(--film-fg)}
-.home-hero-media{position:relative;height:100svh;max-height:62.5vw;min-height:560px;overflow:hidden;background:var(--film-bg) url("/static/media/ffs-hero-poster.jpg?v=1") center / cover no-repeat}
+.home-hero-media{position:relative;height:100svh;max-height:62.5vw;min-height:560px;overflow:hidden;background:var(--film-bg) url("/static/media/ffs-hero-poster.jpg?v=2") center / cover no-repeat}
 .home-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .home-hero-shade{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(180deg,rgba(6,7,8,.8) 0,rgba(6,7,8,.6) 8rem,rgba(6,7,8,0) 17rem),

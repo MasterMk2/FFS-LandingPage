@@ -732,6 +732,27 @@ footer small{font-size:.75rem}
    pre の中 (white-space:pre) には効かないので整形済みブロックは無傷。 */
 :not(pre)>code{overflow-wrap:anywhere}
 
+/* 900px 以下 (スマホ・タブレットの縦) の Home: ヘッダーと見出しはムービーの外へ出し、
+   ムービーは 16:10 の枠に収める (左右が少し切れるだけで、どのカットも機体が残る)。
+   この幅で画面いっぱいの枠に文字を重ねると、上下のぼかしが枠のほぼ全部を覆ってしまう。
+   home.html の JS も 901px 以上だけ 1080p の webm を読む。 */
+@media (max-width:900px){
+  .page-home .site-header{position:static;background:var(--film-bg)}
+  /* すぐ下にムービーの大きな FFS が来るので、ヘッダーの字は出さない (同じ字が縦に 2 つ並ぶ) */
+  .page-home .brand{display:none}
+  .page-home .site-header-top{justify-content:flex-end}
+  /* ボタンは DOM では最後にあるので、グリッドでムービーと同じ升に重ねて右下へ寄せる */
+  .home-hero{display:grid;grid-template-columns:minmax(0,1fr)}
+  .home-hero-media{grid-area:1 / 1;height:auto;min-height:0;max-height:none;aspect-ratio:16 / 10}
+  .home-hero-shade{background:linear-gradient(0deg,rgba(6,7,8,.55) 0,rgba(6,7,8,0) 5rem)}
+  .home-hero-toggle{grid-area:1 / 1;position:relative;top:auto;right:auto;bottom:auto;align-self:end;justify-self:end;margin:0 .8rem .8rem 0}
+  .home-hero-copy{grid-area:2 / 1;position:static;padding:1.6rem var(--hero-pad) 2.2rem}
+  .home-hero-mark{font-size:5rem}
+  .home-hero-lead{margin-top:1rem}
+  .home-hero-actions{margin-top:1.3rem}
+  .page-home main{padding-top:1.75rem}
+}
+
 @media (max-width:720px){
   .dbar-inner{padding:.45rem 1.15rem;gap:.45rem}
   .dbar-sub{display:none}
@@ -745,23 +766,12 @@ footer small{font-size:.75rem}
   .top-nav{gap:0 1.05rem;margin-top:.8rem}
   .top-nav a{font-size:.78rem;padding:.4rem 0}
 
-  /* 狭い画面の Home: ヘッダーと見出しはムービーの外へ出す。ムービーは 16:10 の枠
-     (左右が少し切れるだけで、どのカットも機体が残る) */
-  .page-home .site-header{position:static;background:var(--film-bg)}
-  /* すぐ下にムービーの大きな FFS が来るので、ヘッダーの字は出さない (同じ字が縦に 2 つ並ぶ) */
-  .page-home .brand{display:none}
-  .page-home .site-header-top{justify-content:flex-end}
+  /* Home のムービーの下の文字 (配置は上の 900px の段) */
   .home-hero{--hero-pad:1.15rem}
-  .home-hero-media{height:auto;min-height:0;max-height:none;aspect-ratio:16 / 10}
-  .home-hero-shade{background:linear-gradient(0deg,rgba(6,7,8,.55) 0,rgba(6,7,8,0) 5rem)}
-  /* ボタンは section の直下にあるので、ムービーの枠 (幅いっぱいの 16:10 = 高さ 62.5vw) の右下に置く */
-  .home-hero-toggle{top:calc(62.5vw - 36px - .8rem);bottom:auto;right:.8rem}
-  .home-hero-copy{position:static;padding:1.4rem var(--hero-pad) 2rem}
+  .home-hero-copy{padding:1.4rem var(--hero-pad) 2rem}
   .home-hero-mark{font-size:4rem}
-  .home-hero-lead{margin-top:1rem;font-size:.93rem}
-  .home-hero-actions{margin-top:1.3rem}
+  .home-hero-lead{font-size:.93rem}
   .btn-primary{width:100%;justify-content:center}
-  .page-home main{padding-top:1.75rem}
 
   main{padding:1.25rem 1.15rem}
 

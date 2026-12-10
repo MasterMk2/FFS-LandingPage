@@ -1,16 +1,16 @@
-"""表示テーマ (若葉 / 墨) の解決。
+"""表示テーマ (墨 / 若葉) の解決。
 
 解決順は i18n の言語と同じ:
   1. ``?theme=`` query param (middleware が cookie にも保存する)
   2. ``ffs_theme`` cookie
-  3. ``wakaba`` (既定)
+  3. ``dark`` (既定。Home 最上部のムービーの夜の格納庫に合わせた墨)
 
-CSS は data-theme 属性が無いとき若葉になるので、ここを通らない経路でも既定どおりになる。
+CSS は data-theme 属性が無いときも墨になる (若葉は data-theme="wakaba" のときだけ)。
 """
 from __future__ import annotations
 
-THEMES = ("wakaba", "dark")
-DEFAULT = "wakaba"
+THEMES = ("dark", "wakaba")
+DEFAULT = "dark"
 COOKIE_NAME = "ffs_theme"
 COOKIE_MAX_AGE = 365 * 24 * 3600
 

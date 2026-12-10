@@ -12,7 +12,10 @@
    以前の強調色 (真鍮 #c2a76c) は --warn とほぼ同じ色相で、押せる印と注意の印が
    見分けにくかったのでやめた。1 系列だけのグラフはラベルで区別できるので無彩色。
 
-   テーマは 2 つ。属性なし = 若葉 (既定)、<html data-theme="dark"> = 墨。
+   テーマは 2 つ。墨 (既定、属性なしか data-theme="dark") と若葉 (data-theme="wakaba")。
+   下の :root は若葉の値で、全トークンの土台を兼ねる。墨はその上に必要な分だけ重ねる。
+   墨は Home 最上部のムービー (夜の格納庫・エプロン) の地に合わせた、ほぼ無彩色の黒。
+   色はムービーに任せ、画面の地・枠・操作の印には色相を持たせない。
    若葉は地・ヘッダー・罫線に若葉色を使い、操作の印は墨色 + 下線のまま。若葉色を
    リンク色にすると --up の緑と見分けがつかなくなるため。
    薄塗りと状態色の地は *-rgb に RGB だけを持たせ、アルファは使う側で決める。
@@ -57,13 +60,15 @@
   --hd-st-unstaged:#9aa094;
   /* 心拍ゾーン (中程度 → 激しい → ピーク)。心拍の赤の濃淡で、負荷が強いほど地から遠い色。 */
   --hd-zn-moderate:#cd7b73; --hd-zn-vigorous:#a53d36; --hd-zn-peak:#66201b;
+  /* Home 最上部のムービーの上と周り。映像は常に暗いので、テーマによらず同じ値 */
+  --film-bg:#060708; --film-fg:#f2f1ed; --film-muted:#d4d2cc; --film-line:rgba(242,241,237,.42);
 }
-:root[data-theme="dark"]{
+:root:not([data-theme="wakaba"]){
   color-scheme:dark;
   /* 面 */
-  --bg:#101113; --bg-2:#15171a; --hero-bg:var(--bg); --panel:#17191d; --panel-2:#1c1f24;
+  --bg:#0c0d0f; --bg-2:#131518; --hero-bg:#0c0d0f; --panel:#15171a; --panel-2:#1a1d21;
   /* 文字 */
-  --fg:#e8e6e1; --muted:#8b8a86;
+  --fg:#ebe9e4; --muted:#9a9894;
   /* 操作の印 (リンク・選択中・CTA)。無彩色で、本文より一段明るい */
   --accent:#f6f4ef; --accent-dim:#a7a5a0;
   --accent-wash:rgba(255,255,255,.05);
@@ -75,7 +80,7 @@
   --up-fg:#74b27a; --down-fg:#e08a81; --error-fg:#e2a49e; --notice-fg:#dcc18b;
   --guide-warn-fg:#d8c396; --req-fg:#dd9791;
   /* 罫線 */
-  --border:#272a2f; --border-soft:#1f2226;
+  --border:#26292e; --border-soft:#1c1f23;
   /* DCS の陣営。機体名は陣営色の地で 4.5:1 を保つため --muted より明るい */
   --side-red-fg:#e09792; --side-blue-rgb:157,184,220; --side-blue-fg:#9db8dc; --slot-fg:#a3a19c;
   /* コード・外部ブランド。Discord の #5865F2 は暗い地の文字に足りないので明るくする */
@@ -116,22 +121,27 @@ a{color:var(--accent)}
 .dbar-close{flex-shrink:0;background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem;line-height:1;min-width:32px;min-height:32px;border-radius:4px;transition:all .15s}
 .dbar-close:hover{opacity:1;color:var(--fg);background:rgba(var(--wash-rgb),.05)}
 
-.hero{padding:2.25rem 1.5rem 0;border-bottom:1px solid var(--border);background:var(--hero-bg)}
-.hero-inner{max-width:1100px;margin:0 auto}
-.hero-top{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
-.hero h1{margin:0;font-size:1.9rem;font-weight:600;letter-spacing:.14em}
-.hero-link{color:inherit;text-decoration:none;transition:color .15s}
-.hero-link:hover{color:var(--accent)}
+/* ---- サイトのヘッダー -----------------------------------------------------
+   左に FFS の字、右に言語とテーマ、下の段にページの移動。FFS の字はムービーの
+   格納庫の壁の字 (細い線の幾何的なサンセリフ) に合わせて細く組む。
+   Home ではムービーの上に透明で重ね (.page-home)、ほかのページでは地の上に置く。 */
+.site-header{padding:1.6rem 1.5rem 0;border-bottom:1px solid var(--border);background:var(--hero-bg)}
+.site-header-inner{max-width:1100px;margin:0 auto}
+.site-header-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{margin:0;font-size:inherit;font-weight:inherit}
+.brand-link{display:inline-flex;align-items:baseline;gap:.85rem;color:inherit;text-decoration:none;min-height:44px}
+.brand-mark{font-size:2.1rem;font-weight:300;letter-spacing:.08em;line-height:1}
+.brand-sub{color:var(--muted);font-size:.78rem;letter-spacing:.03em;transition:color .15s}
+.brand-link:hover .brand-sub{color:var(--fg)}
 /* 右上の表示設定 (言語とテーマ)。どちらも 2 択なので同じピル型の切り替えにする */
 .hero-prefs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem .75rem;flex-shrink:0}
 .lang-switch,.theme-switch{display:flex;gap:.25rem}
 .lang-switch a,.theme-switch a{font-size:.75rem;letter-spacing:.08em;color:var(--muted);text-decoration:none;padding:.28rem .55rem;border:1px solid var(--border);border-radius:999px;transition:color .15s,border-color .15s}
 .lang-switch a:hover,.theme-switch a:hover{color:var(--fg);border-color:var(--accent-line)}
 .lang-switch a[aria-current="true"],.theme-switch a[aria-current="true"]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
-.subtitle{color:var(--muted);margin:.3rem 0 0;font-size:.82rem;letter-spacing:.05em}
-/* nav は枠付きピルをやめ、余白と下線だけで区切る。9 項目あるので狭い画面では
+/* nav は枠付きピルをやめ、余白と下線だけで区切る。12 項目あるので狭い画面では
    折り返す (旧 CSS は flex 一列固定で 640px 以下だと横に貫通していた)。 */
-.top-nav{display:flex;flex-wrap:wrap;gap:0 1.4rem;margin-top:1.5rem}
+.top-nav{display:flex;flex-wrap:wrap;gap:0 1.4rem;margin-top:1.1rem}
 .top-nav a{color:var(--muted);text-decoration:none;font-size:.82rem;letter-spacing:.04em;padding:.55rem 0;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
 .top-nav a:hover{color:var(--fg);border-bottom-color:var(--accent-line)}
 .top-nav a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
@@ -194,8 +204,46 @@ footer small{font-size:.75rem}
 .sns-links a.sns-x{color:var(--fg)}
 .sns-links a:hover{border-color:currentColor;background:rgba(var(--wash-rgb),.08)}
 
+/* ---- Home 最上部のムービー ----------------------------------------------------
+   主役はムービー。画面の色はムービーに任せ、文字と操作は無彩色だけにする。
+   広い画面: ムービーを画面いっぱいに置き、ヘッダーと見出しを上に重ねる。文字の下は
+   上下の暗いぼかしで読ませる (昼の砂漠や海の明るいカットでも、文字の後ろは暗い)。
+   狭い画面: ヘッダーと見出しはムービーの外 (地の上) に出し、ムービーは横長の枠に収める。
+   中身の幅は main と同じ 1100px にそろえる (左右の余白を calc で出す)。 */
+.home-hero{--hero-pad:max(1.5rem,calc((100% - 1100px) / 2 + 1.5rem));position:relative;background:var(--film-bg);color:var(--film-fg)}
+.home-hero-media{position:relative;height:100svh;max-height:62.5vw;min-height:560px;overflow:hidden;background:var(--film-bg) url("/static/media/ffs-hero-poster.jpg?v=1") center / cover no-repeat}
+.home-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.home-hero-shade{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,rgba(6,7,8,.8) 0,rgba(6,7,8,.6) 8rem,rgba(6,7,8,0) 17rem),
+  linear-gradient(0deg,rgba(6,7,8,.92) 0,rgba(6,7,8,.72) 18rem,rgba(6,7,8,0) 32rem)}
+.home-hero-copy{position:absolute;left:0;right:0;bottom:0;padding:0 var(--hero-pad) 3.2rem}
+.home-hero-title{margin:0;display:flex;flex-direction:column;gap:.55rem;font-weight:inherit}
+.home-hero-mark{font-size:clamp(4.5rem,10vw,8.5rem);font-weight:300;letter-spacing:.06em;line-height:.85;margin-left:-.06em}
+.home-hero-name{font-size:clamp(1.05rem,1.5vw,1.3rem);font-weight:500;letter-spacing:.02em}
+.home-hero-lead{margin:1.1rem 0 0;max-width:40em;color:var(--film-muted);font-size:1rem;line-height:1.85}
+.home-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.6rem;margin-top:1.6rem}
+.btn-primary{display:inline-flex;align-items:center;min-height:48px;padding:0 1.5rem;border-radius:999px;background:var(--film-fg);color:var(--film-bg);font-weight:700;font-size:.95rem;text-decoration:none;transition:background .15s}
+.btn-primary:hover{background:#fff}
+.btn-primary:focus-visible,.home-hero-live:focus-visible,.home-hero-toggle:focus-visible,.page-home .site-header a:focus-visible{outline-color:var(--film-fg)}
+.home-hero-live{display:inline-flex;align-items:center;min-height:44px;color:var(--film-fg);font-size:.9rem;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:var(--film-line);text-underline-offset:4px}
+.home-hero-live:hover{text-decoration-color:var(--film-fg)}
+.home-hero-toggle{position:absolute;right:var(--hero-pad);bottom:3.2rem;z-index:2;min-height:36px;padding:0 .9rem;border-radius:999px;border:1px solid var(--film-line);background:rgba(6,7,8,.55);color:var(--film-fg);font:inherit;font-size:.78rem;cursor:pointer;transition:border-color .15s}
+.home-hero-toggle:hover{border-color:var(--film-fg)}
+.home-hero-toggle[hidden]{display:none}
+/* Home のヘッダーはムービーの上に透明で重ねる (色はテーマによらずムービー用の白) */
+.page-home .site-header{position:absolute;top:0;left:0;right:0;z-index:3;background:transparent;border-bottom-color:transparent;color:var(--film-fg)}
+/* 上端が明るい空のカットでも 4.5:1 を保つため、ヘッダーの文字は薄めずに白のまま */
+.page-home .site-header .brand-sub,.page-home .top-nav a,.page-home .lang-switch a,.page-home .theme-switch a{color:var(--film-fg)}
+.page-home .top-nav a:hover{border-bottom-color:var(--film-line)}
+.page-home .top-nav a[aria-current="page"]{color:var(--film-fg);border-bottom-color:var(--film-fg)}
+.page-home .lang-switch a,.page-home .theme-switch a{border-color:var(--film-line)}
+.page-home .lang-switch a:hover,.page-home .theme-switch a:hover{color:var(--film-fg);border-color:var(--film-fg)}
+/* 白く塗るのは Discord のボタンだけにする。選択中の言語・テーマは白い枠と太字で示す */
+.page-home .lang-switch a[aria-current="true"],.page-home .theme-switch a[aria-current="true"]{color:var(--film-fg);background:rgba(242,241,237,.14);border-color:var(--film-fg);font-weight:700}
+.page-home main{padding-top:2.5rem}
+.page-home .home-servers .section-title{margin-top:0}
+
 /* Home landing page */
-.home-intro .lead{color:var(--muted);font-size:.95rem;line-height:1.85;margin:0;max-width:64ch}
 /* Home の主役は実際のサーバの状況。1 サーバ 1 行で、状態・ミッション・人数・接続先を並べる */
 .home-servers .section-title{margin-top:1.75rem}
 .section-meta{margin:-.4rem 0 .6rem;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
@@ -684,16 +732,46 @@ footer small{font-size:.75rem}
    pre の中 (white-space:pre) には効かないので整形済みブロックは無傷。 */
 :not(pre)>code{overflow-wrap:anywhere}
 
+/* 900px 以下 (スマホ・タブレットの縦) の Home: ヘッダーと見出しはムービーの外へ出し、
+   ムービーは 16:10 の枠に収める (左右が少し切れるだけで、どのカットも機体が残る)。
+   この幅で画面いっぱいの枠に文字を重ねると、上下のぼかしが枠のほぼ全部を覆ってしまう。
+   home.html の JS も 901px 以上だけ 1080p の webm を読む。 */
+@media (max-width:900px){
+  .page-home .site-header{position:static;background:var(--film-bg)}
+  /* すぐ下にムービーの大きな FFS が来るので、ヘッダーの字は出さない (同じ字が縦に 2 つ並ぶ) */
+  .page-home .brand{display:none}
+  .page-home .site-header-top{justify-content:flex-end}
+  /* ボタンは DOM では最後にあるので、グリッドでムービーと同じ升に重ねて右下へ寄せる */
+  .home-hero{display:grid;grid-template-columns:minmax(0,1fr)}
+  .home-hero-media{grid-area:1 / 1;height:auto;min-height:0;max-height:none;aspect-ratio:16 / 10}
+  .home-hero-shade{background:linear-gradient(0deg,rgba(6,7,8,.55) 0,rgba(6,7,8,0) 5rem)}
+  .home-hero-toggle{grid-area:1 / 1;position:relative;top:auto;right:auto;bottom:auto;align-self:end;justify-self:end;margin:0 .8rem .8rem 0}
+  .home-hero-copy{grid-area:2 / 1;position:static;padding:1.6rem var(--hero-pad) 2.2rem}
+  .home-hero-mark{font-size:5rem}
+  .home-hero-lead{margin-top:1rem}
+  .home-hero-actions{margin-top:1.3rem}
+  .page-home main{padding-top:1.75rem}
+}
+
 @media (max-width:720px){
   .dbar-inner{padding:.45rem 1.15rem;gap:.45rem}
   .dbar-sub{display:none}
 
-  .hero{padding:1.5rem 1.15rem 0}
-  .hero h1{font-size:1.5rem;letter-spacing:.12em}
+  .site-header{padding:1.1rem 1.15rem 0}
+  .site-header-top{align-items:flex-start}
+  .brand-link{flex-direction:column;gap:.2rem}
+  .brand-mark{font-size:1.75rem}
+  .brand-sub{font-size:.72rem}
   .lang-switch a,.theme-switch a{font-size:.75rem;padding:.24rem .5rem}
-  .subtitle{font-size:.76rem}
-  .top-nav{gap:0 1.05rem;margin-top:1.1rem}
+  .top-nav{gap:0 1.05rem;margin-top:.8rem}
   .top-nav a{font-size:.78rem;padding:.4rem 0}
+
+  /* Home のムービーの下の文字 (配置は上の 900px の段) */
+  .home-hero{--hero-pad:1.15rem}
+  .home-hero-copy{padding:1.4rem var(--hero-pad) 2rem}
+  .home-hero-mark{font-size:4rem}
+  .home-hero-lead{font-size:.93rem}
+  .btn-primary{width:100%;justify-content:center}
 
   main{padding:1.25rem 1.15rem}
 
@@ -714,5 +792,10 @@ footer small{font-size:.75rem}
 @media (max-width:400px){
   .top-nav{gap:0 .85rem}
   .top-nav a{font-size:.75rem}
-  .hero h1{font-size:1.35rem}
+  .brand-mark{font-size:1.5rem}
+}
+
+/* 動きを減らす設定: ムービーは読まずにポスターだけ (home.html の JS)。ボタンで再生はできる */
+@media (prefers-reduced-motion:reduce){
+  .btn-primary,.home-hero-toggle{transition:none}
 }

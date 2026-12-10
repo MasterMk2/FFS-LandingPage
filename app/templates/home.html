@@ -132,12 +132,12 @@
       {%- else %}An ATC console that tracks inbound traffic and generates GCA (PAR) scopes and talkdown. GCI and TWR on the same screen.{% endif %}
     {% endcall %}
     {% call tool("/guide#olympus", t('home_card_olympus_title')) %}
-      {%- if lang == 'ja' %}ブラウザからユニットを配置・操作する RTS 風の画面。DCS を起動せずに参加できます。URL はサーバーごとに別で、パスワードは Discord の <code>#status-server1</code> に掲示。
-      {%- else %}An RTS-style browser interface to spawn and command units, no DCS launch needed. Each server has its own URL; passwords are posted on Discord <code>#status-server1</code>.{% endif %}
+      {%- if lang == 'ja' %}ブラウザからユニットを配置・操作する RTS 風の画面。DCS を起動せずに参加できます。URL はサーバーごとに別で、パスワードは Discord の各サーバーの status チャンネル (<code>server1-gen2-status</code> など) に掲示。
+      {%- else %}An RTS-style browser interface to spawn and command units, no DCS launch needed. Each server has its own URL; passwords are posted in each server's status channel on Discord (<code>server1-gen2-status</code> and so on).{% endif %}
     {% endcall %}
     {% call tool("/landing-teacher/", t('home_card_lt_title'), true) %}
-      {%- if lang == 'ja' %}着陸・着艦を自動で採点 (空母は LSO 式、陸上は A〜E)。進入の軌跡も見返せます。現在は server1 のみ。
-      {%- else %}Auto-grades landings and carrier traps (LSO scale at sea, A–E ashore) with an approach-path view. Server 1 only for now.{% endif %}
+      {%- if lang == 'ja' %}着陸・着艦を自動で採点 (空母は LSO 式、陸上は A〜E)。進入の軌跡も見返せます。Server 1〜3 に対応。
+      {%- else %}Auto-grades landings and carrier traps (LSO scale at sea, A–E ashore) with an approach-path view. Covers Servers 1–3.{% endif %}
     {% endcall %}
     {% call tool("https://casttac.freedomflight.jp/", "CastTAC — Tacview Archive & Viewer", true) %}
       {%- if lang == 'ja' %}自動録画された Tacview (.acmi) をブラウザの地図で再生 (2D / 3D)。検索・1 フライト分の切り出し DL・パイロットごとの戦績のほか、飛行中の機体のライブ表示も。

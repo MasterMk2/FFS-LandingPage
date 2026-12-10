@@ -1,5 +1,87 @@
 {% extends "base.html" %}
 {% block title %}FFS — Freedom Flight Server{% endblock %}
+{% block head %}
+{# ムービーより先にポスターを読ませる (最初の表示はこの静止画) #}
+<link rel="preload" as="image" href="{{ url_for('static', path='media/ffs-hero-poster.jpg') }}?v=1">
+{% endblock %}
+
+{% block hero %}
+{# 最上部のムービー。FFS の F-15 を Blender で作った 47.6 秒のループ (音なし)。
+   動画は JS で幅と対応形式を見て 1 本だけ読む (1080p の VP9 webm か 720p の H.264 mp4)。
+   動きを減らす設定・通信量の節約・JS 無しのときはポスターだけを出す。 #}
+<section class="home-hero" aria-labelledby="home-hero-title">
+  <div class="home-hero-media">
+    <video class="home-hero-video" id="home-hero-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+           poster="{{ url_for('static', path='media/ffs-hero-poster.jpg') }}?v=1"
+           data-webm="{{ url_for('static', path='media/ffs-hero-1080p.webm') }}?v=1"
+           data-mp4="{{ url_for('static', path='media/ffs-hero-720p.mp4') }}?v=1"></video>
+    <div class="home-hero-shade"></div>
+  </div>
+  <div class="home-hero-copy">
+    <h1 class="home-hero-title" id="home-hero-title"><span class="home-hero-mark">FFS</span> <span class="home-hero-name">Freedom Flight Server</span></h1>
+    <p class="home-hero-lead">{{ t('home_lead') }}</p>
+    <div class="home-hero-actions">
+      <a class="btn-primary" href="{{ discord_invite }}" target="_blank" rel="noopener">{{ t('home_hero_cta') }}<span class="sr-only"> ({{ t('home_new_tab') }})</span></a>
+      <a class="home-hero-live" href="#home-servers-title">
+        {%- if servers_state == 'ok' and servers -%}
+        {{ t('home_hero_live').format(running=running_count, total=servers|length, players=total_players) }}
+        {%- else -%}
+        {{ t('home_servers_title') }}
+        {%- endif -%}
+      </a>
+    </div>
+  </div>
+  {# 見た目は右下。Tab の順が見出し・参加ボタンの後になるよう、DOM では最後に置く #}
+  <button class="home-hero-toggle" type="button" id="home-hero-toggle" hidden
+          data-label-pause="{{ t('home_hero_pause') }}" data-label-play="{{ t('home_hero_play') }}">{{ t('home_hero_pause') }}</button>
+</section>
+<script>
+  (function () {
+    var v = document.getElementById('home-hero-video');
+    var btn = document.getElementById('home-hero-toggle');
+    if (!v || !btn) return;
+    var KEY = 'ffs-hero-paused';
+    var stored = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var saveData = navigator.connection && navigator.connection.saveData;
+    // 自動で動かすのは、動きを減らす設定も通信量の節約も無く、前に止めていないときだけ。
+    var auto = !reduce && !saveData && stored !== '1';
+    var loaded = false;
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      var wide = window.matchMedia && matchMedia('(min-width: 901px)').matches;
+      var webm = v.canPlayType('video/webm; codecs="vp9"');
+      v.src = (wide && webm) ? v.dataset.webm : v.dataset.mp4;
+    }
+    // 文言が「止める / 再生」と入れ替わるボタンなので aria-pressed は付けない
+    function label() {
+      btn.textContent = v.paused ? btn.dataset.labelPlay : btn.dataset.labelPause;
+    }
+    btn.addEventListener('click', function () {
+      if (v.paused) {
+        load();
+        v.play().catch(label);
+        try { localStorage.removeItem(KEY); } catch (e) {}
+      } else {
+        v.pause();
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      }
+      label();
+    });
+    v.addEventListener('play', label);
+    v.addEventListener('pause', label);
+    btn.hidden = false;
+    label();
+    if (auto) {
+      load();
+      v.play().catch(label);
+    }
+  })();
+</script>
+{% endblock %}
+
 {% block content %}
 {# 外部サイトや別アプリを新しいタブで開くリンク。名前の後ろの ↗ と読み上げ用の注記を付ける #}
 {% macro tool(href, name, new_tab=false) -%}
@@ -8,10 +90,6 @@
   <span class="tool-desc">{{ caller() }}</span>
 </a></li>
 {%- endmacro %}
-
-<section class="home-intro">
-  <p class="lead">{{ t('home_lead') }}</p>
-</section>
 
 <section class="home-servers" aria-labelledby="home-servers-title">
   <h2 class="section-title" id="home-servers-title">{{ t('home_servers_title') }}</h2>

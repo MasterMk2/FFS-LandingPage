@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', path='icon-192.png') }}?v=1">
 <link rel="apple-touch-icon" href="{{ url_for('static', path='apple-touch-icon.png') }}?v=1">
 {% block head %}{% endblock %}
-<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=16">
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=17">
 {# Discord バーを閉じた人には最初から出さない。<head> で html にクラスを
    立てておくことで、body 描画後に消す方式で起きる一瞬のちらつきを避ける。
    localStorage が使えない環境 (プライベートウィンドウ等) では単に毎回
@@ -37,8 +37,12 @@
 </script>
 <script src="https://unpkg.com/htmx.org@2.0.3" integrity="sha384-0895/pl2MU10Hqc6jd4RvrthNlDiE9U1tWmX7WRESftEDRosgxNsQG/Ze9YMRzHq" crossorigin="anonymous"></script>
 </head>
-<body>
 {% set path = request.url.path %}
+{# Home は最上部が全幅のムービー (home.html の hero ブロック)。ヘッダーはその上に重ね、
+   Discord への誘導はムービーの中のボタンが担うので上の案内バーは出さない。 #}
+{% set is_home = path == '/' %}
+<body class="{% if is_home %}page-home{% endif %}">
+{% if not is_home %}
 <div class="dbar" id="dbar">
   <div class="dbar-inner">
     <a class="dbar-link" href="{{ discord_invite }}" target="_blank" rel="noopener">
@@ -49,23 +53,25 @@
     <button class="dbar-close" type="button" id="dbar-close" aria-label="{{ t('dbar_close_aria') }}" title="{{ t('dbar_close') }}">&times;</button>
   </div>
 </div>
-<header class="hero">
-  <div class="hero-inner">
-    <div class="hero-top">
-      <h1><a href="/" class="hero-link">FFS</a></h1>
+{% endif %}
+{# 見出しの h1 は各ページに 1 つ。Home はムービーの見出しが h1 なので、ここは div にする。 #}
+{% set brand_tag = 'div' if is_home else 'h1' %}
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-header-top">
+      <{{ brand_tag }} class="brand"><a href="/" class="brand-link"><span class="brand-mark">FFS</span> <span class="brand-sub">DCS World Dedicated Server Community</span></a></{{ brand_tag }}>
       <div class="hero-prefs">
         <nav class="lang-switch" aria-label="language">
           <a href="{{ request.url.path }}?lang=ja"{% if lang == 'ja' %} aria-current="true"{% endif %}>JA</a>
           <a href="{{ request.url.path }}?lang=en"{% if lang == 'en' %} aria-current="true"{% endif %}>EN</a>
         </nav>
         <nav class="theme-switch" aria-label="{{ t('theme_switch_aria') }}">
-          <a href="{{ request.url.path }}?theme=wakaba"{% if theme == 'wakaba' %} aria-current="true"{% endif %}>{{ t('theme_wakaba') }}</a>
           <a href="{{ request.url.path }}?theme=dark"{% if theme == 'dark' %} aria-current="true"{% endif %}>{{ t('theme_dark') }}</a>
+          <a href="{{ request.url.path }}?theme=wakaba"{% if theme == 'wakaba' %} aria-current="true"{% endif %}>{{ t('theme_wakaba') }}</a>
         </nav>
       </div>
     </div>
-    <p class="subtitle">DCS World Dedicated Server Community</p>
-    <nav class="top-nav">
+    <nav class="top-nav" aria-label="{{ t('nav_aria') }}">
       <a href="/"{% if path == '/' %} aria-current="page"{% endif %}>Home</a>
       <a href="/status"{% if path.startswith('/status') %} aria-current="page"{% endif %}>Status</a>
       <a href="/leaderboard"{% if path.startswith('/leaderboard') %} aria-current="page"{% endif %}>Leaderboard</a>
@@ -81,6 +87,7 @@
     </nav>
   </div>
 </header>
+{% block hero %}{% endblock %}
 <main>
   {% block content %}{% endblock %}
 </main>

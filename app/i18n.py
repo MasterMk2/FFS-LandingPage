@@ -38,6 +38,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "theme_switch_aria": {"ja": "表示テーマ", "en": "Color theme"},
     "theme_wakaba": {"ja": "若葉", "en": "Wakaba"},
     "theme_dark": {"ja": "墨", "en": "Dark"},
+    "nav_aria": {"ja": "サイト内の移動", "en": "Site navigation"},
     "footer_privacy": {
         "ja": "プライバシーポリシー",
         "en": "Privacy Policy",
@@ -55,6 +56,14 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Server starts and meet-ups are announced on Discord."
         ),
     },
+    # 最上部のムービーの上。行動は Discord への参加の 1 つだけ。人数の行はサーバ一覧への移動
+    "home_hero_cta": {"ja": "Discord に参加する", "en": "Join us on Discord"},
+    "home_hero_live": {
+        "ja": "稼働 {running} / {total} ・ 接続中 {players} 人",
+        "en": "{running} of {total} servers up · {players} online",
+    },
+    "home_hero_pause": {"ja": "動画を止める", "en": "Pause video"},
+    "home_hero_play": {"ja": "動画を再生", "en": "Play video"},
     "home_servers_title": {"ja": "サーバ", "en": "Servers"},
     "home_servers_meta": {
         "ja": "稼働 {running} / {total} ・ 接続中 {players} 人 ・ 取得 {age}",

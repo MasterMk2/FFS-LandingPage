@@ -8,15 +8,15 @@
     {% if lang == 'ja' %}
     <p class="subtle">
       FFS DCS サーバーへの参加方法、SRS / LotATC / Tacview / Olympus の設定、
-      ブラウザで使えるツール、Discord bot の使い方をまとめたプレイヤー向けガイドです。
+      ブラウザで使えるツール、Discord とゲーム内のコマンド、リワードの仕組みをまとめたプレイヤー向けガイドです。
     </p>
-    <p class="guide-meta subtle">最終更新: 2026-09-03</p>
+    <p class="guide-meta subtle">最終更新: 2026-12-11</p>
     {% else %}
     <p class="subtle">
       A player guide covering how to join the FFS DCS servers, setting up SRS / LotATC / Tacview /
-      Olympus, the browser-based tools, and using the Discord bot.
+      Olympus, the browser-based tools, Discord and in-game commands, and how rewards work.
     </p>
-    <p class="guide-meta subtle">Last updated: 2026-09-03</p>
+    <p class="guide-meta subtle">Last updated: 2026-12-11</p>
     {% endif %}
   </header>
 
@@ -29,6 +29,10 @@
     <a href="#olympus">Olympus</a>
     <a href="#web">ブラウザツール</a>
     <a href="#discord">Discord</a>
+    <a href="#chat">ゲーム内チャット</a>
+    <a href="#rewards">リワード</a>
+    <a href="#missions">ミッション制作</a>
+    <a href="#ops">再起動と更新</a>
     <a href="#trouble">困ったとき</a>
     {% else %}
     <a href="#start">Introduction</a>
@@ -38,6 +42,10 @@
     <a href="#olympus">Olympus</a>
     <a href="#web">Browser Tools</a>
     <a href="#discord">Discord</a>
+    <a href="#chat">In-game Chat</a>
+    <a href="#rewards">Rewards</a>
+    <a href="#missions">Mission Making</a>
+    <a href="#ops">Restarts &amp; Updates</a>
     <a href="#trouble">Troubleshooting</a>
     {% endif %}
   </nav>
@@ -77,12 +85,12 @@
           <tr>
             <td>{% if lang == 'ja' %}Discord アカウント{% else %}Discord account{% endif %}</td>
             <td><span class="tag tag-rec">{% if lang == 'ja' %}推奨{% else %}Recommended{% endif %}</span></td>
-            <td>{% if lang == 'ja' %}統計連動・サーバー操作・告知の受け取り{% else %}Stats linking, server control, announcements{% endif %}</td>
+            <td>{% if lang == 'ja' %}統計とリワードの紐付け・サーバー操作・告知の受け取り{% else %}Linking stats and rewards, server control, announcements{% endif %}</td>
           </tr>
           <tr>
             <td><a href="https://www.tacview.net/" target="_blank" rel="noopener">Tacview</a></td>
             <td><span class="tag">{% if lang == 'ja' %}任意{% else %}Optional{% endif %}</span></td>
-            <td>{% if lang == 'ja' %}リアルタイム観戦・録画解析{% else %}Live spectating and recorded analysis{% endif %}</td>
+            <td>{% if lang == 'ja' %}リアルタイム観戦・録画解析 (ブラウザの CastTAC でも代わりになります){% else %}Live spectating and recorded analysis (CastTAC in the browser covers much of this){% endif %}</td>
           </tr>
           <tr>
             <td><a href="https://www.lotatc.com/" target="_blank" rel="noopener">LotATC</a></td>
@@ -96,12 +104,12 @@
     {% if lang == 'ja' %}
     <p class="guide-note">
       DCS の <strong>Multiplayer Name</strong> は後で Discord と紐付けます
-      (<a href="#discord">8. Discord</a>)。決めてから入るとスムーズです。
+      (<a href="#discord">7. Discord</a>)。決めてから入るとスムーズです。
     </p>
     {% else %}
     <p class="guide-note">
       Your <strong>Multiplayer Name</strong> in DCS will later be linked to Discord
-      (<a href="#discord">8. Discord</a>). Decide on it before joining to make things smooth.
+      (<a href="#discord">7. Discord</a>). Decide on it before joining to make things smooth.
     </p>
     {% endif %}
   </section>
@@ -145,13 +153,15 @@
     <p class="guide-note">
       Server 2 / 3 は必要なときだけ起動する運用です。停止中でも Discord の
       <code>/server startup</code> で誰でも起動できます
-      (<a href="#discord">8.3</a>)。
+      (<a href="#discord">7.3</a>)。
+      パスワードがかかっているサーバーは、Discord で案内します。
     </p>
     {% else %}
     <p class="guide-note">
       Server 2 / 3 only start when needed. Even while stopped, anyone can boot them with
       <code>/server startup</code> on Discord
-      (<a href="#discord">8.3</a>).
+      (<a href="#discord">7.3</a>).
+      If a server has a password, it is announced on Discord.
     </p>
     {% endif %}
 
@@ -257,12 +267,12 @@
     {% if lang == 'ja' %}
     <p class="guide-note">
       LotATC を持っていなくても、ブラウザで動く
-      <a href="/gca/">Web GCA</a> で管制ができます (<a href="#web">7. ブラウザツール</a>)。
+      <a href="/gca/">Web GCA</a> で管制ができます (<a href="#web">6. ブラウザツール</a>)。
     </p>
     {% else %}
     <p class="guide-note">
       Even without LotATC you can run control from the browser with
-      <a href="/gca/">Web GCA</a> (<a href="#web">7. Browser Tools</a>).
+      <a href="/gca/">Web GCA</a> (<a href="#web">6. Browser Tools</a>).
     </p>
     {% endif %}
 
@@ -294,28 +304,27 @@
 
     {% if lang == 'ja' %}
     <p class="guide-note">
-      Tacview を持っていなくても、録画は自動で行われ
+      Tacview を持っていなくても、録画は自動で行われます。
+      <a href="https://casttac.freedomflight.jp/" target="_blank" rel="noopener">CastTAC</a>
+      ならブラウザの地図で再生 (2D / 3D) でき、飛行中の機体のライブ表示もあります。
+      ファイルが欲しいときは
       <a href="https://lardoon.freedomflight.jp/" target="_blank" rel="noopener">Lardoon</a>
-      からダウンロードできます。観戦だけなら
-      <a href="https://sneaker.freedomflight.jp/" target="_blank" rel="noopener">Sneaker</a>
-      がブラウザだけで使えます。
+      からダウンロードできます。
     </p>
     {% else %}
     <p class="guide-note">
-      Even without Tacview, recording happens automatically and the files are downloadable from
+      Even without Tacview, recording happens automatically.
+      <a href="https://casttac.freedomflight.jp/" target="_blank" rel="noopener">CastTAC</a>
+      plays the recordings on a map in the browser (2D / 3D) and shows aircraft live while they fly.
+      To get the files themselves, download them from
       <a href="https://lardoon.freedomflight.jp/" target="_blank" rel="noopener">Lardoon</a>.
-      For spectating alone,
-      <a href="https://sneaker.freedomflight.jp/" target="_blank" rel="noopener">Sneaker</a>
-      works entirely in the browser.
     </p>
     {% endif %}
   </section>
 
   <!-- ================================================================ -->
-  <section class="guide-sec guide-sec-new" id="olympus">
+  <section class="guide-sec" id="olympus">
     <h3>5. DCS Olympus</h3>
-
-    <!-- olympus-live-2026-09-03 -->
 
     {% if lang == 'ja' %}
     <p>
@@ -354,6 +363,18 @@
       </table>
     </div>
 
+    {% if lang == 'ja' %}
+    <p class="guide-note">
+      Olympus が開けるのは、そのサーバーで DCS が動いている間だけです。
+      止まっているとエラー (502) になるので、Server 2 / 3 は先に <code>/server startup</code> で起動してください。
+    </p>
+    {% else %}
+    <p class="guide-note">
+      Olympus only opens while DCS is running on that server.
+      When the server is stopped you get an error (502); boot Server 2 / 3 with <code>/server startup</code> first.
+    </p>
+    {% endif %}
+
     <h4>{% if lang == 'ja' %}使いはじめかた{% else %}Getting started{% endif %}</h4>
     {% if lang == 'ja' %}
     <ol class="guide-list">
@@ -363,10 +384,9 @@
         <code>Blue commander</code>・<code>Red commander</code> = 各陣営のみ</li>
       <li><strong>Password</strong> を入れて <strong>Login</strong>。
         パスワードは <a href="https://discord.gg/h7VkMbUycE" target="_blank" rel="noopener">Discord</a> の
-        <code>#status-serverN</code> チャンネル (bot が自動更新している稼働状況の投稿) の
+        各サーバーの status チャンネル (<code>server1-gen2-status</code> など。bot が自動更新している稼働状況の投稿) の
         <strong>DCS Olympus</strong> 欄に、接続先 URL と一緒に掲示しています
-        (GameMaster / Blue・Red Commander の 3 つ)。
-        現在 Olympus が動いているのは Server 1 なので <code>#status-server1</code> をご覧ください。</li>
+        (GameMaster / Blue・Red Commander の 3 つ)。</li>
     </ol>
     {% else %}
     <ol class="guide-list">
@@ -376,10 +396,9 @@
         <code>Blue commander</code> / <code>Red commander</code> = their own coalition only</li>
       <li>Enter the <strong>Password</strong> and press <strong>Login</strong>.
         Passwords are posted on <a href="https://discord.gg/h7VkMbUycE" target="_blank" rel="noopener">Discord</a>
-        in the <code>#status-serverN</code> channel (the bot's auto-updated status post),
+        in each server's status channel (<code>server1-gen2-status</code> and so on — the bot's auto-updated status post),
         in the <strong>DCS Olympus</strong> section alongside the connection URL
-        (three entries: GameMaster / Blue Commander / Red Commander).
-        Olympus currently runs on Server 1 only, so see <code>#status-server1</code>.</li>
+        (three entries: GameMaster / Blue Commander / Red Commander).</li>
     </ol>
     {% endif %}
 
@@ -420,16 +439,13 @@
 
     {% if lang == 'ja' %}
     <p class="guide-note">
-      <strong>この機能は導入したばかりです。</strong>
-      Olympus が SRS に接続し、SRS 側のクライアント一覧に出るところまでは
-      <strong>接続までは確認できています</strong>が、実際の送話・受話は
-      まだ十分に試せていません。うまくいかない場合や気づいた点があれば
+      Olympus が SRS に接続し、SRS 側のクライアント一覧に出るところまでは確認できていますが、
+      実際の送話・受話はまだ十分に試せていません。うまくいかない場合や気づいた点があれば
       Discord で教えていただけると助かります。
       無線が確実に必要な場面では、従来どおり SRS クライアントをお使いください。
     </p>
     {% else %}
     <p class="guide-note">
-      <strong>This feature is brand new.</strong>
       We have confirmed that Olympus connects to SRS and shows up in the SRS client list,
       but actual transmitting / receiving has not been thoroughly tested yet.
       If it doesn't work for you, or you notice anything odd, a report on Discord is appreciated.
@@ -472,6 +488,10 @@
             <td>{% if lang == 'ja' %}稼働状況・ミッション・気象・接続情報・サーバー負荷を 15 秒毎に更新{% else %}Server status, mission, weather, connection info and load, refreshed every 15 s{% endif %}</td>
           </tr>
           <tr>
+            <td><a href="https://casttac.freedomflight.jp/" target="_blank" rel="noopener">CastTAC</a></td>
+            <td>{% if lang == 'ja' %}自動録画された Tacview (.acmi) をブラウザの地図で再生 (2D / 3D)。検索、1 フライト分の切り出しダウンロード、パイロットごとの戦績、飛行中の機体のライブ表示{% else %}Play auto-recorded Tacview (.acmi) files on a map in the browser (2D / 3D). Search, download a single flight, per-pilot records, and live view of aircraft in flight{% endif %}</td>
+          </tr>
+          <tr>
             <td><a href="https://sneaker.freedomflight.jp/" target="_blank" rel="noopener">Sneaker</a></td>
             <td>{% if lang == 'ja' %}飛行中の機体を 2D マップにリアルタイム表示。AWACS 役や地上指揮に{% else %}Live 2D map of airborne aircraft. For AWACS roles and ground command{% endif %}</td>
           </tr>
@@ -481,7 +501,11 @@
           </tr>
           <tr>
             <td><a href="/landing-teacher/">Landing Teacher</a></td>
-            <td>{% if lang == 'ja' %}着陸・着艦を自動検出して採点。空母は LSO グレーディング、陸上は A〜E<br><span class="subtle">現在 Server 1 のみ対応</span>{% else %}Auto-detects and grades landings: LSO grades for carrier traps, A–E for field landings<br><span class="subtle">Server 1 only for now</span>{% endif %}</td>
+            <td>{% if lang == 'ja' %}着陸・着艦を自動検出して採点。空母は LSO グレーディング、陸上は A〜E。最終進入の軌跡を GCA スコープ風の画面や 3D で見返せます<br><span class="subtle">Server 1〜3 に対応</span>{% else %}Auto-detects and grades landings: LSO grades for carrier traps, A–E for field landings. Review the final approach on a GCA-scope-style view or in 3D<br><span class="subtle">Servers 1–3</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td><a href="/briefing/">FastBriefing</a></td>
+            <td>{% if lang == 'ja' %}<code>.miz</code> をブラウザに落とすと、フライト・経路・天候・通信・脅威・地図を 1 つのブリーフィング資料にまとめます。ファイルはサーバーに送らず、ブラウザの中だけで処理します{% else %}Drop a <code>.miz</code> into the browser to get one briefing sheet with flights, routes, weather, comms, threats and a map. The file never leaves your browser{% endif %}</td>
           </tr>
           <tr>
             <td><a href="https://lardoon.freedomflight.jp/" target="_blank" rel="noopener">Lardoon</a></td>
@@ -493,7 +517,11 @@
           </tr>
           <tr>
             <td><a href="/leaderboard">Leaderboard</a></td>
-            <td>{% if lang == 'ja' %}過去 30 日の飛行時間・撃墜・K/D のランキング{% else %}Last-30-day rankings for flight time, kills and K/D{% endif %}</td>
+            <td>{% if lang == 'ja' %}過去 30 日の飛行時間・空中目標・地上目標・対空 (SAM/AAA)・PvP の K/D のランキング{% else %}Last-30-day rankings for flight time, air targets, ground targets, air defence (SAM/AAA) and PvP K/D{% endif %}</td>
+          </tr>
+          <tr>
+            <td><a href="/rewards">Rewards</a></td>
+            <td>{% if lang == 'ja' %}部門ごとの順位と称号。Discord でログインすると、自分のリワードも見られます (<a href="#rewards">9. リワード</a>){% else %}Ranks and titles per department. Log in with Discord to see your own rewards (<a href="#rewards">9. Rewards</a>){% endif %}</td>
           </tr>
           <tr>
             <td><a href="/known-issues">Known Issues</a></td>
@@ -512,28 +540,28 @@
     {% if lang == 'ja' %}
     <p>
       DCS 内の名前と Discord を紐付けます。
-      <strong>これをしないと録画検索や統計が自分に紐付きません。</strong>
+      <strong>これをしないと統計やリワードが自分に紐付きません。</strong>
     </p>
     <ol class="guide-steps">
       <li>Discord の任意のチャンネルで <code>/linkme</code> を実行</li>
-      <li>表示された 4 桁 TOKEN を <strong>DCS 内チャット</strong> (Enter キー → 入力欄) に貼り付け</li>
-      <li>bot から DM で「Linked successfully」が届けば完了</li>
+      <li>表示された <code>.linkme 1234</code> の形のコマンドを、<strong>DCS 内チャット</strong> (Enter キー → 入力欄) にそのまま入力 (有効期限は 2 日)</li>
+      <li>DCS のチャットに「Your account has been linked.」と出れば完了</li>
     </ol>
     <p class="guide-note">
-      DCS 内から始めることもできます。チャットで <code>.linkme</code> と入力してください。
+      <a href="/rewards">Rewards ページ</a> で Discord にログインし、「DCS と連携」を押しても、同じコマンドを発行できます。
     </p>
     {% else %}
     <p>
       Link your in-game DCS name to Discord.
-      <strong>Without this, replays and stats won't be attributed to you.</strong>
+      <strong>Without this, stats and rewards won't be attributed to you.</strong>
     </p>
     <ol class="guide-steps">
       <li>Run <code>/linkme</code> in any Discord channel</li>
-      <li>Paste the 4-digit TOKEN it shows into <strong>in-game DCS chat</strong> (press Enter → type it in)</li>
-      <li>When the bot DMs you "Linked successfully", you're done</li>
+      <li>Type the command it shows, in the form <code>.linkme 1234</code>, into <strong>in-game DCS chat</strong> (press Enter → type it in). It expires after 2 days</li>
+      <li>When DCS chat says "Your account has been linked.", you're done</li>
     </ol>
     <p class="guide-note">
-      You can also start from inside DCS: type <code>.linkme</code> in chat.
+      You can also get the same command on the <a href="/rewards">Rewards page</a>: log in with Discord and press "Link DCS account".
     </p>
     {% endif %}
 
@@ -544,18 +572,24 @@
         <tbody>
           {% if lang == 'ja' %}
           <tr><td><code>/server list</code></td><td>全サーバーの稼働状況・ミッション・人数</td></tr>
+          <tr><td><code>/player list</code></td><td>いま入っているプレイヤー</td></tr>
+          <tr><td><code>/mission info</code> / <code>briefing</code></td><td>動いているミッションの情報 / ブリーフィング</td></tr>
+          <tr><td><code>/airbase info</code> / <code>atis</code></td><td>飛行場の情報 / ATIS (風・気圧など)</td></tr>
+          <tr><td><code>/server timeleft</code></td><td>次の定期再起動までの時間 (<a href="#ops">11</a>)</td></tr>
           <tr><td><code>/serverload</code></td><td>CPU / RAM / FPS / ネットワークのグラフ。重さの切り分けに</td></tr>
           <tr><td><code>/serverstats</code></td><td>1 か月スパンの集計 (プレイヤー数推移など)</td></tr>
-          <tr><td><code>#status-server1/2/3</code></td><td>稼働状況と参加者を bot が自動更新。末尾に直近 24h の負荷グラフ</td></tr>
-          <tr><td><code>#chat-server1/2/3</code></td><td>DCS 内チャットと Discord の双方向ブリッジ</td></tr>
-          <tr><td><code>#events</code></td><td>撃墜・墜落・着艦グレード・爆撃命中などの通知</td></tr>
+          <tr><td><code>server1-gen2-status</code> など</td><td>稼働状況と参加者を bot が自動更新。末尾に直近 24h の負荷グラフ。Olympus のパスワードもここ</td></tr>
+          <tr><td><code>server1-gen2-chat</code> など</td><td>DCS 内チャットと Discord の双方向ブリッジ。撃墜・墜落・着艦グレード・爆撃命中などの出来事も流れます</td></tr>
           {% else %}
           <tr><td><code>/server list</code></td><td>All servers: status, missions, player counts</td></tr>
+          <tr><td><code>/player list</code></td><td>Players currently connected</td></tr>
+          <tr><td><code>/mission info</code> / <code>briefing</code></td><td>Info on the running mission / its briefing</td></tr>
+          <tr><td><code>/airbase info</code> / <code>atis</code></td><td>Airbase info / ATIS (wind, pressure and so on)</td></tr>
+          <tr><td><code>/server timeleft</code></td><td>Time until the next scheduled restart (<a href="#ops">11</a>)</td></tr>
           <tr><td><code>/serverload</code></td><td>CPU / RAM / FPS / network graphs — for narrowing down performance issues</td></tr>
           <tr><td><code>/serverstats</code></td><td>1-month aggregates (player count trends, etc.)</td></tr>
-          <tr><td><code>#status-server1/2/3</code></td><td>Bot-maintained status and participants, with a recent-24h load graph appended</td></tr>
-          <tr><td><code>#chat-server1/2/3</code></td><td>Two-way bridge between in-game chat and Discord</td></tr>
-          <tr><td><code>#events</code></td><td>Kills, crashes, trap grades, bombing hits and other notifications</td></tr>
+          <tr><td><code>server1-gen2-status</code> etc.</td><td>Bot-maintained status and participants, with a recent-24h load graph appended. Olympus passwords are here too</td></tr>
+          <tr><td><code>server1-gen2-chat</code> etc.</td><td>Two-way bridge between in-game chat and Discord. Kills, crashes, trap grades, bombing hits and other events show up here as well</td></tr>
           {% endif %}
         </tbody>
       </table>
@@ -606,31 +640,16 @@
       <code>/server shutdown</code> や <code>/server password</code> は
       他のプレイヤーに直接影響します。人が乗っていないか確認してから使ってください。
     </p>
+    <p class="guide-note">
+      自分で作ったミッションの追加は <a href="#missions">10. ミッションを作る人へ</a> をご覧ください。
+    </p>
     {% else %}
     <p class="guide-warn">
       <code>/server shutdown</code> and <code>/server password</code> directly affect other
       players. Check whether anyone is connected before using them.
     </p>
-    {% endif %}
-
-    <h4>{% if lang == 'ja' %}ミッションファイルを追加する{% else %}Adding mission files{% endif %}</h4>
-    {% if lang == 'ja' %}
-    <p>
-      作った <code>.miz</code> は、対象サーバーの <code>#admin-serverN</code> チャンネルに
-      <strong>ドラッグ &amp; ドロップ</strong>するだけで追加できます。
-      アップロード後そのまま <code>/mission load</code> で切り替えられます。
-    </p>
     <p class="guide-note">
-      同名ファイルは上書きされます。残したいものは名前を変えてから投げてください。
-    </p>
-    {% else %}
-    <p>
-      To add a <code>.miz</code> you built, just <strong>drag &amp; drop</strong> it into the
-      target server's <code>#admin-serverN</code> channel. After upload you can switch to it
-      right away with <code>/mission load</code>.
-    </p>
-    <p class="guide-note">
-      Same-name files are overwritten. Rename anything you want to keep before uploading.
+      To add a mission you built, see <a href="#missions">10. For mission makers</a>.
     </p>
     {% endif %}
 
@@ -640,18 +659,30 @@
         <thead><tr><th>{% if lang == 'ja' %}コマンド{% else %}Command{% endif %}</th><th>{% if lang == 'ja' %}内容{% else %}Description{% endif %}</th></tr></thead>
         <tbody>
           {% if lang == 'ja' %}
-          <tr><td><code>/stats</code></td><td>自分の撃墜 / 被撃墜 / K/D / 飛行時間</td></tr>
+          <tr><td><code>/statistics</code></td><td>自分の撃墜 / 被撃墜 / K/D / 飛行時間</td></tr>
+          <tr><td><code>/highscore</code></td><td>サーバーの上位プレイヤー</td></tr>
           <tr><td><code>/info &lt;user&gt;</code></td><td>他プレイヤーの公開統計</td></tr>
           <tr><td><code>/sorties</code></td><td>機体別の出撃回数・時間</td></tr>
-          <tr><td><code>/greenieboard</code></td><td>空母着艦グレードのランキング</td></tr>
+          <tr><td><code>/modulestats</code></td><td>機体 (モジュール) ごとの成績</td></tr>
+          <tr><td><code>/refuelings</code></td><td>空中給油の記録</td></tr>
+          <tr><td><code>/nemesis</code> / <code>/antagonist</code></td><td>自分を一番多く撃墜した相手 / 自分が一番多く撃墜した相手</td></tr>
+          <tr><td><code>/traps board</code> / <code>info</code></td><td>空母着艦グレードのボード / 自分の着艦の記録</td></tr>
+          <tr><td><code>/trueskill rating</code></td><td>PvP のレーティング (TrueSkill)</td></tr>
           <tr><td><code>/missionstats</code></td><td>現ミッションのイベント統計</td></tr>
+          <tr><td><code>/rewards</code></td><td>自分のリワードと称号を自分だけに表示 (<a href="#rewards">9</a>)</td></tr>
           <tr><td><code>/help</code></td><td>使えるコマンドの一覧</td></tr>
           {% else %}
-          <tr><td><code>/stats</code></td><td>Your kills / deaths / K/D / flight time</td></tr>
+          <tr><td><code>/statistics</code></td><td>Your kills / deaths / K/D / flight time</td></tr>
+          <tr><td><code>/highscore</code></td><td>Top players of the servers</td></tr>
           <tr><td><code>/info &lt;user&gt;</code></td><td>Another player's public stats</td></tr>
           <tr><td><code>/sorties</code></td><td>Sortie counts and hours per airframe</td></tr>
-          <tr><td><code>/greenieboard</code></td><td>Carrier trap grade rankings</td></tr>
+          <tr><td><code>/modulestats</code></td><td>Results per airframe (module)</td></tr>
+          <tr><td><code>/refuelings</code></td><td>Air-to-air refuelling stats</td></tr>
+          <tr><td><code>/nemesis</code> / <code>/antagonist</code></td><td>Who killed you the most / who you killed the most</td></tr>
+          <tr><td><code>/traps board</code> / <code>info</code></td><td>Carrier trap greenieboard / your own trap record</td></tr>
+          <tr><td><code>/trueskill rating</code></td><td>PvP rating (TrueSkill)</td></tr>
           <tr><td><code>/missionstats</code></td><td>Event stats for the current mission</td></tr>
+          <tr><td><code>/rewards</code></td><td>Your rewards and titles, shown only to you (<a href="#rewards">9</a>)</td></tr>
           <tr><td><code>/help</code></td><td>List of available commands</td></tr>
           {% endif %}
         </tbody>
@@ -660,8 +691,199 @@
   </section>
 
   <!-- ================================================================ -->
+  <section class="guide-sec guide-sec-new" id="chat">
+    <h3>{% if lang == 'ja' %}8. ゲーム内チャットのコマンド{% else %}8. In-game chat commands{% endif %}</h3>
+
+    {% if lang == 'ja' %}
+    <p>
+      DCS のチャット (Enter キー) に打つコマンドです。先頭に <code>.</code> (ピリオド) を付けます。
+      結果は自分にだけ返ってきます。
+    </p>
+    {% else %}
+    <p>
+      Commands you type into DCS chat (press Enter). Start them with a <code>.</code> (full stop).
+      Replies are shown to you only.
+    </p>
+    {% endif %}
+
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if lang == 'ja' %}コマンド{% else %}Command{% endif %}</th><th>{% if lang == 'ja' %}内容{% else %}Description{% endif %}</th></tr></thead>
+        <tbody>
+          {% if lang == 'ja' %}
+          <tr><td><code>.help</code></td><td>使えるコマンドの一覧</td></tr>
+          <tr><td><code>.linkme &lt;コード&gt;</code></td><td>Discord とのアカウント連動 (<a href="#discord">7.1</a>)</td></tr>
+          <tr><td><code>.atis &lt;飛行場&gt;</code></td><td>飛行場の ATIS (風・気圧など)</td></tr>
+          <tr><td><code>.timeleft</code></td><td>次の定期再起動までの時間</td></tr>
+          <tr><td><code>.skill</code></td><td>自分の PvP レーティング</td></tr>
+          <tr><td><code>.rewards</code></td><td>自分のリワードを表示</td></tr>
+          <tr><td><code>.coop join</code> / <code>.coop lead</code></td><td>COOP への参加 / フライトリードを宣言 (<a href="#rewards">9</a>)</td></tr>
+          <tr><td><code>.coop start</code> / <code>end</code> / <code>cancel</code> / <code>status</code></td><td>主催者向け。開催の宣言 / 終了 / 中止 / 状態の確認</td></tr>
+          <tr><td><code>.author</code></td><td>動いているミッションを自分が作ったと宣言 (<a href="#missions">10</a>)</td></tr>
+          {% else %}
+          <tr><td><code>.help</code></td><td>List of available commands</td></tr>
+          <tr><td><code>.linkme &lt;code&gt;</code></td><td>Link your account to Discord (<a href="#discord">7.1</a>)</td></tr>
+          <tr><td><code>.atis &lt;airbase&gt;</code></td><td>ATIS for an airbase (wind, pressure and so on)</td></tr>
+          <tr><td><code>.timeleft</code></td><td>Time until the next scheduled restart</td></tr>
+          <tr><td><code>.skill</code></td><td>Your PvP rating</td></tr>
+          <tr><td><code>.rewards</code></td><td>Show your rewards</td></tr>
+          <tr><td><code>.coop join</code> / <code>.coop lead</code></td><td>Declare that you join / lead a COOP flight (<a href="#rewards">9</a>)</td></tr>
+          <tr><td><code>.coop start</code> / <code>end</code> / <code>cancel</code> / <code>status</code></td><td>For hosts: start / end / cancel an event, or check its state</td></tr>
+          <tr><td><code>.author</code></td><td>Declare the running mission as one you built (<a href="#missions">10</a>)</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec guide-sec-new" id="rewards">
+    <h3>{% if lang == 'ja' %}9. リワード{% else %}9. Rewards{% endif %}</h3>
+
+    {% if lang == 'ja' %}
+    <p>
+      COOP の主催・フライトリード・COOP 参加・フリーフライト・ミッション制作の 5 部門で記録を付け、
+      部門ごとに称号と順位を出しています。<a href="/rewards">Rewards ページ</a> で見られます。
+    </p>
+    <ul class="guide-list">
+      <li>公開するのは称号と順位だけです。リワードの数値は本人にしか見えません。交換や譲渡はできません。</li>
+      <li>称号は部門ごとに 15 段階あります。</li>
+      <li>3 か月ごとのシーズンがあり、シーズン中のリワードでブロンズ・シルバー・ゴールド・プラチナのメダルが付きます。</li>
+    </ul>
+    {% else %}
+    <p>
+      We keep records in five departments — hosting COOPs, flight lead, COOP participation, free flight and
+      mission making — and show titles and ranks for each. See the <a href="/rewards">Rewards page</a>.
+    </p>
+    <ul class="guide-list">
+      <li>Only titles and ranks are public. Reward totals are visible to you alone, and cannot be exchanged or transferred.</li>
+      <li>Each department has 15 title levels.</li>
+      <li>Seasons run for three months; rewards earned in a season award a Bronze, Silver, Gold or Platinum medal.</li>
+    </ul>
+    {% endif %}
+
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if lang == 'ja' %}部門{% else %}Department{% endif %}</th><th>{% if lang == 'ja' %}記録のされ方{% else %}How it is recorded{% endif %}</th></tr></thead>
+        <tbody>
+          {% if lang == 'ja' %}
+          <tr><td>主催</td><td>Discord の <code>coop告知</code> に募集を投稿して開催すると記録されます</td></tr>
+          <tr><td>フライトリード</td><td>募集の「リード」ボタンか、ゲーム内の <code>.coop lead</code> で宣言して飛ぶと記録されます</td></tr>
+          <tr><td>COOP参加</td><td>募集の「参加」ボタンか、ゲーム内の <code>.coop join</code> で宣言して飛ぶと記録されます</td></tr>
+          <tr><td>フリーフライト</td><td>FFS のサーバーで飛ぶと、自動で記録されます</td></tr>
+          <tr><td>ミッション制作</td><td>ゲーム内の <code>.author</code> で、動いているミッションの制作を宣言すると記録されます</td></tr>
+          {% else %}
+          <tr><td>Host</td><td>Post a call in the <code>coop告知</code> channel on Discord and run the event</td></tr>
+          <tr><td>Flight Lead</td><td>Use the Lead button on a COOP call, or <code>.coop lead</code> in game, then fly</td></tr>
+          <tr><td>COOP</td><td>Use the Join button on a COOP call, or <code>.coop join</code> in game, then fly</td></tr>
+          <tr><td>Free Flight</td><td>Fly on an FFS server and it is recorded automatically</td></tr>
+          <tr><td>Mission Author</td><td>Use <code>.author</code> in game to declare the running mission as yours</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <h4>{% if lang == 'ja' %}自分の記録を見る・直す{% else %}Checking and fixing your record{% endif %}</h4>
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if lang == 'ja' %}方法{% else %}Where{% endif %}</th><th>{% if lang == 'ja' %}内容{% else %}What it does{% endif %}</th></tr></thead>
+        <tbody>
+          {% if lang == 'ja' %}
+          <tr><td><a href="/rewards">Rewards ページ</a></td><td>Discord でログインすると、自分のリワード・称号・順位・シーズンのメダルが見られます</td></tr>
+          <tr><td><code>/rewards</code> / <code>.rewards</code></td><td>Discord / ゲーム内で、自分のリワードを自分だけに表示</td></tr>
+          <tr><td><code>/rewards_privacy</code></td><td>称号と感謝投稿を公開するかを設定</td></tr>
+          <tr><td><code>/rewards_event</code></td><td>自分が主催した COOP の確認・訂正・中止</td></tr>
+          <tr><td><code>/rewards_author</code></td><td>ミッションの制作・共同制作を登録</td></tr>
+          {% else %}
+          <tr><td><a href="/rewards">Rewards page</a></td><td>Log in with Discord to see your rewards, titles, ranks and season medals</td></tr>
+          <tr><td><code>/rewards</code> / <code>.rewards</code></td><td>Show your rewards to you only, on Discord / in game</td></tr>
+          <tr><td><code>/rewards_privacy</code></td><td>Choose whether your titles and thank-you posts are public</td></tr>
+          <tr><td><code>/rewards_event</code></td><td>Check, correct or cancel a COOP you host</td></tr>
+          <tr><td><code>/rewards_author</code></td><td>Register a mission you built or co-built</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if lang == 'ja' %}
+    <p class="guide-note">
+      記録は DCS の名前と Discord が紐付いていることが前提です。先に <a href="#discord">7.1 アカウント連動</a> を済ませてください。
+    </p>
+    {% else %}
+    <p class="guide-note">
+      Records rely on your DCS name being linked to Discord. Do <a href="#discord">7.1 account linking</a> first.
+    </p>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec guide-sec-new" id="missions">
+    <h3>{% if lang == 'ja' %}10. ミッションを作る人へ{% else %}10. For mission makers{% endif %}</h3>
+
+    <h4>{% if lang == 'ja' %}ミッションファイルを追加する{% else %}Adding mission files{% endif %}</h4>
+    {% if lang == 'ja' %}
+    <p>
+      作った <code>.miz</code> は、対象サーバーの command チャンネル (<code>server2-gen2-command</code> など) に
+      <strong>ドラッグ &amp; ドロップ</strong>するだけで追加できます。
+      アップロード後そのまま <code>/mission load</code> で切り替えられます。
+    </p>
+    <p class="guide-note">
+      同名ファイルは上書きされます。残したいものは名前を変えてから投げてください。
+    </p>
+    {% else %}
+    <p>
+      To add a <code>.miz</code> you built, just <strong>drag &amp; drop</strong> it into the
+      target server's command channel (<code>server2-gen2-command</code> and so on). After upload you can switch to it
+      right away with <code>/mission load</code>.
+    </p>
+    <p class="guide-note">
+      Same-name files are overwritten. Rename anything you want to keep before uploading.
+    </p>
+    {% endif %}
+
+    <h4>{% if lang == 'ja' %}使えるツール{% else %}Tools{% endif %}</h4>
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if lang == 'ja' %}ツール{% else %}Tool{% endif %}</th><th>{% if lang == 'ja' %}できること{% else %}What it does{% endif %}</th></tr></thead>
+        <tbody>
+          {% if lang == 'ja' %}
+          <tr><td><a href="/briefing/">FastBriefing</a></td><td><code>.miz</code> からブリーフィング資料を作ります。参加者への説明に</td></tr>
+          <tr><td><a href="/dcs-mission-studio/">DCS Mission Studio</a></td><td><code>.miz</code> のグループ・天候・トリガーなどを編集し、原本を残して別名で保存する Windows アプリ。アルファ版なので、編集したミッションは DCS の Mission Editor で確認してから使ってください</td></tr>
+          <tr><td><code>.author</code> / <code>/rewards_author</code></td><td>自分が作ったミッションを登録すると、ミッション制作部門のリワードが付きます (<a href="#rewards">9</a>)</td></tr>
+          {% else %}
+          <tr><td><a href="/briefing/">FastBriefing</a></td><td>Builds a briefing sheet from a <code>.miz</code>, ready to walk your players through</td></tr>
+          <tr><td><a href="/dcs-mission-studio/en/">DCS Mission Studio</a></td><td>A Windows app that edits groups, weather, triggers and more in a <code>.miz</code> and saves under a new name. Alpha: check edited missions in the DCS Mission Editor before use. Japanese UI</td></tr>
+          <tr><td><code>.author</code> / <code>/rewards_author</code></td><td>Register a mission as yours to earn Mission Author rewards (<a href="#rewards">9</a>)</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec guide-sec-new" id="ops">
+    <h3>{% if lang == 'ja' %}11. 定期再起動と DCS の更新{% else %}11. Scheduled restarts and DCS updates{% endif %}</h3>
+
+    {% if lang == 'ja' %}
+    <ul class="guide-list">
+      <li>Server 1 は毎日 <strong>4:00 と 16:00</strong> に再起動します。残り時間はゲーム内の <code>.timeleft</code> か Discord の <code>/server timeleft</code> でわかります。</li>
+      <li>DCS の新しい版が出ると、<strong>全サーバーに誰もいない状態が 15 分続いたとき</strong>に、bot が自動で更新します。止まるのは数分です。</li>
+      <li>人がいる間は更新しません。3:10〜4:30 と 15:10〜16:30 は定期再起動などと重ならないよう、更新しません。</li>
+      <li>サーバーが更新された後は、ご自分の DCS も最新にしてから入ってください。</li>
+    </ul>
+    {% else %}
+    <ul class="guide-list">
+      <li>Server 1 restarts every day at <strong>04:00 and 16:00</strong> (JST). Check the time left with <code>.timeleft</code> in game or <code>/server timeleft</code> on Discord.</li>
+      <li>When ED releases a new DCS version, the bot updates the servers automatically <strong>once every server has been empty for 15 minutes</strong>. They are down for a few minutes.</li>
+      <li>No update runs while anyone is connected, nor between 03:10–04:30 and 15:10–16:30 (JST), so it never collides with the scheduled restarts.</li>
+      <li>After the servers are updated, update your own DCS before joining.</li>
+    </ul>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
   <section class="guide-sec" id="trouble">
-    <h3>{% if lang == 'ja' %}8. 困ったとき{% else %}8. Troubleshooting{% endif %}</h3>
+    <h3>{% if lang == 'ja' %}12. 困ったとき{% else %}12. Troubleshooting{% endif %}</h3>
 
     <div class="guide-tablewrap">
       <table class="guide-table">
@@ -679,10 +901,28 @@
           <tr>
             {% if lang == 'ja' %}
             <td>Server 2 / 3 に入れない</td>
-            <td>停止中です。Discord で <code>/server startup</code> を実行すれば起動します</td>
+            <td>停止中なら、Discord で <code>/server startup</code> を実行すれば起動します。パスワードを聞かれたときは、Discord での案内をご覧ください</td>
             {% else %}
             <td>Can't join Server 2 / 3</td>
-            <td>They are stopped. Run <code>/server startup</code> on Discord to boot them</td>
+            <td>If it is stopped, run <code>/server startup</code> on Discord to boot it. If it asks for a password, see the announcement on Discord</td>
+            {% endif %}
+          </tr>
+          <tr>
+            {% if lang == 'ja' %}
+            <td>DCS の版が違って入れない</td>
+            <td>サーバーは新しい版が出ると、誰もいない時間に自動で更新します (<a href="#ops">11</a>)。ご自分の DCS を最新にするか、サーバーの更新を待ってください</td>
+            {% else %}
+            <td>Can't join because of a DCS version difference</td>
+            <td>The servers update themselves when nobody is on after a new version comes out (<a href="#ops">11</a>). Update your DCS, or wait for the servers to update</td>
+            {% endif %}
+          </tr>
+          <tr>
+            {% if lang == 'ja' %}
+            <td>急に切断された・サーバーが止まった</td>
+            <td>4:00 / 16:00 の定期再起動か、DCS の自動更新の可能性があります (<a href="#ops">11</a>)。数分で戻ります。<a href="/status">Status</a> で確認できます</td>
+            {% else %}
+            <td>Suddenly disconnected / the server went down</td>
+            <td>Probably the 04:00 / 16:00 scheduled restart or an automatic DCS update (<a href="#ops">11</a>). It is back in a few minutes; check <a href="/status">Status</a></td>
             {% endif %}
           </tr>
           <tr>
@@ -705,11 +945,11 @@
           </tr>
           <tr>
             {% if lang == 'ja' %}
-            <td>Olympus にログインできない</td>
-            <td>Role とパスワードの組み合わせをご確認ください。パスワードは Discord の <code>#status-server1</code> の稼働状況投稿 (DCS Olympus 欄) に掲示しています (<a href="#olympus">5. DCS Olympus</a>)</td>
+            <td>Olympus にログインできない・開かない</td>
+            <td>Role とパスワードの組み合わせをご確認ください。パスワードは Discord の各サーバーの status チャンネルの稼働状況投稿 (DCS Olympus 欄) にあります。エラー (502) になるときは、そのサーバーの DCS が止まっています (<a href="#olympus">5. DCS Olympus</a>)</td>
             {% else %}
-            <td>Can't log in to Olympus</td>
-            <td>Check your Role / password combination. Passwords are posted on Discord in the <code>#status-server1</code> status post (DCS Olympus section) (<a href="#olympus">5. DCS Olympus</a>)</td>
+            <td>Can't log in to Olympus / it won't open</td>
+            <td>Check your Role / password combination. Passwords are in each server's status channel on Discord (DCS Olympus section of the status post). An error (502) means DCS is not running on that server (<a href="#olympus">5. DCS Olympus</a>)</td>
             {% endif %}
           </tr>
           <tr>
@@ -737,7 +977,7 @@
 
   <!-- ================================================================ -->
   <section class="guide-sec">
-    <h3>{% if lang == 'ja' %}9. 連絡先{% else %}9. Contact{% endif %}</h3>
+    <h3>{% if lang == 'ja' %}13. 連絡先{% else %}13. Contact{% endif %}</h3>
     {% if lang == 'ja' %}
     <p>
       質問・不具合報告は Discord の <code>#何でも質問</code> へ。

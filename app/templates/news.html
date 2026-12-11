@@ -12,25 +12,41 @@
     <p class="subtle">{{ t('news_lead') }}</p>
   </header>
 
-  {% if news_items %}
-  {% for n in news_items %}
-  <article class="news-item" id="{{ n.id }}" aria-labelledby="{{ n.id }}-title">
-    <div class="news-meta">
-      <time datetime="{{ n.date.isoformat() }}">{{ n.date.isoformat() }}</time>
-      {% if n.category_label %}<span class="news-cat">{{ n.category_label }}</span>{% endif %}
-    </div>
-    <h3 id="{{ n.id }}-title">{{ n.title }}</h3>
-    {% for p in n.body %}
-    <p>{{ p }}</p>
-    {% endfor %}
-    {% if n.links %}
-    <ul class="news-links">
-      {% for link in n.links %}
-      <li>{{ news_link(link) }}</li>
+  {% if news_months %}
+  {# 長くなるので、先頭に月の目次を置く #}
+  {% if news_months|length > 1 %}
+  <nav class="news-index" aria-label="{{ t('news_months_aria') }}">
+    <ul>
+      {% for m in news_months %}
+      <li><a href="#news-month-{{ m.id }}">{{ m.label }}</a></li>
       {% endfor %}
     </ul>
-    {% endif %}
-  </article>
+  </nav>
+  {% endif %}
+  {# 月ごとに区切る (新しい月から)。月の見出しが h3、記事の見出しが h4 #}
+  {% for m in news_months %}
+  <section class="news-month" aria-labelledby="news-month-{{ m.id }}">
+    <h3 class="section-title" id="news-month-{{ m.id }}">{{ m.label }}</h3>
+    {% for n in m.rows %}
+    <article class="news-item" id="{{ n.id }}" aria-labelledby="{{ n.id }}-title">
+      <div class="news-meta">
+        <time datetime="{{ n.date.isoformat() }}">{{ n.date.isoformat() }}</time>
+        {% if n.category_label %}<span class="news-cat">{{ n.category_label }}</span>{% endif %}
+      </div>
+      <h4 id="{{ n.id }}-title">{{ n.title }}</h4>
+      {% for p in n.body %}
+      <p>{{ p }}</p>
+      {% endfor %}
+      {% if n.links %}
+      <ul class="news-links">
+        {% for link in n.links %}
+        <li>{{ news_link(link) }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
   {% endfor %}
   {% else %}
   <p class="news-empty">{{ t('news_empty') }}</p>

@@ -94,6 +94,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Updates to the site and servers, fixes, and other announcements.",
     },
     "news_empty": {"ja": "まだお知らせはありません。", "en": "No news yet."},
+    "news_months_aria": {"ja": "月ごとに移動", "en": "Jump to a month"},
     "home_news_all": {"ja": "すべてのお知らせ", "en": "All news"},
     "home_card_gca_title": {
         "ja": "Web GCA — 管制コンソール",

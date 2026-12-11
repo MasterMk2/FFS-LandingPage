@@ -460,7 +460,7 @@ async def home(request: Request):
 @app.get("/news", response_class=HTMLResponse)
 async def news_page(request: Request):
     return render(request, "news.html", {
-        "news_items": news.entries(i18n.resolve_lang(request)),
+        "news_months": news.by_month(i18n.resolve_lang(request)),
     })
 
 

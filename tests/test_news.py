@@ -36,7 +36,9 @@ def test_items_have_required_fields_in_both_languages():
             # 本文は autoescape のまま出すので、HTML を書いても効かない (links を使う)
             assert all("<" not in p for p in body), (item["id"], lang)
         for link in item.get("links", []):
-            assert link["href"].startswith(("/", "https://")), (item["id"], link["href"])
+            for key in ("href", "href_en"):
+                if key in link:
+                    assert link[key].startswith(("/", "https://")), (item["id"], link[key])
             for lang in LANGS:
                 assert link[lang].strip(), (item["id"], lang)
 
@@ -63,6 +65,22 @@ def test_entries_are_newest_first_and_keep_file_order_within_a_day(monkeypatch):
     ])
     assert [e["id"] for e in news.entries("ja")] == ["new-a", "new-b", "mid", "old"]
     assert [e["id"] for e in news.entries("ja", limit=2)] == ["new-a", "new-b"]
+
+
+def test_by_month_groups_newest_month_first(monkeypatch):
+    def item(id_, day):
+        return {"id": id_, "date": day, "category": "site",
+                "title": {"ja": id_, "en": id_}, "body": {"ja": ["b"], "en": ["b"]}}
+
+    monkeypatch.setattr(news, "ITEMS", [
+        item("a", "2026-04-19"), item("b", "2026-12-11"), item("c", "2026-12-01"),
+    ])
+    ja = news.by_month("ja")
+    assert [(g["id"], g["label"], [i["id"] for i in g["rows"]]) for g in ja] == [
+        ("2026-12", "2026 年 12 月", ["b", "c"]),
+        ("2026-04", "2026 年 4 月", ["a"]),
+    ]
+    assert [g["label"] for g in news.by_month("en")] == ["December 2026", "April 2026"]
 
 
 def test_broken_item_is_skipped_not_fatal(monkeypatch, client):
@@ -100,6 +118,13 @@ def test_news_page_lists_every_item(client, lang):
         assert str(escape(e["title"])) in html
     # ナビの News が今のページを指す
     assert '<a href="/news" aria-current="page">News</a>' in html
+
+
+def test_news_page_has_month_index(client):
+    html = client.get("/news?lang=ja").text
+    for g in news.by_month("ja"):
+        assert f'<a href="#news-month-{g["id"]}">{g["label"]}</a>' in html
+        assert f'id="news-month-{g["id"]}"' in html
 
 
 def test_news_page_escapes_body(monkeypatch, client):

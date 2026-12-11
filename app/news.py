@@ -11,7 +11,7 @@
         "category": "site",                # CATEGORIES のキー
         "title": {"ja": "...", "en": "..."},
         "body": {"ja": ["段落", ...], "en": ["paragraph", ...]},
-        "links": [{"href": "/guide", "ja": "...", "en": "..."}],   # 任意
+        "links": [{"href": "/guide", "ja": "...", "en": "..."}],   # 任意。英語版が別 URL なら "href_en"
     }
 
 本文はそのまま文字として出す (HTML は書けない)。リンクは links に書く。
@@ -28,11 +28,16 @@ log = logging.getLogger(__name__)
 
 # 区分の表示名。色は付けず文字だけで示す (style.css の方針: 色は状態と陣営だけ)
 CATEGORIES: dict[str, dict[str, str]] = {
-    "site": {"ja": "サイト", "en": "Site"},
-    "server": {"ja": "サーバー", "en": "Servers"},
-    "fix": {"ja": "不具合", "en": "Fix"},
-    "community": {"ja": "コミュニティ", "en": "Community"},
+    "server": {"ja": "サーバー", "en": "Servers"},      # DCS の版、サーバーの開設、サーバーに入れた拡張
+    "tool": {"ja": "ツール", "en": "Tools"},           # DCS と一緒に使う Web のツール (GCA、CastTAC など)
+    "fix": {"ja": "不具合", "en": "Fix"},              # 利用者に影響した不具合と、その修正
+    "community": {"ja": "コミュニティ", "en": "Community"},  # リワード、COOP、Discord
+    "site": {"ja": "サイト", "en": "Site"},            # このサイトのページや見た目
+    "app": {"ja": "アプリ", "en": "Apps"},             # 配布しているアプリやゲーム、DCS 以外の個人プロジェクト
 }
+
+_MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
+              "August", "September", "October", "November", "December")
 
 ITEMS: list[dict] = [
     {
@@ -77,10 +82,14 @@ ITEMS: list[dict] = [
             "ja": [
                 "全サーバーの DCS を 2.9.33.31054.1 に更新しました。"
                 "版が違うとサーバーに入れないので、お使いの DCS も最新にしてください。",
+                "今回から、更新は Discord のコマンドで行うようになり、全サーバーが止まるのは 2 分半ほどで済みました。"
+                "これからは、新しい版が出ると、全サーバーが無人のときに自動で更新します。",
             ],
             "en": [
                 "All servers now run DCS 2.9.33.31054.1. "
                 "You can't join with a different version, so please update your DCS as well.",
+                "Updates are now run from a Discord command, and this one took the servers down for only about two and a half minutes. "
+                "From now on, when a new version comes out, the servers update themselves while nobody is online.",
             ],
         },
     },
@@ -137,7 +146,7 @@ ITEMS: list[dict] = [
     {
         "id": "2026-11-28-casttac",
         "date": "2026-11-28",
-        "category": "site",
+        "category": "tool",
         "title": {
             "ja": "CastTAC を公開しました",
             "en": "CastTAC is now open",
@@ -178,6 +187,990 @@ ITEMS: list[dict] = [
             {"href": "/rewards", "ja": "リワード", "en": "Rewards"},
         ],
     },
+    {
+        "id": "2026-11-01-rewards-dcs-link",
+        "date": "2026-11-01",
+        "category": "community",
+        "title": {
+            "ja": "リワードのページから DCS との連携を始められるようにしました",
+            "en": "Link your DCS account from the Rewards page",
+        },
+        "body": {
+            "ja": [
+                "Discord でログインした本人欄に「DCS と連携」のボタンを置きました。"
+                "表示されたコードを使い、ゲーム内のチャットで .linkme を打つと連携が終わります。"
+                "連携していない DCS での実績も、本人欄で見られるようにしています。",
+            ],
+            "en": [
+                "Your own panel (after signing in with Discord) now has a Link DCS account button. "
+                "Use the code it shows with .linkme in the in-game chat to finish linking. "
+                "Your panel also shows records from DCS accounts that are not linked yet.",
+            ],
+        },
+        "links": [
+            {"href": "/rewards", "ja": "リワード", "en": "Rewards"},
+        ],
+    },
+    {
+        "id": "2026-10-31-rewards-login",
+        "date": "2026-10-31",
+        "category": "community",
+        "title": {
+            "ja": "リワードのページで、自分の称号と次の称号までの残りが見られるようになりました",
+            "en": "See your own titles and what's left to the next one on the Rewards page",
+        },
+        "body": {
+            "ja": [
+                "リワードのページに Discord でログインすると、部門ごとの称号や、次の称号までの残りが本人にだけ表示されます。"
+                "ほかの人に見えるのは、これまでどおり順位と称号だけです。",
+            ],
+            "en": [
+                "Sign in to the Rewards page with Discord to see your titles in each department and how far you are from the next one. "
+                "Only you can see this; everyone else still sees just ranks and titles.",
+            ],
+        },
+        "links": [
+            {"href": "/rewards", "ja": "リワード", "en": "Rewards"},
+        ],
+    },
+    {
+        "id": "2026-10-30-rewards",
+        "date": "2026-10-30",
+        "category": "community",
+        "title": {
+            "ja": "リワードを始めました",
+            "en": "Introducing Rewards",
+        },
+        "body": {
+            "ja": [
+                "FFS での活動を部門ごとに記録し、称号を付ける仕組みです。"
+                "部門は COOP の主催・フライトリード・COOP 参加・フリーフライト・ミッション制作の 5 つで、"
+                "FFS のサーバーで飛ぶと自動で記録が始まります。",
+                "フライトボードには順位・名前・称号だけを出し、数値は公開しません。称号は Discord のロールにもなります。",
+            ],
+            "en": [
+                "Rewards records what you do on FFS in five departments and gives you titles for it: "
+                "COOP host, flight lead, COOP participant, free flight and mission making. "
+                "Flying on an FFS server starts your record automatically.",
+                "The Flight Board shows only ranks, names and titles, never the numbers behind them. Titles also become Discord roles.",
+            ],
+        },
+        "links": [
+            {"href": "/rewards", "ja": "フライトボード", "en": "Flight Board"},
+        ],
+    },
+    {
+        "id": "2026-10-28-home-servers-wakaba",
+        "date": "2026-10-28",
+        "category": "site",
+        "title": {
+            "ja": "Home をサーバー一覧から始め、明るい「若葉」の見た目を足しました",
+            "en": "Home now starts with the server list, plus a light Wakaba theme",
+        },
+        "body": {
+            "ja": [
+                "Home の先頭に、各サーバーの状態・ミッション・人数・接続先を 1 行ずつ並べました。"
+                "ツールの紹介は 3 つの区分の短い一覧にまとめています。",
+                "あわせて、明るい「若葉」の見た目を足して既定にし、右上で暗い「墨」と切り替えられるようにしました。",
+            ],
+            "en": [
+                "Home now opens with one line per server: status, mission, players and address. "
+                "The tool cards became short lists in three groups.",
+                "We also added a light Wakaba theme and made it the default; switch between it and the dark theme at the top right.",
+            ],
+        },
+        "links": [
+            {"href": "/", "ja": "Home", "en": "Home"},
+        ],
+    },
+    {
+        "id": "2026-10-25-updates",
+        "date": "2026-10-25",
+        "category": "app",
+        "title": {
+            "ja": "Windows アプリの配布ページを置きました",
+            "en": "A download page for my Windows apps",
+        },
+        "body": {
+            "ja": [
+                "自作の Windows アプリのインストーラーと、アプリ内の更新をここから配ります。"
+                "DCS Mission Studio 以外は、配布元から受け取ったパスが要ります。",
+            ],
+            "en": [
+                "Installers and in-app updates for my own Windows apps are now served from here. "
+                "Every product except DCS Mission Studio needs a pass from the distributor. The page is in Japanese.",
+            ],
+        },
+        "links": [
+            {"href": "/updates/", "ja": "ダウンロード", "en": "Downloads"},
+        ],
+    },
+    {
+        "id": "2026-10-23-skyrunner",
+        "date": "2026-10-23",
+        "category": "app",
+        "title": {
+            "ja": "ブラウザで遊べるフライトゲーム Sunset Skyrunner を公開しました",
+            "en": "Sunset Skyrunner, a flight game in your browser",
+        },
+        "body": {
+            "ja": [
+                "6 自由度の飛行力学で飛ぶブラウザ・フライトゲームです。"
+                "リングを順にくぐるタイムアタック、パイロンを回るエアレース、着陸の 3 つのモードがあり、キーボードでもタッチでも操作できます。",
+                "翌日にコックピット視点を足し、10 月 30 日には自機を F-15 型の機体に入れ替えました。",
+            ],
+            "en": [
+                "A browser flight game built on a six-degree-of-freedom flight model, "
+                "with three modes: a ring-threading time attack, a pylon air race and landing. "
+                "Play with a keyboard or touch.",
+                "A cockpit view arrived the next day, and on October 30 the player aircraft became an F-15-style jet.",
+            ],
+        },
+        "links": [
+            {"href": "/skyrunner", "ja": "Sunset Skyrunner", "en": "Sunset Skyrunner"},
+        ],
+    },
+    {
+        "id": "2026-10-23-dcs-skin-viewer",
+        "date": "2026-10-23",
+        "category": "app",
+        "title": {
+            "ja": "リバリー制作用のアプリ DCS Skin Viewer を公開しました (試用版)",
+            "en": "DCS Skin Viewer for livery painters (trial)",
+        },
+        "body": {
+            "ja": [
+                "リバリーの画像を保存すると、変わった所を 3D の機体と UV 画像の両方に示す Windows アプリです。"
+                "DCS のモデルとリバリーは読み取り専用で使います。",
+            ],
+            "en": [
+                "A Windows app that highlights what changed on both the 3D aircraft and the UV image each time you save a livery. "
+                "It reads your DCS models and liveries without changing them. Japanese UI.",
+            ],
+        },
+        "links": [
+            {"href": "/dcs-skin-viewer/", "href_en": "/dcs-skin-viewer/en/", "ja": "DCS Skin Viewer", "en": "DCS Skin Viewer"},
+        ],
+    },
+    {
+        "id": "2026-10-23-dcs-mission-studio",
+        "date": "2026-10-23",
+        "category": "app",
+        "title": {
+            "ja": "ミッションエディター DCS Mission Studio を公開しました (アルファ版)",
+            "en": "DCS Mission Studio, a mission editor (alpha)",
+        },
+        "body": {
+            "ja": [
+                ".miz のグループ・天候・トリガーなどを編集し、原本を残して別名で保存する Windows アプリです。"
+                "アルファ版なので、編集したミッションは DCS の Mission Editor で確認してから使ってください。",
+            ],
+            "en": [
+                "A Windows app that edits groups, weather, triggers and more in a .miz and saves the result under a new name, leaving the original untouched. "
+                "It is an alpha, so check edited missions in the DCS Mission Editor before use. Japanese UI.",
+            ],
+        },
+        "links": [
+            {"href": "/dcs-mission-studio/", "href_en": "/dcs-mission-studio/en/", "ja": "DCS Mission Studio", "en": "DCS Mission Studio"},
+        ],
+    },
+    {
+        "id": "2026-10-15-komagire",
+        "date": "2026-10-15",
+        "category": "app",
+        "title": {
+            "ja": "長い PDF を小分けに印刷する「こま切れ印刷」を公開しました",
+            "en": "KOMAGIRE prints long PDFs in small batches",
+        },
+        "body": {
+            "ja": [
+                "長い PDF を小さなジョブに分け、1 部ずつ順に印刷する Windows アプリです。DCS とは関係のない個人プロジェクトです。",
+            ],
+            "en": [
+                "A Windows app that prints long PDFs as small sequential jobs, one copy at a time. A personal project unrelated to DCS. Japanese UI.",
+            ],
+        },
+        "links": [
+            {"href": "/komagire/", "href_en": "/komagire/en/", "ja": "こま切れ印刷", "en": "KOMAGIRE"},
+        ],
+    },
+    {
+        "id": "2026-10-14-gatchan",
+        "date": "2026-10-14",
+        "category": "app",
+        "title": {
+            "ja": "大判ポスターを分割印刷する GATCHAN を公開しました",
+            "en": "GATCHAN splits large posters for printing",
+        },
+        "body": {
+            "ja": [
+                "A0・A1 などの大判デザインを A4・A3 に分割し、貼り合わせ用の PDF を作ります。"
+                "ブラウザの中だけで処理します。DCS とは関係のない個人プロジェクトです。",
+            ],
+            "en": [
+                "Split A0/A1 designs across A4/A3 sheets into a tiled PDF for joining. "
+                "Everything runs in your browser. A personal project unrelated to DCS.",
+            ],
+        },
+        "links": [
+            {"href": "/gatchan/", "ja": "GATCHAN", "en": "GATCHAN"},
+        ],
+    },
+    {
+        "id": "2026-09-27-privacy",
+        "date": "2026-09-27",
+        "category": "site",
+        "title": {
+            "ja": "プライバシーポリシーを置きました",
+            "en": "Privacy policy published",
+        },
+        "body": {
+            "ja": [
+                "サイトの使われ方を知るために Google アナリティクスを使い始め、あわせてプライバシーポリシーを置きました。"
+                "集める情報と cookie について書いています。",
+            ],
+            "en": [
+                "We started using Google Analytics to understand how the site is used, and published a privacy policy "
+                "describing what is collected and which cookies are set.",
+            ],
+        },
+        "links": [
+            {"href": "/privacy", "ja": "プライバシーポリシー", "en": "Privacy policy"},
+        ],
+    },
+    {
+        "id": "2026-09-27-drivecal",
+        "date": "2026-09-27",
+        "category": "app",
+        "title": {
+            "ja": "運転を振り返る DriveCal を公開しました",
+            "en": "DriveCal for reviewing your drives",
+        },
+        "body": {
+            "ja": [
+                "スマホで記録した GNSS と加速度から、運転を地図・グラフ・3D で振り返るツールです。"
+                "データは端末の中だけで処理します。DCS とは関係のない個人プロジェクトです。",
+            ],
+            "en": [
+                "Review drives recorded on a phone (GNSS plus IMU) as a map, charts and 3D. "
+                "Data is processed on your device only. A personal project unrelated to DCS.",
+            ],
+        },
+        "links": [
+            {"href": "/drivecal/", "ja": "DriveCal", "en": "DriveCal"},
+        ],
+    },
+    {
+        "id": "2026-09-10-english",
+        "date": "2026-09-10",
+        "category": "site",
+        "title": {
+            "ja": "サイトを英語でも読めるようにしました",
+            "en": "The site is now available in English",
+        },
+        "body": {
+            "ja": [
+                "すべてのページを日本語と英語で表示できます。最初はブラウザの言語設定に合わせ、右上の JA / EN で切り替えられます。",
+            ],
+            "en": [
+                "Every page is now available in Japanese and English. "
+                "The site follows your browser's language at first, and you can switch with JA / EN at the top right.",
+            ],
+        },
+    },
+    {
+        "id": "2026-09-10-fastbriefing",
+        "date": "2026-09-10",
+        "category": "tool",
+        "title": {
+            "ja": "ブリーフィング資料を作る FastBriefing を公開しました",
+            "en": "FastBriefing turns a .miz into a briefing sheet",
+        },
+        "body": {
+            "ja": [
+                ".miz をブラウザに落とすと、フライト・経路・天候・通信・脅威・地図を 1 つのブリーフィング資料にまとめます。"
+                "ファイルはサーバーに送らず、ブラウザの中だけで処理します。",
+            ],
+            "en": [
+                "Drop a .miz into your browser to get one briefing sheet with flights, routes, weather, comms, threats and a map. "
+                "The file never leaves your browser.",
+            ],
+        },
+        "links": [
+            {"href": "/briefing/", "ja": "FastBriefing", "en": "FastBriefing"},
+        ],
+    },
+    {
+        "id": "2026-09-04-site-redesign",
+        "date": "2026-09-04",
+        "category": "site",
+        "title": {
+            "ja": "サイトの見た目を落ち着いた色に変えました",
+            "en": "A calmer look for the site",
+        },
+        "body": {
+            "ja": [
+                "サイト全体の配色を落ち着いた色に変えました。"
+                "スマホでページの移動の欄が画面からはみ出していたのを直し、上に Discord への案内を置いています。",
+            ],
+            "en": [
+                "The whole site moved to a calmer color scheme. "
+                "We fixed the navigation running off the screen on phones and added a Discord invitation bar at the top.",
+            ],
+        },
+    },
+    {
+        "id": "2026-08-24-landing-teacher",
+        "date": "2026-08-24",
+        "category": "tool",
+        "title": {
+            "ja": "着陸を採点する Landing Teacher を公開しました",
+            "en": "Landing Teacher grades your landings",
+        },
+        "body": {
+            "ja": [
+                "Server 1 での着陸と着艦を自動で採点します (空母は LSO 式、陸上は A〜E)。進入の軌跡も見返せます。",
+            ],
+            "en": [
+                "Landings and carrier traps on Server 1 are graded automatically (LSO scale at sea, A–E ashore), "
+                "and you can replay your approach path.",
+            ],
+        },
+        "links": [
+            {"href": "/landing-teacher/", "ja": "Landing Teacher", "en": "Landing Teacher"},
+        ],
+    },
+    {
+        "id": "2026-08-22-web-gca",
+        "date": "2026-08-22",
+        "category": "tool",
+        "title": {
+            "ja": "管制コンソール Web GCA を公開しました",
+            "en": "Web GCA, an ATC console in your browser",
+        },
+        "body": {
+            "ja": [
+                "進入中の機体を拾い、GCA (PAR) のスコープとトークダウンを自動で作る管制卓です。GCI・TWR も同じ画面で扱えます。",
+            ],
+            "en": [
+                "An ATC console that tracks inbound traffic and generates GCA (PAR) scopes and talkdown. GCI and TWR work on the same screen.",
+            ],
+        },
+        "links": [
+            {"href": "/gca/", "ja": "Web GCA", "en": "Web GCA"},
+        ],
+    },
+    {
+        "id": "2026-08-21-mygravitymap",
+        "date": "2026-08-21",
+        "category": "app",
+        "title": {
+            "ja": "MyGravityMap を公開しました",
+            "en": "MyGravityMap is live",
+        },
+        "body": {
+            "ja": [
+                "Google マップのタイムライン履歴から、よく引き寄せられた場所を可視化します。"
+                "データは端末の中だけで処理します。DCS とは関係のない個人プロジェクトです。",
+            ],
+            "en": [
+                "Visualises the places that kept pulling you back, from your Google Maps timeline. "
+                "Processed on your device only. A personal project unrelated to DCS.",
+            ],
+        },
+        "links": [
+            {"href": "https://gravitymap.freedomflight.jp/", "ja": "MyGravityMap", "en": "MyGravityMap"},
+        ],
+    },
+    {
+        "id": "2026-08-06-status-spectators",
+        "date": "2026-08-06",
+        "category": "site",
+        "title": {
+            "ja": "Status に、まだ機体に乗っていない人も出すようにしました",
+            "en": "Status now lists players who haven't picked a slot yet",
+        },
+        "body": {
+            "ja": [
+                "これまで Status のプレイヤー一覧は、ブリーフィング中や観戦中の人を数えていませんでした。"
+                "いまは機体に乗っている人を先に、観戦中の人を後ろに並べ、Home の接続人数にも数えます。"
+                "陣営の色が付いていなかったのもあわせて直しました。",
+            ],
+            "en": [
+                "The Status player list used to leave out anyone still in the briefing or spectating. "
+                "It now shows people in aircraft first and spectators after them, and Home counts them as online too. "
+                "Coalition colors, which were not being applied, are fixed as well.",
+            ],
+        },
+        "links": [
+            {"href": "/status", "ja": "Status", "en": "Status"},
+        ],
+    },
+    {
+        "id": "2026-06-23-guide-known-issues",
+        "date": "2026-06-23",
+        "category": "site",
+        "title": {
+            "ja": "プレイヤーガイドと Known Issues のページを置きました",
+            "en": "Player guide and Known Issues pages",
+        },
+        "body": {
+            "ja": [
+                "FFS での遊び方をまとめたプレイヤーガイドと、サーバーの運用で見つけた問題と直し方を記録する Known Issues のページを置きました。",
+            ],
+            "en": [
+                "We added a player guide on how to play on FFS, and a Known Issues page that records problems found while running the servers and how they were fixed.",
+            ],
+        },
+        "links": [
+            {"href": "/guide", "ja": "プレイヤーガイド", "en": "Player guide"},
+            {"href": "/known-issues", "ja": "Known Issues", "en": "Known Issues"},
+        ],
+    },
+    # ── サーバー・不具合・コミュニティ (サーバーの運用記録から) ──
+    {
+        "id": "2026-12-09-dcsserverbot-3-0-5-6",
+        "date": "2026-12-09",
+        "category": "server",
+        "title": {
+            "ja": "Discord の Bot (DCSServerBot) を 3.0.5.6 に更新しました",
+            "en": "Discord Bot (DCSServerBot) updated to 3.0.5.6",
+        },
+        "body": {
+            "ja": ["サーバーを動かしている DCSServerBot を 3.0.4.26 から 3.0.5.6 に更新しました。更新のため、Server 1 が 2 分ほど止まりました。"],
+            "en": ["DCSServerBot, which runs the servers, went from 3.0.4.26 to 3.0.5.6. Server 1 was down for about two minutes during the update."],
+        },
+    },
+    {
+        "id": "2026-11-29-dcs-2-9-32",
+        "date": "2026-11-29",
+        "category": "server",
+        "title": {
+            "ja": "DCS を 2.9.32.30490 に更新しました",
+            "en": "DCS updated to 2.9.32.30490",
+        },
+        "body": {
+            "ja": [
+                "全サーバーの DCS を 2.9.32.30490 に更新しました。Kola と Germany Cold War の地形が大きく作り直された版で、"
+                "11 月 28 日の 23 時 39 分から 29 日の 0 時すぎまで、20 分あまり止まりました。",
+            ],
+            "en": [
+                "All servers now run DCS 2.9.32.30490. This version reworked much of the Kola and Germany Cold War terrain, "
+                "so the servers were down for a little over 20 minutes, from 23:39 on November 28 until just after midnight (JST).",
+            ],
+        },
+    },
+    {
+        "id": "2026-11-24-bot-hang",
+        "date": "2026-11-24",
+        "category": "fix",
+        "title": {
+            "ja": "11 月 23 日から 24 日にかけて、Discord の Bot が応答しませんでした",
+            "en": "The Discord Bot was unresponsive on November 23–24",
+        },
+        "body": {
+            "ja": [
+                "11 月 23 日の未明から 24 日の夜まで、Discord の Bot が応答しない状態でした。"
+                "Server 2 が起動直後に落ちたときの記録から負荷のグラフを描こうとして、Bot が動けなくなっていました。"
+                "この間は Server 1 の定期再起動も行われず、23 日の飛行の記録と録画は残っていません。",
+                "24 日の夜に、同じことが起きないよう直して Bot を起動し直しました。",
+            ],
+            "en": [
+                "From early on November 23 until the night of the 24th (JST), the Discord Bot did not respond. "
+                "It got stuck trying to draw a load graph from the record of a moment when Server 2 crashed right after starting. "
+                "Server 1's scheduled restart did not run either, and there are no flight records or recordings from the 23rd.",
+                "On the night of the 24th we fixed the cause so it can't happen again and restarted the Bot.",
+            ],
+        },
+    },
+    {
+        "id": "2026-11-08-coop-start-delay",
+        "date": "2026-11-08",
+        "category": "fix",
+        "title": {
+            "ja": "Server 2・3 の起動に 5 分ほどかかっていたのを直しました",
+            "en": "Fixed: Servers 2 and 3 took about five minutes to start",
+        },
+        "body": {
+            "ja": [
+                "11 月 7 日の COOP の夜、Server 2・3 は起動を指示してから入れるまで 5 分ほどかかっていました。"
+                "DCS を動かしている Wine が、起動のときの初期化で止まって待っていたためです。8 日の 0 時すぎに直しました。",
+            ],
+            "en": [
+                "On the COOP night of November 7, Servers 2 and 3 took about five minutes from the start command until you could join. "
+                "Wine, which runs DCS, was stalling during its startup initialisation. This was fixed just after midnight on the 8th (JST).",
+            ],
+        },
+    },
+    {
+        "id": "2026-11-05-startup-hang",
+        "date": "2026-11-05",
+        "category": "fix",
+        "title": {
+            "ja": "DCS が起動の途中で止まり、起動し直しになる件を直しました",
+            "en": "Fixed: DCS stalling partway through startup and being restarted",
+        },
+        "body": {
+            "ja": [
+                "DCS が起動の途中で止まり、6 分半ほどして強制的に起動し直しになることがありました。"
+                "少なくとも 10 月 28 日から起きていて、定期再起動のあと入れるようになるまで十数分かかることがありました。"
+                "10 月 28 日の COOP で Server 3 が起動できず Server 2 で開いたのも、同じ原因とみています。",
+                "Bot と DCS の画面を受け持つ部分が、共有メモリを別々に見ていたのが原因で、11 月 5 日に直しました。",
+            ],
+            "en": [
+                "DCS sometimes stalled partway through startup and was force-restarted about six and a half minutes later. "
+                "It happened from at least October 28, and after a scheduled restart it could take over ten minutes before you could join. "
+                "We believe it is also why Server 3 failed to start for the October 28 COOP, which then ran on Server 2.",
+                "The cause was that the Bot and the part that provides DCS's display were looking at separate shared memory. It was fixed on November 5.",
+            ],
+        },
+        "links": [
+            {"href": "/known-issues#ipc-shm-startup-hang", "ja": "原因と直し方の記録 (Known Issues)", "en": "What went wrong and how it was fixed (Known Issues)"},
+        ],
+    },
+    {
+        "id": "2026-10-29-dcs-2-9-31",
+        "date": "2026-10-29",
+        "category": "server",
+        "title": {
+            "ja": "DCS を 2.9.31.29434 に更新しました",
+            "en": "DCS updated to 2.9.31.29434",
+        },
+        "body": {
+            "ja": ["全サーバーの DCS を 2.9.31.29434 に更新しました。"],
+            "en": ["All servers now run DCS 2.9.31.29434."],
+        },
+    },
+    {
+        "id": "2026-10-07-dcs-2-9-30-28738",
+        "date": "2026-10-07",
+        "category": "server",
+        "title": {
+            "ja": "DCS を 2.9.30.28738 に更新しました",
+            "en": "DCS updated to 2.9.30.28738",
+        },
+        "body": {
+            "ja": ["全サーバーの DCS を 2.9.30.28738 に更新しました。"],
+            "en": ["All servers now run DCS 2.9.30.28738."],
+        },
+    },
+    {
+        "id": "2026-10-01-dcs-2-9-30",
+        "date": "2026-10-01",
+        "category": "server",
+        "title": {
+            "ja": "DCS を 2.9.30.28536 に更新しました (直後の FPS の低下も同日に解消)",
+            "en": "DCS updated to 2.9.30.28536 (and the FPS drop right after it, fixed the same day)",
+        },
+        "body": {
+            "ja": [
+                "全サーバーの DCS を 2.9.30.28536 に更新し、18 時 37 分に再開しました。",
+                "更新の直後から、Server 1 の FPS が 117 前後から 77 に下がって戻らなくなりました。"
+                "Linux のカーネルが特定の命令に罰則の待ち時間を入れていたためで、その設定を外して 21 時 23 分に戻しました。",
+            ],
+            "en": [
+                "All servers were updated to DCS 2.9.30.28536 and came back at 18:37 (JST).",
+                "Right after the update, Server 1's FPS dropped from about 117 to 77 and stayed there. "
+                "The Linux kernel was inserting a penalty delay for a particular kind of instruction; we turned that setting off and FPS recovered at 21:23.",
+            ],
+        },
+        "links": [
+            {"href": "/known-issues#split-lock-misery", "ja": "原因と直し方の記録 (Known Issues)", "en": "What went wrong and how it was fixed (Known Issues)"},
+        ],
+    },
+    {
+        "id": "2026-09-29-server1-down",
+        "date": "2026-09-29",
+        "category": "fix",
+        "title": {
+            "ja": "9 月 29 日の夜、Server 1 に 1 時間半ほど入れませんでした",
+            "en": "Server 1 was unavailable for about 90 minutes on the night of September 29",
+        },
+        "body": {
+            "ja": [
+                "20 時 53 分に Server 1 の DCS が落ち、そのあと起動できなくなりました。"
+                "落ちたときに残ったプロセスがゲームのポートを使ったままになっていたためで、22 時台に Bot ごと起動し直して戻しました。",
+            ],
+            "en": [
+                "Server 1's DCS crashed at 20:53 (JST) and then could not start again, "
+                "because a process left over from the crash was still holding the game port. "
+                "We restarted it together with the Bot and it was back around 22:00.",
+            ],
+        },
+    },
+    {
+        "id": "2026-09-23-lag-regression",
+        "date": "2026-09-23",
+        "category": "fix",
+        "title": {
+            "ja": "Server 1・2 が時間とともに重くなっていたのを直しました",
+            "en": "Fixed: Servers 1 and 2 getting slower over time",
+        },
+        "body": {
+            "ja": [
+                "9 月 22 日の朝から 23 日の 0 時まで、Server 1・2 が時間とともに重くなり、無人でも FPS が 30 を切っていました。"
+                "22 日に Bot を作り直したとき、9 月 4 日の修正が抜けていたためで、23 日の 0 時すぎに入れ直しました。",
+                "あわせて、Discord の負荷のグラフ (/serverload など) を日本時間で表示するようにしました。",
+            ],
+            "en": [
+                "From the morning of September 22 until midnight on the 23rd (JST), Servers 1 and 2 grew slower over time, dropping below 30 FPS even with nobody on. "
+                "The September 4 fix had gone missing when the Bot was rebuilt on the 22nd; it was put back just after midnight on the 23rd.",
+                "Discord's load graphs (/serverload and the like) now show Japan time as well.",
+            ],
+        },
+        "links": [
+            {"href": "/news#2026-09-04-olympus-fps-fix", "ja": "9 月 4 日の修正", "en": "The September 4 fix"},
+        ],
+    },
+    {
+        "id": "2026-09-04-olympus-fps-fix",
+        "date": "2026-09-04",
+        "category": "fix",
+        "title": {
+            "ja": "Olympus を入れてから、無人でも FPS が下がっていく件を直しました",
+            "en": "Fixed: FPS sinking even with nobody on after Olympus was added",
+        },
+        "body": {
+            "ja": [
+                "Olympus を入れてから、誰もいなくても 2 時間半ほどで FPS が 28 まで落ちるようになっていました。"
+                "DCS を動かしている Wine のメモリの管理に問題があり、直した部品に差し替えました。いまは無人で 117 前後を保っています。",
+            ],
+            "en": [
+                "After Olympus was installed, FPS fell to 28 within about two and a half hours even with nobody on. "
+                "The problem was in how Wine, which runs DCS, manages memory; we swapped in a fixed component. FPS now holds at around 117 when empty.",
+            ],
+        },
+        "links": [
+            {"href": "/known-issues#wine-heap-lfh-olympus", "ja": "原因と直し方の記録 (Known Issues)", "en": "What went wrong and how it was fixed (Known Issues)"},
+        ],
+    },
+    {
+        "id": "2026-09-03-olympus",
+        "date": "2026-09-03",
+        "category": "server",
+        "title": {
+            "ja": "DCS Olympus を Server 1〜3 に入れました",
+            "en": "DCS Olympus on Servers 1–3",
+        },
+        "body": {
+            "ja": [
+                "ブラウザから戦況を見たり、ユニットを配置・操作したりできる DCS Olympus (v2.0.5) を Server 1〜3 に入れました。"
+                "URL はサーバーごとに別です。入れる作業をしていた昼から夕方にかけて、サーバーが何度か落ちました。",
+            ],
+            "en": [
+                "DCS Olympus (v2.0.5), which lets you watch the battle and place and command units from a browser, is now on Servers 1–3. "
+                "Each server has its own URL. The servers went down several times during the installation, from midday into the evening.",
+            ],
+        },
+        "links": [
+            {"href": "/guide#olympus", "ja": "使い方 (プレイヤーガイド)", "en": "How to use it (player guide)"},
+        ],
+    },
+    {
+        "id": "2026-09-03-ecore-fix",
+        "date": "2026-09-03",
+        "category": "fix",
+        "title": {
+            "ja": "日によってサーバーの FPS が大きく落ちる件を直しました",
+            "en": "Fixed: server FPS dropping sharply on some days",
+        },
+        "body": {
+            "ja": [
+                "同じ人数でも、日によってサーバーの FPS が 5〜30 まで落ちることがありました。"
+                "Bot が DCS を CPU の省電力側のコア (E コア) に固定していたのが原因で、性能側のコア (P コア) に固定し直しました。",
+                "調べるあいだ、8 月 20 日から Server 1 で SAM のレーダーを制御するスクリプトを外していましたが、かえって重くなったので元に戻しています。",
+            ],
+            "en": [
+                "With the same number of players, server FPS sometimes fell to 5–30 depending on the day. "
+                "The Bot had been pinning DCS to the CPU's efficiency cores (E-cores); it is now pinned to the performance cores (P-cores).",
+                "While investigating, we ran Server 1 without the SAM radar-control script from August 20, but that made things worse, so it is back.",
+            ],
+        },
+        "links": [
+            {"href": "/known-issues#ecore-affinity-lag", "ja": "原因と直し方の記録 (Known Issues)", "en": "What went wrong and how it was fixed (Known Issues)"},
+        ],
+    },
+    {
+        "id": "2026-09-03-dcs-2-9-29-27468",
+        "date": "2026-09-03",
+        "category": "server",
+        "title": {
+            "ja": "DCS を 2.9.29.27468 に更新しました",
+            "en": "DCS updated to 2.9.29.27468",
+        },
+        "body": {
+            "ja": ["全サーバーの DCS を 2.9.29.27468 に更新しました。"],
+            "en": ["All servers now run DCS 2.9.29.27468."],
+        },
+    },
+    {
+        "id": "2026-08-27-dcs-2-9-29",
+        "date": "2026-08-27",
+        "category": "server",
+        "title": {
+            "ja": "DCS を 2.9.29.27278 に更新しました",
+            "en": "DCS updated to 2.9.29.27278",
+        },
+        "body": {
+            "ja": ["全サーバーの DCS を 2.9.29.27278 に更新しました。"],
+            "en": ["All servers now run DCS 2.9.29.27278."],
+        },
+    },
+    {
+        "id": "2026-08-24-quiet-bot",
+        "date": "2026-08-24",
+        "category": "community",
+        "title": {
+            "ja": "Discord の Bot の投稿で通知が鳴らないようにしました",
+            "en": "Discord Bot posts no longer ping you",
+        },
+        "body": {
+            "ja": [
+                "Bot の投稿は、通知音を鳴らさずに届くようにしました (DM はこれまでどおり鳴ります)。",
+                "あわせて、Server 1 のゲーム内のチャットが Discord に流れていなかったのを直しました。設定に、もう無いチャンネルが残っていたためです。",
+            ],
+            "en": [
+                "Bot posts now arrive without a notification sound (DMs still notify as before).",
+                "We also fixed Server 1's in-game chat not reaching Discord; the settings still pointed at a channel that no longer existed.",
+            ],
+        },
+    },
+    {
+        "id": "2026-08-06-lardoon-missing-pilots",
+        "date": "2026-08-06",
+        "category": "fix",
+        "title": {
+            "ja": "Lardoon で一部のパイロットが表示されなかったのを直しました",
+            "en": "Fixed: some pilots missing from Lardoon",
+        },
+        "body": {
+            "ja": [
+                "Lardoon では、同じスロットに後から座った人が、先に座っていた人の記録を消していました。"
+                "人の飛行の 4 件に 1 件ほどが見えなくなっていたので直し、4 月の録画までさかのぼって取り込み直しました。録画時間の表示が崩れていたのもあわせて直しています。",
+            ],
+            "en": [
+                "In Lardoon, whoever sat in a slot later overwrote the pilot who had been in it before. "
+                "About one in four human flights had disappeared; that is fixed, and recordings back to April were re-imported. "
+                "The broken recording-length display is fixed too.",
+            ],
+        },
+        "links": [
+            {"href": "https://lardoon.freedomflight.jp/", "ja": "Lardoon", "en": "Lardoon"},
+        ],
+    },
+    {
+        "id": "2026-08-04-tacview-recording-gap",
+        "date": "2026-08-04",
+        "category": "fix",
+        "title": {
+            "ja": "7 月 24 日から止まっていた Tacview の自動録画を直しました",
+            "en": "Fixed: Tacview auto-recording stopped from July 24",
+        },
+        "body": {
+            "ja": [
+                "7 月 24 日に録画用のしくみを作り直したとき、つなぐ先のポートが既定の値に戻ってしまい、Tacview の自動録画が止まっていました。"
+                "8 月 4 日に直しました。この 11 日ほどの録画は Lardoon にありません。",
+            ],
+            "en": [
+                "When the recording service was rebuilt on July 24, it went back to connecting to the default port, and Tacview auto-recording stopped. "
+                "It was fixed on August 4. There are no Lardoon recordings for those 11 days or so.",
+            ],
+        },
+    },
+    {
+        "id": "2026-07-29-restart-twice",
+        "date": "2026-07-29",
+        "category": "server",
+        "title": {
+            "ja": "Server 1 の定期再起動を 1 日 2 回にしました",
+            "en": "Server 1 now restarts twice a day",
+        },
+        "body": {
+            "ja": ["Server 1 の定期再起動を、毎日 4 時と 16 時の 2 回にしました。再起動のたびに数分止まります。"],
+            "en": ["Server 1's scheduled restart now happens twice a day, at 04:00 and 16:00 (JST). It is down for a few minutes each time."],
+        },
+    },
+    {
+        "id": "2026-07-29-slow-startup",
+        "date": "2026-07-29",
+        "category": "fix",
+        "title": {
+            "ja": "再起動のあと戻るまで時間がかかっていたのを直しました",
+            "en": "Fixed: servers slow to come back after a restart",
+        },
+        "body": {
+            "ja": [
+                "7 月 25 日から、再起動のたびに DCS の立ち上がりが 5 分ほど遅れ、Discord の状態表示が黄色のまま止まっていました。29 日に直しました。",
+            ],
+            "en": [
+                "From July 25, every restart left DCS about five minutes late to come up, and the status display on Discord stayed stuck on yellow. Fixed on the 29th.",
+            ],
+        },
+    },
+    {
+        "id": "2026-07-23-dcs-2-9-28",
+        "date": "2026-07-23",
+        "category": "server",
+        "title": {
+            "ja": "DCS を 2.9.28.26283 に更新しました",
+            "en": "DCS updated to 2.9.28.26283",
+        },
+        "body": {
+            "ja": ["全サーバーの DCS を 2.9.28.26283 に更新しました。"],
+            "en": ["All servers now run DCS 2.9.28.26283."],
+        },
+    },
+    {
+        "id": "2026-06-16-dcs-2-9-27-crash",
+        "date": "2026-06-16",
+        "category": "fix",
+        "title": {
+            "ja": "DCS 2.9.27 に上げたあと、全サーバーが起動しなかった件を直しました",
+            "en": "Fixed: no server would start after the DCS 2.9.27 update",
+        },
+        "body": {
+            "ja": [
+                "6 月 13 日に DCS を 2.9.27.24969 に上げたあと、全サーバーが起動の直後に落ちるようになり、16 日の朝まで入れませんでした。"
+                "DCS を動かしている Wine を 11 に上げ、DCS が使う部品の一つを差し替えて直しました。",
+            ],
+            "en": [
+                "After DCS was updated to 2.9.27.24969 on June 13, every server crashed right after starting, and nobody could join until the morning of the 16th. "
+                "We upgraded Wine, which runs DCS, to version 11 and replaced one of the components DCS uses.",
+            ],
+        },
+        "links": [
+            {"href": "/known-issues#wine-stub-crash", "ja": "原因と直し方の記録 (Known Issues、英語)", "en": "What went wrong and how it was fixed (Known Issues)"},
+        ],
+    },
+    {
+        "id": "2026-04-20-restarts",
+        "date": "2026-04-20",
+        "category": "server",
+        "title": {
+            "ja": "Server 1 を毎日再起動し、落ちたサーバーは自動で起動し直すようにしました",
+            "en": "Daily restarts for Server 1, and automatic recovery after crashes",
+        },
+        "body": {
+            "ja": [
+                "4 月 20 日から、Server 1 を毎日 4 時に再起動しています。"
+                "21 日からは、どのサーバーも落ちたら Bot が自動で起動し直します。",
+            ],
+            "en": [
+                "From April 20, Server 1 restarts every day at 04:00 (JST). "
+                "From the 21st, the Bot automatically starts any server again if it crashes.",
+            ],
+        },
+    },
+    {
+        "id": "2026-04-19-open-alpha",
+        "date": "2026-04-19",
+        "category": "community",
+        "title": {
+            "ja": "Open α を始めました",
+            "en": "Open alpha begins",
+        },
+        "body": {
+            "ja": [
+                "サーバー名を「FFS open alpha 1〜3」に変え、Open α として公開しました。"
+                "Server 1 は常に動かしておく枠、Server 2 は自由に使える枠、Server 3 は COOP やイベントの枠 (開いていないときは自由) です。",
+                "ミッションの入れ替えやサーバーの起動、Discord からのミッションのアップロードを、だれでも行えるようにしました。"
+                "各サーバーの status チャンネルには負荷のグラフを常に出し、プレイヤー向けのマニュアルも用意しています。",
+            ],
+            "en": [
+                "The servers were renamed \"FFS open alpha 1–3\" and opened as the open alpha. "
+                "Server 1 always stays up, Server 2 is free to use, and Server 3 is for COOP and events (free to use when nothing is on).",
+                "Anyone can now change missions, start servers and upload missions from Discord. "
+                "Each server's status channel shows a live load graph, and there is a player manual.",
+            ],
+        },
+    },
+    {
+        "id": "2026-04-19-comms-tacview",
+        "date": "2026-04-19",
+        "category": "server",
+        "title": {
+            "ja": "全サーバーで SRS・LotATC・Tacview が使えるようになりました",
+            "en": "SRS, LotATC and Tacview on every server",
+        },
+        "body": {
+            "ja": [
+                "無線の SRS、管制 (GCI) の LotATC、Tacview のリアルタイムの配信を、すべてのサーバーで使えるようにしました。"
+                "Tacview の自動録画も始め、ライブマップの Sneaker と、録画を探して見られる Lardoon をブラウザで公開しています。",
+            ],
+            "en": [
+                "SRS radio, LotATC for GCI, and real-time Tacview streaming now work on every server. "
+                "Tacview auto-recording has started too, with Sneaker (a live map) and Lardoon (search and watch recordings) open in the browser.",
+            ],
+        },
+        "links": [
+            {"href": "https://sneaker.freedomflight.jp/", "ja": "Sneaker", "en": "Sneaker"},
+            {"href": "https://lardoon.freedomflight.jp/", "ja": "Lardoon", "en": "Lardoon"},
+        ],
+    },
+    {
+        "id": "2026-04-19-bot-stats",
+        "date": "2026-04-19",
+        "category": "community",
+        "title": {
+            "ja": "Discord で戦績や着艦の結果を見られるようにしました",
+            "en": "Stats and carrier landing results on Discord",
+        },
+        "body": {
+            "ja": [
+                "Discord の Bot に、着艦や射爆の結果を流す FunkMan、PvP の TrueSkill ランキング、ログブック、グリーニーボード、"
+                "サーバーに入ったときの案内などを足しました。",
+            ],
+            "en": [
+                "The Discord Bot gained FunkMan (posts carrier landing and range results), a TrueSkill PvP ranking, logbooks, a greenie board, "
+                "a welcome message when you join a server, and more.",
+            ],
+        },
+    },
+    {
+        "id": "2026-04-18-servers-up",
+        "date": "2026-04-18",
+        "category": "server",
+        "title": {
+            "ja": "新しいサーバーで 3 台が動き始めました",
+            "en": "Three servers up and running on the new setup",
+        },
+        "body": {
+            "ja": [
+                "新しいサーバー基盤で、DCS の専用サーバー 3 台 (当時の名前は FFS Closed Beta) が動き始めました。"
+                "DCS は 2.9.25.21402 で、SuperCarrier の空母も使えます。",
+            ],
+            "en": [
+                "Three DCS dedicated servers (then called FFS Closed Beta) started running on the new setup. "
+                "They ran DCS 2.9.25.21402, with SuperCarrier available.",
+            ],
+        },
+    },
+    {
+        "id": "2026-04-19-site-open",
+        "date": "2026-04-19",
+        "category": "site",
+        "title": {
+            "ja": "freedomflight.jp を公開しました",
+            "en": "freedomflight.jp is open",
+        },
+        "body": {
+            "ja": [
+                "FFS のサーバーの状況を見られるサイトです。"
+                "各サーバーのミッション・天候・接続中のプレイヤーと、直近 1 時間の FPS などの推移、月間のリーダーボード、リプレイ (.trk) のダウンロードを載せています。"
+                "ライブマップの Sneaker と、Tacview の録画を集めた Lardoon にもここから行けます。",
+            ],
+            "en": [
+                "A site for checking on the FFS servers: each server's mission, weather and players online, "
+                "the last hour of FPS and other load figures, a monthly leaderboard, and replay (.trk) downloads. "
+                "It also links to Sneaker, the live map, and Lardoon, the Tacview archive.",
+            ],
+        },
+        "links": [
+            {"href": "/status", "ja": "Status", "en": "Status"},
+            {"href": "/leaderboard", "ja": "Leaderboard", "en": "Leaderboard"},
+            {"href": "/tracks", "ja": "Replays", "en": "Replays"},
+        ],
+    },
 ]
 
 
@@ -201,11 +1194,13 @@ def _localize(item: dict, lang: str) -> dict | None:
         links = []
         for link in item.get("links") or []:
             label = _text(link, lang)
-            if link.get("href") and label:
+            # 英語版が別の URL のページ (/komagire/en/ など) は href_en に書く
+            href = (lang == "en" and link.get("href_en")) or link.get("href")
+            if href and label:
                 links.append({
-                    "href": link["href"],
+                    "href": href,
                     "label": label,
-                    "external": link["href"].startswith(("http://", "https://")),
+                    "external": href.startswith(("http://", "https://")),
                 })
         category = item.get("category", "")
         return {
@@ -227,3 +1222,16 @@ def entries(lang: str, limit: int | None = None) -> list[dict]:
     rows = [r for r in (_localize(i, lang) for i in ITEMS) if r]
     rows.sort(key=lambda r: r["date"], reverse=True)
     return rows[:limit] if limit is not None else rows
+
+
+def by_month(lang: str) -> list[dict]:
+    """/news 用に月ごとにまとめる (新しい月から)。[{"id", "label", "rows"}, ...]"""
+    groups: list[dict] = []
+    for row in entries(lang):
+        key = row["date"].strftime("%Y-%m")
+        if not groups or groups[-1]["id"] != key:
+            d = row["date"]
+            label = f"{d.year} 年 {d.month} 月" if lang == "ja" else f"{_MONTHS_EN[d.month - 1]} {d.year}"
+            groups.append({"id": key, "label": label, "rows": []})
+        groups[-1]["rows"].append(row)
+    return groups

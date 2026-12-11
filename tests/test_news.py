@@ -3,14 +3,19 @@
 記事 (app/news.py の ITEMS) を足したら、このテストで形を確かめる。
 サイトは書き間違いの記事を飛ばすだけで落ちないので、ここで落とす。
 """
+import asyncio
+import json
 import re
 from datetime import date
+from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
-from app import main, news
+from app import dcssb, main, news
+from app.cache import CachedValue
 
 LANGS = ("ja", "en")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -179,3 +184,111 @@ def test_home_hides_news_section_when_empty(monkeypatch, client):
 def test_nav_has_news_link_on_every_page(client):
     html = client.get("/privacy?lang=en").text
     assert '<a href="/news">News</a>' in html
+
+
+# ── Bot で公開したお知らせ (GET /news/published) ──
+
+# Bot 側 (ffs-dcs-server-ops の ffs_dcsupdate/news_published.sample.json) と同じ見本
+SAMPLE = json.loads((Path(__file__).parent / "fixtures" / "news_published.sample.json").read_text(encoding="utf-8"))
+
+
+def _item(id_, day, **kw):
+    return {"id": id_, "date": day, "category": "site",
+            "title": {"ja": id_, "en": id_}, "body": {"ja": ["b"], "en": ["b"]}, **kw}
+
+
+def test_sample_items_pass_the_same_checks_as_repo_items():
+    for it in news.remote_items(SAMPLE):
+        assert ID_RE.match(it["id"])
+        date.fromisoformat(it["date"])
+        assert it["category"] in news.CATEGORIES
+        for lang in LANGS:
+            assert it["title"][lang].strip()
+            assert it["body"][lang] and all(p.strip() and "<" not in p for p in it["body"][lang])
+
+
+def test_remote_items_sorted_by_published_at_and_tolerant_of_junk():
+    rows = news.remote_items({"items": [
+        {**_item("a", "2026-03-01"), "published_at": "2026-03-01T10:00:00+09:00"},
+        "junk", None,
+        {**_item("b", "2026-03-01"), "published_at": "2026-03-01T12:00:00+09:00"},
+    ]})
+    assert [r["id"] for r in rows] == ["b", "a"]
+    assert news.remote_items(None) == [] and news.remote_items({"items": "x"}) == []
+
+
+def test_entries_merge_remote_newest_first_and_repo_wins_on_same_id(monkeypatch):
+    monkeypatch.setattr(news, "ITEMS", [_item("own", "2026-03-01"), _item("dup", "2026-02-01")])
+    remote = news.remote_items({"items": [
+        {**_item("r-new", "2026-03-01"), "published_at": "2026-03-01T12:00:00+09:00"},
+        {**_item("r-later", "2026-04-01"), "published_at": "2026-04-01T08:00:00+09:00"},
+        {**_item("dup", "2026-02-01", title={"ja": "Bot の版", "en": "bot"}), "published_at": "x"},
+    ]})
+    rows = news.entries("ja", remote=remote)
+    assert [r["id"] for r in rows] == ["r-later", "r-new", "own", "dup"]
+    assert rows[-1]["title"] == "dup"   # リポジトリの記事が勝つ
+    assert [g["id"] for g in news.by_month("ja", remote=remote)] == ["2026-04", "2026-03", "2026-02"]
+
+
+def test_bad_remote_rows_are_skipped(monkeypatch):
+    monkeypatch.setattr(news, "ITEMS", [])
+    remote = news.remote_items({"items": [
+        _item("Bad ID", "2026-03-01"), _item("no-date", "x"), {"id": "no-title", "date": "2026-03-01"},
+        _item("ok", "2026-03-01"),
+    ]})
+    assert [r["id"] for r in news.entries("ja", remote=remote)] == ["ok"]
+
+
+def test_unsafe_links_are_dropped(monkeypatch):
+    monkeypatch.setattr(news, "ITEMS", [_item("x", "2026-03-01", links=[
+        {"href": "javascript:alert(1)", "ja": "a", "en": "a"},
+        {"href": "//evil.example/", "ja": "b", "en": "b"},
+        {"href": "http://plain.example/", "ja": "c", "en": "c"},
+        {"href": "/guide", "ja": "d", "en": "d"},
+        {"href": "https://ok.example/", "ja": "e", "en": "e"},
+    ])])
+    [row] = news.entries("ja")
+    assert [l["href"] for l in row["links"]] == ["/guide", "https://ok.example/"]
+
+
+def _mock_dcssb(monkeypatch, handler):
+    monkeypatch.setattr(dcssb, "TRANSPORT", httpx.MockTransport(handler))
+
+
+def test_fetch_reads_published_news_with_api_key(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen["path"], seen["key"] = request.url.path, request.headers.get("x-api-key")
+        return httpx.Response(200, json=SAMPLE)
+
+    monkeypatch.setattr(dcssb, "DCSSB_API_KEY", "k")
+    _mock_dcssb(monkeypatch, handler)
+    rows = asyncio.run(main._fetch_news_remote())
+    assert seen == {"path": "/news/published", "key": "k"}
+    assert [r["id"] for r in rows] == [i["id"] for i in SAMPLE["items"]]
+
+
+def test_fetch_keeps_last_good_value_when_bot_is_down(monkeypatch):
+    previous = news.remote_items(SAMPLE)
+    monkeypatch.setattr(main.news_cache, "_state", CachedValue(value=previous))
+    _mock_dcssb(monkeypatch, lambda request: httpx.Response(404, text="Not Found"))
+    assert asyncio.run(main._fetch_news_remote()) == previous
+    monkeypatch.setattr(main.news_cache, "_state", CachedValue())
+    assert asyncio.run(main._fetch_news_remote()) == []
+
+
+def test_published_news_shows_on_news_page_and_home(monkeypatch, client):
+    monkeypatch.setattr(main.news_cache, "_state", CachedValue(value=news.remote_items(SAMPLE)))
+    newest = SAMPLE["items"][0]
+    page = client.get("/news?lang=ja").text
+    assert f'id="{newest["id"]}"' in page and str(escape(newest["title"]["ja"])) in page
+    assert '<a href="#news-month-2026-12">' in page
+    home = client.get("/?lang=en").text
+    assert f'href="/news#{newest["id"]}"' in home and str(escape(newest["title"]["en"])) in home
+
+
+def test_pages_render_without_bot(monkeypatch, client):
+    monkeypatch.setattr(main.news_cache, "_state", CachedValue())
+    assert client.get("/news?lang=ja").status_code == 200
+    assert 'id="home-news-title"' in client.get("/?lang=ja").text

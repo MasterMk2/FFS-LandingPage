@@ -18,10 +18,17 @@
 書き間違いがあってもサイトは落とさず、その記事を飛ばすだけにする。形の検査は
 tests/test_news.py が行うので、記事を足したら必ずテストを流す。
 公開リポジトリなので、LAN のアドレス・ホスト名・メンバーの個人名は書かない。
+
+DCS の更新のお知らせは、Bot (ffs_dcsupdate プラグイン) が下書きを作り、管理者が Discord で
+公開したものを GET /news/published で出す。サイトはそれを 60 秒ごとに読み (main.py の
+news_cache)、ITEMS と合わせて並べる (remote_items・entries)。これからの DCS の更新はここに
+手で書かない (二重になる)。ただし /ffs dcsupdate を通らずに更新したときは手で書く。
+設計は FFS 側の FFS_DCS_NEWS_AUTOPOST_DESIGN.md。
 """
 from __future__ import annotations
 
 import logging
+import re
 from datetime import date
 
 log = logging.getLogger(__name__)
@@ -1181,13 +1188,18 @@ def _text(value, lang: str):
     return value.get(lang) or value.get("ja")
 
 
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+# リンクに使ってよい形。javascript: などは autoescape では防げないので、ここで落とす
+_SAFE_HREF = ("/", "https://")
+
+
 def _localize(item: dict, lang: str) -> dict | None:
     """表示用に 1 言語へ畳む。形が崩れていれば None (その記事は出さない)。"""
     try:
         day = date.fromisoformat(item["date"])
         title = _text(item["title"], lang)
-        if not item["id"] or not title:
-            raise ValueError("id または title が空")
+        if not isinstance(item["id"], str) or not ID_RE.match(item["id"]) or not title:
+            raise ValueError("id の形が違うか、title が空")
         body = _text(item.get("body"), lang) or []
         if isinstance(body, str):
             body = [body]
@@ -1196,11 +1208,11 @@ def _localize(item: dict, lang: str) -> dict | None:
             label = _text(link, lang)
             # 英語版が別の URL のページ (/komagire/en/ など) は href_en に書く
             href = (lang == "en" and link.get("href_en")) or link.get("href")
-            if href and label:
+            if isinstance(href, str) and href.startswith(_SAFE_HREF) and not href.startswith("//") and label:
                 links.append({
                     "href": href,
                     "label": label,
-                    "external": href.startswith(("http://", "https://")),
+                    "external": href.startswith("https://"),
                 })
         category = item.get("category", "")
         return {
@@ -1217,17 +1229,48 @@ def _localize(item: dict, lang: str) -> dict | None:
         return None
 
 
-def entries(lang: str, limit: int | None = None) -> list[dict]:
-    """日付の新しい順。同じ日付どうしは ITEMS の並びのまま (sort は安定)。"""
-    rows = [r for r in (_localize(i, lang) for i in ITEMS) if r]
+def remote_items(data) -> list[dict]:
+    """Bot の GET /news/published の応答 ({"items": [...]}) を ITEMS と同じ形の dict の並びにする。
+
+    Bot 側で検査済みだが、ここでも形の崩れた行は _localize が飛ばす。リンクは持たせない。
+    並びは公開の新しい順 (published_at の降順) にそろえる。
+    """
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return []
+    rows = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        rows.append({
+            "id": it.get("id"),
+            "date": it.get("date"),
+            "category": it.get("category"),
+            "title": it.get("title"),
+            "body": it.get("body"),
+            "published_at": it.get("published_at") or "",
+        })
+    rows.sort(key=lambda r: str(r["published_at"]), reverse=True)
+    return rows
+
+
+def entries(lang: str, limit: int | None = None, remote: list[dict] | None = None) -> list[dict]:
+    """日付の新しい順。
+
+    remote は Bot で公開されたお知らせ (remote_items の戻り値)。同じ id ならリポジトリの
+    ITEMS を優先する。同じ日付どうしは、remote (公開の新しい順) → ITEMS の並びの順 (sort は安定)。
+    """
+    own_ids = {i.get("id") for i in ITEMS if isinstance(i, dict)}
+    pending = [i for i in (remote or []) if isinstance(i, dict) and i.get("id") not in own_ids]
+    rows = [r for r in (_localize(i, lang) for i in [*pending, *ITEMS]) if r]
     rows.sort(key=lambda r: r["date"], reverse=True)
     return rows[:limit] if limit is not None else rows
 
 
-def by_month(lang: str) -> list[dict]:
+def by_month(lang: str, remote: list[dict] | None = None) -> list[dict]:
     """/news 用に月ごとにまとめる (新しい月から)。[{"id", "label", "rows"}, ...]"""
     groups: list[dict] = []
-    for row in entries(lang):
+    for row in entries(lang, remote=remote):
         key = row["date"].strftime("%Y-%m")
         if not groups or groups[-1]["id"] != key:
             d = row["date"]

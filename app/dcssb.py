@@ -24,6 +24,8 @@ DCSSB_API_PREFIX = os.getenv("DCSSB_API_PREFIX", "/stats")
 DCSSB_TRACKS_PREFIX = os.getenv("DCSSB_TRACKS_PREFIX", "/tracks")
 # 部門別ポイント (ffs_points プラグイン) の prefix。同じ WebService に相乗り、同 api_key。
 DCSSB_POINTS_PREFIX = os.getenv("DCSSB_POINTS_PREFIX", "/points")
+# 管理者が Discord で公開したお知らせ (ffs_dcsupdate プラグインの news) の prefix。同じ WebService、同 api_key。
+DCSSB_NEWS_PREFIX = os.getenv("DCSSB_NEWS_PREFIX", "/news")
 DCSSB_API_KEY = os.getenv("DCSSB_API_KEY", "")
 DCSSB_TIMEOUT = float(os.getenv("DCSSB_TIMEOUT", "3.0"))
 # .trk 転送用。接続は短めに打ち切り、read は「1 回の読み取り (チャンク) ごと」の上限。
@@ -117,6 +119,11 @@ async def get_tracks_list(server: str) -> FetchResult:
 async def get_points_board() -> FetchResult:
     """Points API: GET /points/board — 公開用の部門別ランキング (点数は含まない)。"""
     return await _get("/board", prefix=DCSSB_POINTS_PREFIX)
+
+
+async def get_news_published() -> FetchResult:
+    """News API: GET /news/published — 公開済みのお知らせ ({"items": [...]}、公開の新しい順)。"""
+    return await _get("/published", prefix=DCSSB_NEWS_PREFIX)
 
 
 # Discord user id (snowflake)。パスに入れる前に必ず確かめる。

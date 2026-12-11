@@ -89,9 +89,24 @@ fitbit7d_cache = cache.Fetcher(
 points_cache = cache.Fetcher(
     fetch=dcssb.get_points_board, interval=60, name="points"
 )
+
+
+async def _fetch_news_remote() -> list[dict]:
+    """Bot が出す公開済みのお知らせ (DCS の更新の下書きを管理者が公開したもの)。
+
+    取れなかったときは直近の成功値のまま (一度も取れていなければ空) にして、
+    /news と Home はリポジトリの記事 (app/news.py の ITEMS) だけで出し続ける。
+    """
+    r = await dcssb.get_news_published()
+    if r.ok:
+        return news.remote_items(r.data)
+    return news_cache.get().value or []
+
+
+news_cache = cache.Fetcher(fetch=_fetch_news_remote, interval=60, name="news")
 ALL_CACHES = [
     servers_cache, load_cache, highscore_cache, tracks_cache,
-    sysmon_cache, fitbit_cache, fitbit7d_cache, points_cache,
+    sysmon_cache, fitbit_cache, fitbit7d_cache, points_cache, news_cache,
 ]
 
 
@@ -453,14 +468,14 @@ async def home(request: Request):
         "servers_state": servers_state,
         "servers_age": _fmt_age(servers_cache.get().fetched_at, i18n.resolve_lang(request)),
         # サーバーの下に最新 3 件の見出しだけを出す。全文は /news
-        "news_latest": news.entries(i18n.resolve_lang(request), limit=3),
+        "news_latest": news.entries(i18n.resolve_lang(request), limit=3, remote=news_cache.get().value),
     })
 
 
 @app.get("/news", response_class=HTMLResponse)
 async def news_page(request: Request):
     return render(request, "news.html", {
-        "news_months": news.by_month(i18n.resolve_lang(request)),
+        "news_months": news.by_month(i18n.resolve_lang(request), remote=news_cache.get().value),
     })
 
 

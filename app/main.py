@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import auth, cache, db, dcssb, fitbit as _fitbit, ghc, health_dash, i18n, points, sysmon, theme
+from . import auth, cache, db, dcssb, fitbit as _fitbit, ghc, health_dash, i18n, news, points, sysmon, theme
 
 logging.basicConfig(
     level=logging.INFO,
@@ -452,6 +452,15 @@ async def home(request: Request):
         "total_players": sum(s["players"] for s in servers),
         "servers_state": servers_state,
         "servers_age": _fmt_age(servers_cache.get().fetched_at, i18n.resolve_lang(request)),
+        # サーバーの下に最新 3 件の見出しだけを出す。全文は /news
+        "news_latest": news.entries(i18n.resolve_lang(request), limit=3),
+    })
+
+
+@app.get("/news", response_class=HTMLResponse)
+async def news_page(request: Request):
+    return render(request, "news.html", {
+        "news_months": news.by_month(i18n.resolve_lang(request)),
     })
 
 

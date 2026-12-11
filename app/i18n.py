@@ -87,6 +87,15 @@ MESSAGES: dict[str, dict[str, str]] = {
     "home_tools_apps": {"ja": "アプリとゲーム", "en": "Apps and games"},
     "home_tools_other": {"ja": "DCS 以外の個人プロジェクト", "en": "Personal projects outside DCS"},
     "home_new_tab": {"ja": "新しいタブで開く", "en": "opens in a new tab"},
+    # ── お知らせ (news.html と Home の最新 3 件) ──
+    "news_title": {"ja": "お知らせ", "en": "News"},
+    "news_lead": {
+        "ja": "サイトやサーバーの更新、不具合の修正などをお知らせします。",
+        "en": "Updates to the site and servers, fixes, and other announcements.",
+    },
+    "news_empty": {"ja": "まだお知らせはありません。", "en": "No news yet."},
+    "news_months_aria": {"ja": "月ごとに移動", "en": "Jump to a month"},
+    "home_news_all": {"ja": "すべてのお知らせ", "en": "All news"},
     "home_card_gca_title": {
         "ja": "Web GCA — 管制コンソール",
         "en": "Web GCA — ATC Console",

@@ -120,6 +120,25 @@
   </ul>
 </section>
 
+{# お知らせは見出しだけ最新 3 件。押すと /news のその記事へ。0 件なら節ごと出さない #}
+{% if news_latest %}
+<section class="home-news" aria-labelledby="home-news-title">
+  <h2 class="section-title" id="home-news-title">{{ t('news_title') }}</h2>
+  <ul class="news-rows">
+    {% for n in news_latest %}
+    <li class="news-row">
+      <time class="nr-date" datetime="{{ n.date.isoformat() }}">{{ n.date.isoformat() }}</time>
+      <span class="nr-cat">{{ n.category_label }}</span>
+      <a class="nr-title" href="/news#{{ n.id }}">{{ n.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  <ul class="home-links">
+    <li><a href="/news">{{ t('home_news_all') }}</a></li>
+  </ul>
+</section>
+{% endif %}
+
 <section aria-labelledby="home-tools-dcs">
   <h2 class="section-title" id="home-tools-dcs">{{ t('home_tools_dcs') }}</h2>
   <ul class="tool-list">

@@ -23,7 +23,8 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 
 | URL | 役割 |
 |---|---|
-| `https://freedomflight.jp/` | Home (intro + live stats) |
+| `https://freedomflight.jp/` | Home (intro + live stats + お知らせの最新 3 件) |
+| `https://freedomflight.jp/news` | お知らせ — サイト・サーバーの更新や不具合の修正。下の「お知らせ (/news)」参照 |
 | `https://freedomflight.jp/status` | サーバ状況 + Server Load 時系列 |
 | `https://freedomflight.jp/leaderboard` | 月次リーダーボード |
 | `https://freedomflight.jp/rewards` | フライトボード — 部門別リワードの称号・順位 (総合 / 主催 / リード / COOP参加 / フリーフライト / ミッション制作)。Discord ログインで自分の状況も見られる。下の「フライトボードと Discord ログイン」参照 |
@@ -36,6 +37,13 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 | `https://casttac.freedomflight.jp/` | CastTAC (Tacview の録画のアーカイブ、ブラウザ内ビューア、ライブ表示) — 実体は別プロジェクトのコンテナ (`casttac:3883`、dcs_network に参加) |
 | `https://gravitymap.freedomflight.jp/` | MyGravityMap — DCS とは無関係の個人ツール (姉妹 repo)、完全静的、file_server 配信 |
 | `https://freedomflight.jp/updates/<製品>/` | 自作デスクトップ製品のアプリ内更新とフルインストーラ。下の「更新配信」参照 |
+
+## お知らせ (/news)
+
+- **記事の置き場所**: `app/news.py` の `ITEMS`。1 件は `id`・`date`・`category`・`title`・`body`・`links` (任意) で、`title` と `body` は ja / en の両方を書く。DB も管理画面も無く、足すときは PR → マージ → 再ビルドで反映する。
+- **並び**: 日付の新しい順。同じ日付はファイルの上にある記事が先なので、新しい記事は `ITEMS` の先頭に足す。Home にはサーバーの下に最新 3 件の見出しだけを出し、押すと `/news#<id>` のその記事へ飛ぶ。`id` は公開後に変えない (外から張られたリンクが切れる)。
+- **書き方**: `date` は利用者に見えるようになった日 (JST)。本文は文字のまま出す (HTML は効かない)。リンクは `links` に書き、`https://` で始まるものは新しいタブで開く。区分は `CATEGORIES` (サイト / サーバー / 不具合 / コミュニティ)。公開リポジトリなので、LAN のアドレス・ホスト名・メンバーの個人名は書かない。
+- **書き間違い**: サイトは形の崩れた記事を飛ばしてログに残すだけで、落ちない。形の検査は `tests/test_news.py` が行うので、記事を足したら必ず `pytest tests/test_news.py` を流す。
 
 ## フライトボードと Discord ログイン (/rewards)
 

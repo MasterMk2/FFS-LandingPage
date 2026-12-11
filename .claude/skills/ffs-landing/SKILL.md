@@ -62,7 +62,8 @@ tracked ファイルには書かない**。
 
 | URL | 役割 | 関連 handler / template |
 |---|---|---|
-| `https://freedomflight.jp/` | ランディング Home (intro + live stats + カード) | `home()` / [home.html](../../../app/templates/home.html) |
+| `https://freedomflight.jp/` | ランディング Home (intro + live stats + お知らせの最新 3 件 + カード) | `home()` / [home.html](../../../app/templates/home.html) |
+| `https://freedomflight.jp/news` | お知らせ (日付の新しい順。各記事の id が `/news#<id>` のアンカー)。記事は [app/news.py](../../../app/news.py) の `ITEMS` に足し、`tests/test_news.py` で形を検査する (README の「お知らせ (/news)」) | `news_page()` / [news.html](../../../app/templates/news.html) |
 | `https://freedomflight.jp/status` | サーバステータス (mission/weather/FPS/CPU/Mem を 1 カードに統合) | `status_page()` / [index.html](../../../app/templates/index.html) |
 | `https://freedomflight.jp/leaderboard` | 月次リーダーボード (飛行時間 / 撃墜 等) | `leaderboard()` / [leaderboard.html](../../../app/templates/leaderboard.html) |
 | `https://freedomflight.jp/tracks` | リプレイ (.trk) 一覧とダウンロード | `tracks_page()` / [tracks.html](../../../app/templates/tracks.html) |
@@ -87,6 +88,7 @@ tracked ファイルには書かない**。
 | ファイル | 役割 |
 |---|---|
 | [app/main.py](../../../app/main.py) | FastAPI エントリ・ルート定義・cache 起動 (lifespan)・`render()` で lang/t を全テンプレに注入 |
+| [app/news.py](../../../app/news.py) | お知らせの記事 (`ITEMS`) と、1 言語に畳んで新しい順に返す `entries()`。形の崩れた記事は飛ばしてログに残す (サイトは落とさない) |
 | [app/i18n.py](../../../app/i18n.py) | JA/EN i18n。辞書 (`MESSAGES`) と言語解決 (`?lang=` → cookie `ffs_lang` → `Accept-Language` → ja)。長文はテンプレ内 `{% if lang == 'ja' %}` ブロックで対応。HTMX polling は cookie で言語継承 |
 | [app/cache.py](../../../app/cache.py) | `Fetcher[T]` — 周期リフレッシュ付き in-memory cache |
 | [app/dcssb.py](../../../app/dcssb.py) | DCSSB WebService クライアント (RestAPI + /tracks) |

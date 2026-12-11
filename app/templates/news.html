@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t('news_title') }} — FFS DCS{% endblock %}
+{% block content %}
+{# 記事は app/news.py。新しい順の 1 本の縦の一覧で、各記事の id は /news#<id> のアンカー
+   (Home の最新 3 件はここへ飛ぶ)。本文は autoescape のまま出す。 #}
+{% macro news_link(link) -%}
+<a href="{{ link.href }}"{% if link.external %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}{% if link.external %}<span class="tool-ext" aria-hidden="true">↗</span><span class="sr-only"> ({{ t('home_new_tab') }})</span>{% endif %}</a>
+{%- endmacro %}
+<section class="news-page" aria-labelledby="news-title">
+  <header class="news-header">
+    <h2 id="news-title">{{ t('news_title') }}</h2>
+    <p class="subtle">{{ t('news_lead') }}</p>
+  </header>
+
+  {% if news_items %}
+  {% for n in news_items %}
+  <article class="news-item" id="{{ n.id }}" aria-labelledby="{{ n.id }}-title">
+    <div class="news-meta">
+      <time datetime="{{ n.date.isoformat() }}">{{ n.date.isoformat() }}</time>
+      {% if n.category_label %}<span class="news-cat">{{ n.category_label }}</span>{% endif %}
+    </div>
+    <h3 id="{{ n.id }}-title">{{ n.title }}</h3>
+    {% for p in n.body %}
+    <p>{{ p }}</p>
+    {% endfor %}
+    {% if n.links %}
+    <ul class="news-links">
+      {% for link in n.links %}
+      <li>{{ news_link(link) }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% else %}
+  <p class="news-empty">{{ t('news_empty') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

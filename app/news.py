@@ -199,7 +199,7 @@ ITEMS: list[dict] = [
             "ja": [
                 "Discord でログインした本人欄に「DCS と連携」のボタンを置きました。"
                 "表示されたコードを使い、ゲーム内のチャットで .linkme を打つと連携が終わります。"
-                "連携していない DCS での実績も、本人欄で見られるようにしています。",
+                "連携していない DCS での実績も、本人欄で見られるようにしました。",
             ],
             "en": [
                 "Your own panel (after signing in with Discord) now has a Link DCS account button. "
@@ -265,16 +265,16 @@ ITEMS: list[dict] = [
         "category": "site",
         "title": {
             "ja": "Home をサーバー一覧から始め、明るい「若葉」の見た目を足しました",
-            "en": "Home now starts with the server list, plus a light Wakaba theme",
+            "en": "Server list first on Home, and a new light Wakaba theme",
         },
         "body": {
             "ja": [
                 "Home の先頭に、各サーバーの状態・ミッション・人数・接続先を 1 行ずつ並べました。"
-                "ツールの紹介は 3 つの区分の短い一覧にまとめています。",
+                "ツールの紹介は 3 つの区分の短い一覧にまとめました。",
                 "あわせて、明るい「若葉」の見た目を足して既定にし、右上で暗い「墨」と切り替えられるようにしました。",
             ],
             "en": [
-                "Home now opens with one line per server: status, mission, players and address. "
+                "Home was changed to open with one line per server: status, mission, players and address. "
                 "The tool cards became short lists in three groups.",
                 "We also added a light Wakaba theme and made it the default; switch between it and the dark theme at the top right.",
             ],
@@ -511,7 +511,7 @@ ITEMS: list[dict] = [
         "body": {
             "ja": [
                 "サイト全体の配色を落ち着いた色に変えました。"
-                "スマホでページの移動の欄が画面からはみ出していたのを直し、上に Discord への案内を置いています。",
+                "スマホでページの移動の欄が画面からはみ出していたのを直し、上に Discord への案内を置きました。",
             ],
             "en": [
                 "The whole site moved to a calmer color scheme. "
@@ -529,11 +529,11 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": [
-                "Server 1 での着陸と着艦を自動で採点します (空母は LSO 式、陸上は A〜E)。進入の軌跡も見返せます。",
+                "着陸と着艦を自動で採点し (空母は LSO 式、陸上は A〜E)、進入の軌跡も見返せるツールです。公開したときの対象は Server 1 でした。",
             ],
             "en": [
-                "Landings and carrier traps on Server 1 are graded automatically (LSO scale at sea, A–E ashore), "
-                "and you can replay your approach path.",
+                "A tool that grades landings and carrier traps automatically (LSO scale at sea, A–E ashore) and lets you replay your approach path. "
+                "At launch it covered Server 1.",
             ],
         },
         "links": [
@@ -588,17 +588,17 @@ ITEMS: list[dict] = [
         "category": "site",
         "title": {
             "ja": "Status に、まだ機体に乗っていない人も出すようにしました",
-            "en": "Status now lists players who haven't picked a slot yet",
+            "en": "Status starts listing players who haven't picked a slot yet",
         },
         "body": {
             "ja": [
                 "これまで Status のプレイヤー一覧は、ブリーフィング中や観戦中の人を数えていませんでした。"
-                "いまは機体に乗っている人を先に、観戦中の人を後ろに並べ、Home の接続人数にも数えます。"
+                "機体に乗っている人を先に、観戦中の人を後ろに並べるようにし、Home の接続人数にも数えるようにしました。"
                 "陣営の色が付いていなかったのもあわせて直しました。",
             ],
             "en": [
                 "The Status player list used to leave out anyone still in the briefing or spectating. "
-                "It now shows people in aircraft first and spectators after them, and Home counts them as online too. "
+                "It was changed to show people in aircraft first and spectators after them, and Home started counting them as online too. "
                 "Coalition colors, which were not being applied, are fixed as well.",
             ],
         },
@@ -655,7 +655,7 @@ ITEMS: list[dict] = [
                 "11 月 28 日の 23 時 39 分から 29 日の 0 時すぎまで、20 分あまり止まりました。",
             ],
             "en": [
-                "All servers now run DCS 2.9.32.30490. This version reworked much of the Kola and Germany Cold War terrain, "
+                "All servers were updated to DCS 2.9.32.30490. This version reworked much of the Kola and Germany Cold War terrain, "
                 "so the servers were down for a little over 20 minutes, from 23:39 on November 28 until just after midnight (JST).",
             ],
         },
@@ -738,7 +738,7 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": ["全サーバーの DCS を 2.9.31.29434 に更新しました。"],
-            "en": ["All servers now run DCS 2.9.31.29434."],
+            "en": ["All servers were updated to DCS 2.9.31.29434."],
         },
     },
     {
@@ -751,7 +751,7 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": ["全サーバーの DCS を 2.9.30.28738 に更新しました。"],
-            "en": ["All servers now run DCS 2.9.30.28738."],
+            "en": ["All servers were updated to DCS 2.9.30.28738."],
         },
     },
     {
@@ -815,7 +815,7 @@ ITEMS: list[dict] = [
             "en": [
                 "From the morning of September 22 until midnight on the 23rd (JST), Servers 1 and 2 grew slower over time, dropping below 30 FPS even with nobody on. "
                 "The September 4 fix had gone missing when the Bot was rebuilt on the 22nd; it was put back just after midnight on the 23rd.",
-                "Discord's load graphs (/serverload and the like) now show Japan time as well.",
+                "Discord's load graphs (/serverload and the like) were switched to Japan time as well.",
             ],
         },
         "links": [
@@ -833,11 +833,11 @@ ITEMS: list[dict] = [
         "body": {
             "ja": [
                 "Olympus を入れてから、誰もいなくても 2 時間半ほどで FPS が 28 まで落ちるようになっていました。"
-                "DCS を動かしている Wine のメモリの管理に問題があり、直した部品に差し替えました。いまは無人で 117 前後を保っています。",
+                "DCS を動かしている Wine のメモリの管理に問題があり、直した部品に差し替えました。直したあと、無人で 117 前後に戻りました。",
             ],
             "en": [
                 "After Olympus was installed, FPS fell to 28 within about two and a half hours even with nobody on. "
-                "The problem was in how Wine, which runs DCS, manages memory; we swapped in a fixed component. FPS now holds at around 117 when empty.",
+                "The problem was in how Wine, which runs DCS, manages memory; we swapped in a fixed component. Afterwards, FPS was back to around 117 with nobody on.",
             ],
         },
         "links": [
@@ -858,7 +858,7 @@ ITEMS: list[dict] = [
                 "URL はサーバーごとに別です。入れる作業をしていた昼から夕方にかけて、サーバーが何度か落ちました。",
             ],
             "en": [
-                "DCS Olympus (v2.0.5), which lets you watch the battle and place and command units from a browser, is now on Servers 1–3. "
+                "DCS Olympus (v2.0.5), which lets you watch the battle and place and command units from a browser, was installed on Servers 1–3. "
                 "Each server has its own URL. The servers went down several times during the installation, from midday into the evening.",
             ],
         },
@@ -878,12 +878,12 @@ ITEMS: list[dict] = [
             "ja": [
                 "同じ人数でも、日によってサーバーの FPS が 5〜30 まで落ちることがありました。"
                 "Bot が DCS を CPU の省電力側のコア (E コア) に固定していたのが原因で、性能側のコア (P コア) に固定し直しました。",
-                "調べるあいだ、8 月 20 日から Server 1 で SAM のレーダーを制御するスクリプトを外していましたが、かえって重くなったので元に戻しています。",
+                "調べるあいだ、8 月 20 日から Server 1 で SAM のレーダーを制御するスクリプトを外していましたが、かえって重くなったので元に戻しました。",
             ],
             "en": [
                 "With the same number of players, server FPS sometimes fell to 5–30 depending on the day. "
-                "The Bot had been pinning DCS to the CPU's efficiency cores (E-cores); it is now pinned to the performance cores (P-cores).",
-                "While investigating, we ran Server 1 without the SAM radar-control script from August 20, but that made things worse, so it is back.",
+                "The Bot had been pinning DCS to the CPU's efficiency cores (E-cores); we pinned it to the performance cores (P-cores) instead.",
+                "While investigating, we ran Server 1 without the SAM radar-control script from August 20, but that made things worse, so we put it back.",
             ],
         },
         "links": [
@@ -900,7 +900,7 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": ["全サーバーの DCS を 2.9.29.27468 に更新しました。"],
-            "en": ["All servers now run DCS 2.9.29.27468."],
+            "en": ["All servers were updated to DCS 2.9.29.27468."],
         },
     },
     {
@@ -913,7 +913,7 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": ["全サーバーの DCS を 2.9.29.27278 に更新しました。"],
-            "en": ["All servers now run DCS 2.9.29.27278."],
+            "en": ["All servers were updated to DCS 2.9.29.27278."],
         },
     },
     {
@@ -930,7 +930,7 @@ ITEMS: list[dict] = [
                 "あわせて、Server 1 のゲーム内のチャットが Discord に流れていなかったのを直しました。設定に、もう無いチャンネルが残っていたためです。",
             ],
             "en": [
-                "Bot posts now arrive without a notification sound (DMs still notify as before).",
+                "Bot posts were changed to arrive without a notification sound (DMs still notify as before).",
                 "We also fixed Server 1's in-game chat not reaching Discord; the settings still pointed at a channel that no longer existed.",
             ],
         },
@@ -983,11 +983,11 @@ ITEMS: list[dict] = [
         "category": "server",
         "title": {
             "ja": "Server 1 の定期再起動を 1 日 2 回にしました",
-            "en": "Server 1 now restarts twice a day",
+            "en": "Server 1 moves to two restarts a day",
         },
         "body": {
-            "ja": ["Server 1 の定期再起動を、毎日 4 時と 16 時の 2 回にしました。再起動のたびに数分止まります。"],
-            "en": ["Server 1's scheduled restart now happens twice a day, at 04:00 and 16:00 (JST). It is down for a few minutes each time."],
+            "ja": ["Server 1 の定期再起動を、毎日 4 時と 16 時の 2 回にしました。"],
+            "en": ["Server 1's scheduled restart was changed to twice a day, at 04:00 and 16:00 (JST)."],
         },
     },
     {
@@ -1017,7 +1017,7 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": ["全サーバーの DCS を 2.9.28.26283 に更新しました。"],
-            "en": ["All servers now run DCS 2.9.28.26283."],
+            "en": ["All servers were updated to DCS 2.9.28.26283."],
         },
     },
     {
@@ -1052,12 +1052,12 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": [
-                "4 月 20 日から、Server 1 を毎日 4 時に再起動しています。"
-                "21 日からは、どのサーバーも落ちたら Bot が自動で起動し直します。",
+                "4 月 20 日から、Server 1 を毎日 4 時に再起動するようにしました。"
+                "21 日からは、どのサーバーも落ちたら Bot が自動で起動し直すようにしました。",
             ],
             "en": [
-                "From April 20, Server 1 restarts every day at 04:00 (JST). "
-                "From the 21st, the Bot automatically starts any server again if it crashes.",
+                "From April 20, Server 1 was set to restart every day at 04:00 (JST). "
+                "From the 21st, the Bot started bringing any server back automatically if it crashed.",
             ],
         },
     },
@@ -1072,15 +1072,15 @@ ITEMS: list[dict] = [
         "body": {
             "ja": [
                 "サーバー名を「FFS open alpha 1〜3」に変え、Open α として公開しました。"
-                "Server 1 は常に動かしておく枠、Server 2 は自由に使える枠、Server 3 は COOP やイベントの枠 (開いていないときは自由) です。",
+                "当時の役割は、Server 1 が常に動かしておく枠、Server 2 が自由に使える枠、Server 3 が COOP やイベントの枠 (開いていないときは自由) でした。",
                 "ミッションの入れ替えやサーバーの起動、Discord からのミッションのアップロードを、だれでも行えるようにしました。"
-                "各サーバーの status チャンネルには負荷のグラフを常に出し、プレイヤー向けのマニュアルも用意しています。",
+                "各サーバーの status チャンネルに負荷のグラフを常に出すようにし、プレイヤー向けのマニュアルも用意しました。",
             ],
             "en": [
                 "The servers were renamed \"FFS open alpha 1–3\" and opened as the open alpha. "
-                "Server 1 always stays up, Server 2 is free to use, and Server 3 is for COOP and events (free to use when nothing is on).",
-                "Anyone can now change missions, start servers and upload missions from Discord. "
-                "Each server's status channel shows a live load graph, and there is a player manual.",
+                "At the time, Server 1 was the always-on server, Server 2 was free to use, and Server 3 was for COOP and events (free to use when nothing was on).",
+                "Everyone could now change missions, start servers and upload missions from Discord. "
+                "Each server's status channel got a live load graph, and a player manual was published.",
             ],
         },
     },
@@ -1095,11 +1095,11 @@ ITEMS: list[dict] = [
         "body": {
             "ja": [
                 "無線の SRS、管制 (GCI) の LotATC、Tacview のリアルタイムの配信を、すべてのサーバーで使えるようにしました。"
-                "Tacview の自動録画も始め、ライブマップの Sneaker と、録画を探して見られる Lardoon をブラウザで公開しています。",
+                "Tacview の自動録画も始め、ライブマップの Sneaker と、録画を探して見られる Lardoon をブラウザで公開しました。",
             ],
             "en": [
-                "SRS radio, LotATC for GCI, and real-time Tacview streaming now work on every server. "
-                "Tacview auto-recording has started too, with Sneaker (a live map) and Lardoon (search and watch recordings) open in the browser.",
+                "SRS radio, LotATC for GCI, and real-time Tacview streaming became available on every server. "
+                "Tacview auto-recording started too, and Sneaker (a live map) and Lardoon (search and watch recordings) opened in the browser.",
             ],
         },
         "links": [
@@ -1137,7 +1137,7 @@ ITEMS: list[dict] = [
         "body": {
             "ja": [
                 "新しいサーバー基盤で、DCS の専用サーバー 3 台 (当時の名前は FFS Closed Beta) が動き始めました。"
-                "DCS は 2.9.25.21402 で、SuperCarrier の空母も使えます。",
+                "当時の DCS は 2.9.25.21402 で、SuperCarrier の空母も使えるようにしました。",
             ],
             "en": [
                 "Three DCS dedicated servers (then called FFS Closed Beta) started running on the new setup. "
@@ -1156,11 +1156,11 @@ ITEMS: list[dict] = [
         "body": {
             "ja": [
                 "FFS のサーバーの状況を見られるサイトです。"
-                "各サーバーのミッション・天候・接続中のプレイヤーと、直近 1 時間の FPS などの推移、月間のリーダーボード、リプレイ (.trk) のダウンロードを載せています。"
+                "各サーバーのミッション・天候・接続中のプレイヤーと、直近 1 時間の FPS などの推移、月間のリーダーボード、リプレイ (.trk) のダウンロードを載せました。"
                 "ライブマップの Sneaker と、Tacview の録画を集めた Lardoon にもここから行けます。",
             ],
             "en": [
-                "A site for checking on the FFS servers: each server's mission, weather and players online, "
+                "We opened a site for checking on the FFS servers: each server's mission, weather and players online, "
                 "the last hour of FPS and other load figures, a monthly leaderboard, and replay (.trk) downloads. "
                 "It also links to Sneaker, the live map, and Lardoon, the Tacview archive.",
             ],

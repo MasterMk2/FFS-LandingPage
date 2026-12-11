@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "id": "2026-12-20-dcs-2-9-34-12345",
+      "date": "2026-12-20",
+      "category": "server",
+      "title": {
+        "ja": "DCS を 2.9.34.12345 に更新しました",
+        "en": "DCS updated to 2.9.34.12345"
+      },
+      "body": {
+        "ja": [
+          "全サーバーの DCS を 2.9.34.12345 に更新しました。版が違うとサーバーに入れないので、お使いの DCS も最新にしてください。",
+          "更新のため、Server 1、Server 2、Server 3、Server 4 が 4 分ほど止まりました。",
+          "全サーバーが無人のあいだに自動で更新しました。"
+        ],
+        "en": [
+          "All servers were updated to DCS 2.9.34.12345. You can't join with a different version, so please update your DCS as well.",
+          "Server 1, Server 2, Server 3, and Server 4 were down for about 4 minutes for the update.",
+          "The update ran automatically while nobody was online."
+        ]
+      },
+      "published_at": "2026-12-20T05:12:00+09:00"
+    },
+    {
+      "id": "2026-12-14-dcs-2-9-33-31100",
+      "date": "2026-12-14",
+      "category": "server",
+      "title": {
+        "ja": "DCS を 2.9.33.31100 に更新しました",
+        "en": "DCS updated to 2.9.33.31100"
+      },
+      "body": {
+        "ja": [
+          "全サーバーの DCS を 2.9.33.31100 に更新しました。版が違うとサーバーに入れないので、お使いの DCS も最新にしてください。",
+          "更新のため、Server 1、Server 2 が 3 分ほど止まりました。"
+        ],
+        "en": [
+          "All servers were updated to DCS 2.9.33.31100. You can't join with a different version, so please update your DCS as well.",
+          "Server 1 and Server 2 were down for about 3 minutes for the update."
+        ]
+      },
+      "published_at": "2026-12-14T21:40:00+09:00"
+    }
+  ]
+}

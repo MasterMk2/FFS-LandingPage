@@ -15,6 +15,7 @@
     <span class="fix-toc-label">{% if lang == 'ja' %}記事{% else %}Articles{% endif %}</span>
     <ul>
       {% if lang == 'ja' %}
+      <li><a href="#miz-upload-event-filter">[Fix] Discord に .miz を投稿してもミッションがアップロードされない — mission.yaml のトップレベルに置いたサーバ個別の設定を、アップロード処理がノードの設定と取り違えていた</a></li>
       <li><a href="#ipc-shm-startup-hang">[Fix] DCS サーバが起動の途中で止まり「unreachable … Killing」で強制再起動される — Bot と Xvfb の IPC namespace が分かれていたことによる MIT-SHM の取り違え</a></li>
       <li><a href="#split-lock-misery">[Fix] DCS 2.9.30 に更新したらサーバ FPS が 117 から 77 に落ちて戻らない — Linux カーネルの split lock 対策 (10 ms ペナルティ) と split_lock_mitigate=0</a></li>
       <li><a href="#wine-heap-lfh-olympus">[Fix] Olympus 有効化後、無人でも約 2.5 時間でサーバ FPS が 28 まで崩落する — Wine ヒープの空きリスト線形走査 (LFH 未活性化) と ntdll.dll パッチ</a></li>
@@ -22,6 +23,7 @@
       <li><a href="#sim-thread-stall">[Investigation] 全プレイヤーが同時に一瞬フリーズする — シムスレッドのバースト肥大とプロセス稼働時間の関係</a></li>
       <li><a href="#wine-stub-crash">[Fix] DCS 2.9.27.24969 dedicated server crashes immediately on Wine (Linux) — msvcp140_atomic_wait.dll stub crash</a></li>
       {% else %}
+      <li><a href="#miz-upload-event-filter">[Fix] Posting a .miz to Discord no longer uploads the mission — the upload handler mistook a per-server setting at the top level of mission.yaml for a node section</a></li>
       <li><a href="#ipc-shm-startup-hang">[Fix] The DCS server stops partway through startup and gets force-restarted as "unreachable … Killing" — an MIT-SHM mix-up caused by the Bot and Xvfb living in separate IPC namespaces</a></li>
       <li><a href="#split-lock-misery">[Fix] After updating to DCS 2.9.30, server FPS drops from 117 to 77 and stays there — the Linux kernel's split lock mitigation (10 ms penalty) and split_lock_mitigate=0</a></li>
       <li><a href="#wine-heap-lfh-olympus">[Fix] After enabling Olympus, server FPS collapses to 28 within ~2.5 hours even with zero players — Wine heap free-list linear scan (LFH never activated) and an ntdll.dll patch</a></li>
@@ -31,6 +33,209 @@
       {% endif %}
     </ul>
   </nav>
+
+  <article class="fix-article" id="miz-upload-event-filter">
+    {% if lang == 'ja' %}
+    <h3>[Fix] Discord に .miz を投稿してもミッションがアップロードされない — mission.yaml のトップレベルに置いたサーバ個別の設定を、アップロード処理がノードの設定と取り違えていた</h3>
+    {% else %}
+    <h3>[Fix] Posting a .miz to Discord no longer uploads the mission — the upload handler mistook a per-server setting at the top level of mission.yaml for a node section</h3>
+    {% endif %}
+
+    <div class="fix-meta">
+      <span class="fix-tag">DCSServerBot 3.0.5.6</span>
+      <span class="fix-tag">Mission plugin</span>
+      <span class="fix-tag">mission.yaml</span>
+      <span class="fix-tag">Mission upload</span>
+      <span class="fix-tag">Discord</span>
+      <span class="fix-tag">2026-12-11</span>
+    </div>
+
+      <nav class="fix-toc" aria-label="{% if lang == 'ja' %}目次{% else %}Table of contents{% endif %}">
+        <span class="fix-toc-label">{% if lang == 'ja' %}目次{% else %}Contents{% endif %}</span>
+      <ol class="fix-toc-list">
+        <li><a href="#miz-upload-event-filter--environment">Environment</a></li>
+        <li><a href="#miz-upload-event-filter--symptom">Symptom</a></li>
+        <li><a href="#miz-upload-event-filter--method">Method</a></li>
+        <li><a href="#miz-upload-event-filter--findings">Findings</a></li>
+        <li><a href="#miz-upload-event-filter--root-cause">Root Cause ({% if lang == 'ja' %}トップレベルのキーの読み方の違い{% else %}two readings of a top-level key{% endif %})</a></li>
+        <li><a href="#miz-upload-event-filter--not-the-cause">{% if lang == 'ja' %}Not the cause (確認済みの容疑者){% else %}Not the cause (suspects cleared){% endif %}</a></li>
+        <li><a href="#miz-upload-event-filter--fix">Fix</a></li>
+        <li><a href="#miz-upload-event-filter--status">Status / Verification</a></li>
+      </ol>
+      </nav>
+
+    <section class="fix-section" id="miz-upload-event-filter--environment">
+      <h4>Environment</h4>
+      <ul>
+        {% if lang == 'ja' %}
+        <li>DCS World Dedicated Server 4 台、Linux + Wine + Docker。DCSServerBot 3.0.5.6 のクラスタ (master 1 台、エージェント 3 台)</li>
+        <li>ミッションのアップロードは DCSServerBot の Mission プラグインの機能。管理者が Discord に <code>.miz</code> を添付して投稿すると、Bot が投稿されたチャンネルから対象のサーバを決め、そのサーバのミッションフォルダに保存する</li>
+        <li>Mission プラグインの設定 (<code>config/plugins/mission.yaml</code>) は、<code>DEFAULT</code> (アップロードを許すロールなど) と <code>commands</code> に加えて、2026-12-09 からサーバ 1 だけの設定を 1 つ持っていた</li>
+        {% else %}
+        <li>Four DCS World Dedicated Server instances on Linux + Wine + Docker, run by a DCSServerBot 3.0.5.6 cluster (one master, three agents)</li>
+        <li>Mission upload is a feature of DCSServerBot's Mission plugin. When an admin posts a <code>.miz</code> as a Discord attachment, the Bot works out the target server from the channel it was posted in and saves the file to that server's mission folder</li>
+        <li>The Mission plugin's config (<code>config/plugins/mission.yaml</code>) holds <code>DEFAULT</code> (who may upload, etc.) and <code>commands</code>, plus — since 2026-12-09 — one setting for server 1 only</li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section class="fix-section" id="miz-upload-event-filter--symptom">
+      <h4>Symptom</h4>
+      {% if lang == 'ja' %}
+      <p>2026-12-11 の夕方、管理者から「Discord からミッションをアップロードできない」と連絡があった。<code>.miz</code> を投稿しても Bot が何も反応しない。正常なら Bot が投稿を取り込んで消すが、投稿はチャンネルに残ったままで、返信もなく、ミッションの一覧にも増えない。</p>
+      <p>Bot のログには、投稿のたびに次の例外が出ていた。</p>
+      {% else %}
+      <p>On the evening of 2026-12-11 an admin reported that missions could no longer be uploaded from Discord. Posting a <code>.miz</code> got no reaction from the Bot at all. Normally the Bot takes the file in and deletes the post; instead the post stayed in the channel, nothing was replied, and the mission list did not grow.</p>
+      <p>Every post left this exception in the Bot's log:</p>
+      {% endif %}
+<pre class="fix-pre"><code>ERROR  Ignoring exception in on_message
+  File "plugins/mission/commands.py", line 2899, in on_message
+  File "plugins/mission/commands.py", line 2736, in handle_miz_uploads
+    channel = instance.get('uploads', {}).get('channel')
+AttributeError: 'CommentedSeq' object has no attribute 'get'</code></pre>
+      {% if lang == 'ja' %}
+      <p>失敗は 12/11 00:23 JST から 18:24 JST までに計 18 回。アップロードが最後に通った記録は 12/08 22:14 JST だった。</p>
+      {% else %}
+      <p>There were 18 failures in total, from 00:23 to 18:24 JST on 12/11. The last upload on record that went through was at 22:14 JST on 12/08.</p>
+      {% endif %}
+    </section>
+
+    <section class="fix-section" id="miz-upload-event-filter--method">
+      <h4>Method</h4>
+      <ul>
+        {% if lang == 'ja' %}
+        <li>Bot のログ (UTC) から、アップロードが通った時刻と失敗した時刻を拾い、JST に直して並べた</li>
+        <li>例外が出た <code>handle_miz_uploads</code> を、稼働中の 3.0.5.6 と、12/09 まで使っていた 3.0.4.26 で比べた</li>
+        <li><code>mission.yaml</code> の更新時刻と、こちらの作業記録を突き合わせた</li>
+        <li><code>mission.yaml</code> の構造 (キーと型) を読み、アップロード処理の振り分けを同じ形で再現した</li>
+        {% else %}
+        <li>Pulled the times of successful and failed uploads out of the Bot's log (UTC) and lined them up in JST</li>
+        <li>Compared <code>handle_miz_uploads</code>, where the exception was raised, between the running 3.0.5.6 and 3.0.4.26, which we ran until 12/09</li>
+        <li>Matched the modification time of <code>mission.yaml</code> against our own change log</li>
+        <li>Read the structure of <code>mission.yaml</code> (keys and types) and replayed the upload handler's routing logic on it</li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section class="fix-section" id="miz-upload-event-filter--findings">
+      <h4>Findings</h4>
+      {% if lang == 'ja' %}
+      <ul>
+        <li>振り分けのコードは 3.0.4.26 と 3.0.5.6 で同じだった</li>
+        <li>最後に通った 12/08 と最初に失敗した 12/11 の間、12/09 03:06 JST に、<code>mission.yaml</code> の末尾へサーバ 1 用の設定を足していた。サーバ 1 の chat チャンネルに流れる被弾 (hit) と発射 (shot) のイベントを止めるためのもの</li>
+        <li>今の <code>mission.yaml</code> の構造で振り分けを再現すると、同じ <code>AttributeError</code> が出た</li>
+      </ul>
+<pre class="fix-pre"><code># 12/09 に足した設定 (トップレベルにインスタンス名)
+server1:
+  event_filter: ['hit', 'shot']</code></pre>
+      {% else %}
+      <ul>
+        <li>The routing code is identical in 3.0.4.26 and 3.0.5.6</li>
+        <li>Between the last success (12/08) and the first failure (12/11), at 03:06 JST on 12/09, we had appended a setting for server 1 to the end of <code>mission.yaml</code>. Its purpose was to stop hit and shot events from flooding server 1's chat channel</li>
+        <li>Replaying the routing logic on the current structure of <code>mission.yaml</code> raised the same <code>AttributeError</code></li>
+      </ul>
+<pre class="fix-pre"><code># the setting added on 12/09 (instance name at the top level)
+server1:
+  event_filter: ['hit', 'shot']</code></pre>
+      {% endif %}
+    </section>
+
+    <section class="fix-section" id="miz-upload-event-filter--root-cause">
+      <h4>Root Cause ({% if lang == 'ja' %}トップレベルのキーの読み方の違い{% else %}two readings of a top-level key{% endif %})</h4>
+      {% if lang == 'ja' %}
+      <p>Mission プラグインのサーバ個別の設定は、インスタンス名をトップレベルに置いても、ノード名 → インスタンス名の入れ子にしても書ける。設定を読む側 (<code>get_config</code>) はどちらも受け付け、schema の検証もどちらも通す。12/09 の設定も検証は通っていて、hit と shot を止める設定としてはサーバ 1 に正しく読まれる。</p>
+      <p>ところがアップロード処理 (<code>handle_miz_uploads</code>) は、投稿されたチャンネルに対応するサーバを探すとき、トップレベルのキーを次のように扱う。</p>
+<pre class="fix-pre"><code>for node_name, node in self.locals.items():
+    if node_name == 'commands':
+        continue
+    elif node_name == DEFAULT_TAG:
+        ...   # DEFAULT に uploads.channel があれば、ここでループを抜ける
+    elif 'uploads' in node:
+        ...   # uploads を持つキー → インスタンスとして扱う
+    else:
+        # uploads を持たないキー → ノードとみなし、子をすべてインスタンスの設定 (dict) として読む
+        for instance_name, instance in node.items():
+            channel = instance.get('uploads', {}).get('channel')</code></pre>
+      <p>足した <code>server1:</code> は <code>uploads</code> を持たないので、ノードとして扱われる。その子の <code>event_filter</code> はリスト (<code>CommentedSeq</code>) で <code>.get</code> が無いため、例外になる。こちらは <code>DEFAULT</code> に <code>uploads.channel</code> を設定していないので、ループは毎回 <code>server1</code> まで進んでいた。</p>
+      <p>例外はアップロードの処理に入る前に起きるので、投稿を消す後始末も走らず、利用者には何も返らない。そのため「何も起きない」ように見えていた。</p>
+      {% else %}
+      <p>Per-server settings for the Mission plugin can be written either with the instance name at the top level, or nested as node name → instance name. The code that reads settings (<code>get_config</code>) accepts both, and so does schema validation. The 12/09 setting passed validation too, and as a hit/shot filter it is read correctly for server 1.</p>
+      <p>The upload handler (<code>handle_miz_uploads</code>), however, treats top-level keys like this when it looks for the server that matches the channel of the post:</p>
+<pre class="fix-pre"><code>for node_name, node in self.locals.items():
+    if node_name == 'commands':
+        continue
+    elif node_name == DEFAULT_TAG:
+        ...   # if DEFAULT has uploads.channel, the loop ends here
+    elif 'uploads' in node:
+        ...   # key with uploads -> treated as an instance
+    else:
+        # key without uploads -> treated as a node; every child is read as an instance config (dict)
+        for instance_name, instance in node.items():
+            channel = instance.get('uploads', {}).get('channel')</code></pre>
+      <p>The added <code>server1:</code> has no <code>uploads</code>, so it is treated as a node. Its child <code>event_filter</code> is a list (<code>CommentedSeq</code>), which has no <code>.get</code>, hence the exception. We do not set <code>uploads.channel</code> under <code>DEFAULT</code>, so the loop reached <code>server1</code> on every post.</p>
+      <p>The exception happens before the upload itself starts, so the cleanup that deletes the post never runs and the user gets no reply. That is why it looked as if nothing happened at all.</p>
+      {% endif %}
+    </section>
+
+    <section class="fix-section" id="miz-upload-event-filter--not-the-cause">
+      <h4>{% if lang == 'ja' %}Not the cause (確認済みの容疑者){% else %}Not the cause (suspects cleared){% endif %}</h4>
+      <ul>
+        {% if lang == 'ja' %}
+        <li><strong>DCSServerBot の更新 (12/09、3.0.4.26 → 3.0.5.6)</strong>: 該当のコードは両方の版で同じ</li>
+        <li><strong>1 サーバ 1 コンテナへの移行 (12/10〜12/11)</strong>: 例外はアップロード先を決める前の設定の読み取りで起きていた。設定の書き方を直しただけで、移行後の構成のままアップロードが通った</li>
+        <li><strong>投稿者の権限</strong>: 権限の確認 (<code>is_valid</code>) を通過したあとで落ちていた</li>
+        {% else %}
+        <li><strong>DCSServerBot update (12/09, 3.0.4.26 → 3.0.5.6)</strong>: the code in question is the same in both versions</li>
+        <li><strong>Move to one container per server (12/10–12/11)</strong>: the exception was raised while reading settings, before any upload target was chosen. Fixing the config alone made uploads work again on the new layout</li>
+        <li><strong>Poster's permissions</strong>: it failed after the permission check (<code>is_valid</code>) had already passed</li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section class="fix-section" id="miz-upload-event-filter--fix">
+      <h4>Fix</h4>
+      {% if lang == 'ja' %}
+      <p>サーバ個別の設定を、ノード名 → インスタンス名の入れ子で書き直す。<code>mission.yaml</code> の 2 行を 3 行にするだけで、イメージやコンテナには手を入れない。</p>
+<pre class="fix-pre"><code># 変更前
+server1:
+  event_filter: ['hit', 'shot']
+
+# 変更後
+dcsserverbot:          # ノード名
+  server1:             # インスタンス名
+    event_filter: ['hit', 'shot']</code></pre>
+      <p>書き換える前に写しで、schema の検証を通ること、アップロードの振り分けが例外なく最後まで回ること、<code>event_filter</code> がサーバ 1 にだけ読まれることを確かめた。反映は Discord で <code>/plugin reload plugin:mission</code> を打つだけで、DCS も Bot も止めずに済む。</p>
+      <p>今後 <code>mission.yaml</code> にサーバ個別の設定を書くときは、入れ子の形で書く。</p>
+      {% else %}
+      <p>Rewrite the per-server setting in the nested node name → instance name form. It turns two lines of <code>mission.yaml</code> into three; no image or container is touched.</p>
+<pre class="fix-pre"><code># before
+server1:
+  event_filter: ['hit', 'shot']
+
+# after
+dcsserverbot:          # node name
+  server1:             # instance name
+    event_filter: ['hit', 'shot']</code></pre>
+      <p>Before writing it, we checked on a copy that it passes schema validation, that the upload routing runs to the end without an exception, and that <code>event_filter</code> is read for server 1 only. Applying it only takes <code>/plugin reload plugin:mission</code> in Discord; neither DCS nor the Bot has to stop.</p>
+      <p>From now on, per-server settings in <code>mission.yaml</code> go in the nested form.</p>
+      {% endif %}
+    </section>
+
+    <section class="fix-section" id="miz-upload-event-filter--status">
+      <h4>Status / Verification</h4>
+      <ul>
+        {% if lang == 'ja' %}
+        <li>2026-12-11 18:25 JST: <code>mission.yaml</code> を書き換え、18:26 に <code>/plugin reload plugin:mission</code> で読み直した</li>
+        <li>18:28 JST: Discord から <code>.miz</code> をアップロードし、サーバ 2 のミッションフォルダに保存されてミッションの一覧に追加されたことを Bot のログで確かめた。例外は出ていない</li>
+        <li>サーバ 1 の hit と shot を止める設定は、書き換え後もサーバ 1 にだけ読まれることを設定の読み取りで確かめた。プレイ中の chat で実際に止まっているかは、引き続き確認する</li>
+        {% else %}
+        <li>2026-12-11 18:25 JST: rewrote <code>mission.yaml</code>, and reloaded it at 18:26 with <code>/plugin reload plugin:mission</code></li>
+        <li>18:28 JST: a <code>.miz</code> was uploaded from Discord; the Bot's log shows it saved to server 2's mission folder and added to the mission list, with no exception</li>
+        <li>We confirmed by reading the config that the hit/shot filter is still read for server 1 only. Whether those events actually stay out of the chat during play is still being watched</li>
+        {% endif %}
+      </ul>
+    </section>
+  </article>
 
   <article class="fix-article" id="ipc-shm-startup-hang">
     {% if lang == 'ja' %}

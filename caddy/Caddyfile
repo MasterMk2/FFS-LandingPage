@@ -225,6 +225,10 @@ freedomflight.jp {
 		reverse_proxy ffs-dcs-server-4:4000
 	}
 
+	handle /olympus5/audio {
+		reverse_proxy ffs-dcs-server-5:4000
+	}
+
 	redir /olympus1 /olympus1/
 	handle_path /olympus1/* {
 		# ユニットをスポーンできる管制画面なので検索エンジンに拾わせない。
@@ -254,6 +258,14 @@ freedomflight.jp {
 	handle_path /olympus4/* {
 		header X-Robots-Tag "noindex, nofollow, noarchive"
 		reverse_proxy ffs-dcs-server-4:18184 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	redir /olympus5 /olympus5/
+	handle_path /olympus5/* {
+		header X-Robots-Tag "noindex, nofollow, noarchive"
+		reverse_proxy ffs-dcs-server-5:18185 {
 			header_up X-Real-IP {remote_host}
 		}
 	}

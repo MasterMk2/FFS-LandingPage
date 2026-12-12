@@ -48,6 +48,29 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-13-memory-64gb",
+        "date": "2026-12-13",
+        "category": "server",
+        "title": {
+            "ja": "サーバーのメモリを 64GB に増やしました",
+            "en": "Server memory upgraded to 64 GB",
+        },
+        "body": {
+            "ja": [
+                "DCS のサーバー機（Gen2）にメモリを 32GB 足して、合計 64GB になりました。"
+                "足したメモリは、キムチさんからおさがりでいただいたものです。ありがとうございます！",
+                "これで、いくつものサーバーを同時に動かしても余裕ができました。"
+                "作業のため、12 月 13 日の 1 時 40 分ごろから 2 時 45 分ごろまで、DCS のサーバーとこのサイトが止まっていました。",
+            ],
+            "en": [
+                "We added 32 GB of memory to the DCS server machine (Gen2), for 64 GB in total. "
+                "The added memory is a hand-me-down from Kimchi. Thank you!",
+                "This leaves room to run several servers at the same time. "
+                "For the work, the DCS servers and this site were down from about 1:40 to 2:45 a.m. JST on December 13.",
+            ],
+        },
+    },
+    {
         "id": "2026-12-11-mission-upload-fixed",
         "date": "2026-12-11",
         "category": "fix",

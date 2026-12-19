@@ -48,6 +48,40 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-19-servers-4-5-campaign",
+        "date": "2026-12-19",
+        "category": "server",
+        "title": {
+            "ja": "Server 4・5 と、キャンペーンの試験サーバーをガイドに載せました",
+            "en": "Servers 4 and 5 and the campaign test server are now in the guide",
+        },
+        "body": {
+            "ja": [
+                "ガイドに Server 4・5 と「FFS Campaign test」を足しました。"
+                "接続先と、SRS・LotATC・Tacview のポート、Olympus の URL が載っています。",
+                "Server 4 は、日本マップの MOD を試すサーバーです。入るには同じ MOD が要ります。"
+                "Server 5 は、必要なときに起動して自由に使えるサーバーです。",
+                "FFS Campaign test は、青と赤に分かれて拠点を取り合う PvPvE キャンペーンの試験サーバーです。"
+                "遊び方は Discord の「FFS Dynamic PvPvE」カテゴリーの pvpve-案内にあります。試験中なので、仕様は予告なく変わります。",
+                "Web GCA・Sneaker・CastTAC・Landing Teacher も、この 3 つのサーバーで使えます。",
+            ],
+            "en": [
+                "The guide now lists Servers 4 and 5 and \"FFS Campaign test\": "
+                "connection details, SRS, LotATC and Tacview ports, and the Olympus URLs.",
+                "Server 4 is for trying a Japan map MOD; you need the same MOD to join. "
+                "Server 5 is a free-use server you start when you need it.",
+                "FFS Campaign test is the test server for a PvPvE campaign where Blue and Red fight over bases. "
+                "How to play is in pvpve-案内 under the \"FFS Dynamic PvPvE\" category on Discord. "
+                "It is still being tested, so things may change without notice.",
+                "Web GCA, Sneaker, CastTAC and Landing Teacher work with these three servers as well.",
+            ],
+        },
+        "links": [
+            {"href": "/guide#connect", "ja": "接続のしかた (ガイド)", "en": "How to connect (guide)"},
+            {"href": "/guide#olympus", "ja": "Olympus の URL (ガイド)", "en": "Olympus URLs (guide)"},
+        ],
+    },
+    {
         "id": "2026-12-13-memory-64gb",
         "date": "2026-12-13",
         "category": "server",

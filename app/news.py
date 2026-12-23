@@ -48,6 +48,25 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-24-server4-mod-removed",
+        "date": "2026-12-24",
+        "category": "server",
+        "title": {
+            "ja": "Server 4 から日本マップの MOD を外しました",
+            "en": "Japan map MOD removed from Server 4",
+        },
+        "body": {
+            "ja": [
+                "Server 4 に入れていた日本マップの MOD を外しました。これからは MOD なしで入れます。"
+                "Server 5 と同じく、必要なときに起動して自由に使えるサーバーです。",
+            ],
+            "en": [
+                "The Japan map MOD has been removed from Server 4, so you no longer need it to join. "
+                "Like Server 5, it is now a free-use server you start when you need it.",
+            ],
+        },
+    },
+    {
         "id": "2026-12-23-olympus-2-1-0",
         "date": "2026-12-23",
         "category": "server",

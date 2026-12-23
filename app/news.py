@@ -48,6 +48,31 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-23-olympus-2-1-0",
+        "date": "2026-12-23",
+        "category": "server",
+        "title": {
+            "ja": "DCS Olympus を v2.1.0 に更新しました",
+            "en": "DCS Olympus updated to v2.1.0",
+        },
+        "body": {
+            "ja": [
+                "12 月 22 日の夜から 23 日の未明にかけて、Server 1〜5 と FFS Campaign test の DCS Olympus を v2.0.5 から v2.1.0 に更新しました。"
+                "セキュリティの修正が中心の更新で、URL と使い方はこれまでと同じです。",
+                "更新のため、Server 1・2 と FFS Campaign test を、誰もいない時間にそれぞれ 1 分ほど止めました。",
+            ],
+            "en": [
+                "Overnight from December 22 to 23 (JST), DCS Olympus on Servers 1–5 and FFS Campaign test was updated from v2.0.5 to v2.1.0. "
+                "It is mainly a security update; the URLs and the way you use it are the same as before.",
+                "For the update, Servers 1 and 2 and FFS Campaign test were each stopped for about a minute while nobody was on.",
+            ],
+        },
+        "links": [
+            {"href": "/guide#olympus", "ja": "Olympus の使い方 (ガイド)", "en": "How to use Olympus (guide)"},
+            {"href": "https://github.com/Pax1601/DCSOlympus/releases/tag/v2.1.0", "ja": "v2.1.0 の変更点 (GitHub、英語)", "en": "v2.1.0 release notes (GitHub)"},
+        ],
+    },
+    {
         "id": "2026-12-19-servers-4-5-campaign",
         "date": "2026-12-19",
         "category": "server",

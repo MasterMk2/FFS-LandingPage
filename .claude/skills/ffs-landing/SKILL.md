@@ -64,6 +64,7 @@ tracked ファイルには書かない**。
 |---|---|---|
 | `https://freedomflight.jp/` | ランディング Home (intro + live stats + お知らせの最新 3 件 + カード) | `home()` / [home.html](../../../app/templates/home.html) |
 | `https://freedomflight.jp/news` | お知らせ (日付の新しい順で月ごとに区切る。各記事の id が `/news#<id>` のアンカー)。記事は [app/news.py](../../../app/news.py) の `ITEMS` に足し、`tests/test_news.py` で形を検査する。DCS の更新は Bot が下書きし、Discord で公開されたものを `GET /news/published` から読んで合わせる (README の「お知らせ (/news)」)。**利用者に見える FFS の変更を PR にするときは、同じ PR でお知らせを 1 件足す (これからの DCS の更新は除く)** | `news_page()` / [news.html](../../../app/templates/news.html) |
+| `https://freedomflight.jp/campaign` | PvPvE キャンペーン (FFS Campaign test) の遊び方。文面の元はキャンペーンのリポジトリの `docs/PLAYER_GUIDE.md` と Discord の pvpve-案内 | `campaign_page()` / [campaign.html](../../../app/templates/campaign.html) |
 | `https://freedomflight.jp/status` | サーバステータス (mission/weather/FPS/CPU/Mem を 1 カードに統合) | `status_page()` / [index.html](../../../app/templates/index.html) |
 | `https://freedomflight.jp/leaderboard` | 月次リーダーボード (飛行時間 / 撃墜 等) | `leaderboard()` / [leaderboard.html](../../../app/templates/leaderboard.html) |
 | `https://freedomflight.jp/tracks` | リプレイ (.trk) 一覧とダウンロード | `tracks_page()` / [tracks.html](../../../app/templates/tracks.html) |

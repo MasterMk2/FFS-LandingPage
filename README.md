@@ -25,6 +25,7 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 |---|---|
 | `https://freedomflight.jp/` | Home (intro + live stats + お知らせの最新 3 件) |
 | `https://freedomflight.jp/news` | お知らせ — サイト・サーバーの更新や不具合の修正。下の「お知らせ (/news)」参照 |
+| `https://freedomflight.jp/campaign` | PvPvE キャンペーン (FFS Campaign test) の遊び方。ガイドの Campaign の行とお知らせから入る |
 | `https://freedomflight.jp/status` | サーバ状況 + Server Load 時系列 |
 | `https://freedomflight.jp/leaderboard` | 月次リーダーボード |
 | `https://freedomflight.jp/rewards` | フライトボード — 部門別リワードの称号・順位 (総合 / 主催 / リード / COOP参加 / フリーフライト / ミッション制作)。Discord ログインで自分の状況も見られる。下の「フライトボードと Discord ログイン」参照 |

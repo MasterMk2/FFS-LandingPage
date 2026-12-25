@@ -484,6 +484,11 @@ async def guide_page(request: Request):
     return render(request, "guide.html")
 
 
+@app.get("/campaign", response_class=HTMLResponse)
+async def campaign_page(request: Request):
+    return render(request, "campaign.html")
+
+
 @app.get("/hermes", response_class=HTMLResponse)
 async def hermes_page(request: Request):
     return render(request, "hermes.html")

@@ -48,6 +48,33 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-26-campaign-guide",
+        "date": "2026-12-26",
+        "category": "server",
+        "title": {
+            "ja": "キャンペーンの遊び方を載せ、敵の車列と GCI の常時表示を足しました",
+            "en": "Campaign guide added, plus enemy convoys and an always-on GCI picture",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」の遊び方を、このサイトに載せました。Discord の pvpve-案内にも同じ内容があります。",
+                "あわせて、サーバーを新しい版にしました。拠点へ向かう敵の車列が F10 の地図とメニューに出ます。"
+                "GCI の敵機の一覧を、画面に出したままにできます。敵の AI の戦闘機は、空中に現れるのではなく、主拠点の飛行場から離陸してきます。"
+                "ブルズアイは、両陣営ともステパンツミンダ前哨にしました。",
+            ],
+            "en": [
+                "This site now has a guide to \"FFS Campaign test\", the PvPvE campaign we are testing. The same guide (in Japanese) is in pvpve-案内 on Discord.",
+                "The server has also moved to a new version. Enemy convoys heading for a base now show up on the F10 map and in the menu. "
+                "You can keep the GCI list of enemy aircraft on screen. Enemy AI fighters now take off from their main base instead of appearing in the air. "
+                "Bullseye is now Stepantsminda Outpost for both sides.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign", "ja": "キャンペーンの遊び方", "en": "How to play the campaign"},
+            {"href": "/guide#connect", "ja": "接続のしかた (ガイド)", "en": "How to connect (guide)"},
+        ],
+    },
+    {
         "id": "2026-12-24-server4-mod-removed",
         "date": "2026-12-24",
         "category": "server",

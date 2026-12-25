@@ -10,13 +10,13 @@
       FFS DCS サーバーへの参加方法、SRS / LotATC / Tacview / Olympus の設定、
       ブラウザで使えるツール、Discord とゲーム内のコマンド、リワードの仕組みをまとめたプレイヤー向けガイドです。
     </p>
-    <p class="guide-meta subtle">最終更新: 2026-12-11</p>
+    <p class="guide-meta subtle">最終更新: 2026-12-26</p>
     {% else %}
     <p class="subtle">
       A player guide covering how to join the FFS DCS servers, setting up SRS / LotATC / Tacview /
       Olympus, the browser-based tools, Discord and in-game commands, and how rewards work.
     </p>
-    <p class="guide-meta subtle">Last updated: 2026-12-11</p>
+    <p class="guide-meta subtle">Last updated: 2026-12-26</p>
     {% endif %}
   </header>
 
@@ -142,14 +142,14 @@
           <tr><td>Server 3</td><td><code>FFS open alpha 3</code></td><td><strong>イベント / CO-OP</strong> — 非開催時は自由に使用可</td></tr>
           <tr><td>Server 4</td><td><code>FFS open alpha 4</code></td><td><strong>自由</strong> — 必要なときに起動して使える枠</td></tr>
           <tr><td>Server 5</td><td><code>FFS open alpha 5</code></td><td><strong>自由</strong> — 必要なときに起動して使える枠</td></tr>
-          <tr><td>Campaign</td><td><code>FFS Campaign test</code></td><td><strong>PvPvE キャンペーン (試験中)</strong> — 青と赤で拠点を取り合う。遊び方は Discord の <code>pvpve-案内</code></td></tr>
+          <tr><td>Campaign</td><td><code>FFS Campaign test</code></td><td><strong>PvPvE キャンペーン (試験中)</strong> — 青と赤で拠点を取り合う。<a href="/campaign">遊び方</a></td></tr>
           {% else %}
           <tr><td>Server 1</td><td><code>FFS open alpha 1</code></td><td><strong>Permanent</strong> — the main slot, flyable any time</td></tr>
           <tr><td>Server 2</td><td><code>FFS open alpha 2</code></td><td><strong>Free use</strong> — missions can be swapped in and out</td></tr>
           <tr><td>Server 3</td><td><code>FFS open alpha 3</code></td><td><strong>Events / CO-OP</strong> — free to use when no event is running</td></tr>
           <tr><td>Server 4</td><td><code>FFS open alpha 4</code></td><td><strong>Free use</strong> — start it when you need it</td></tr>
           <tr><td>Server 5</td><td><code>FFS open alpha 5</code></td><td><strong>Free use</strong> — start it when you need it</td></tr>
-          <tr><td>Campaign</td><td><code>FFS Campaign test</code></td><td><strong>PvPvE campaign (testing)</strong> — Blue and Red fight over bases. How to play: <code>pvpve-案内</code> on Discord</td></tr>
+          <tr><td>Campaign</td><td><code>FFS Campaign test</code></td><td><strong>PvPvE campaign (testing)</strong> — Blue and Red fight over bases. <a href="/campaign">How to play</a></td></tr>
           {% endif %}
         </tbody>
       </table>
@@ -157,14 +157,14 @@
 
     {% if lang == 'ja' %}
     <p class="guide-note">
-      Server 2〜5 と Campaign は、必要なときだけ起動する運用です。停止中でも Discord の
+      Server 2〜5 は、必要なときだけ起動する運用です。Campaign は普段から動いています。停止中でも Discord の
       <code>/server startup</code> で誰でも起動できます
       (<a href="#discord">7.3</a>)。
       パスワードがかかっているサーバーは、Discord で案内します。
     </p>
     {% else %}
     <p class="guide-note">
-      Servers 2–5 and Campaign only start when needed. Even while stopped, anyone can boot them with
+      Servers 2–5 only start when needed; Campaign is normally running. If a server is stopped, anyone can boot it with
       <code>/server startup</code> on Discord
       (<a href="#discord">7.3</a>).
       If a server has a password, it is announced on Discord.
@@ -888,6 +888,7 @@
     {% if lang == 'ja' %}
     <ul class="guide-list">
       <li>Server 1 は毎日 <strong>4:00 と 16:00</strong> に再起動します。残り時間はゲーム内の <code>.timeleft</code> か Discord の <code>/server timeleft</code> でわかります。</li>
+      <li>FFS Campaign test は毎日 <strong>7:00</strong> に再起動し、新しいラウンドを始めます (<a href="/campaign#rounds">くわしく</a>)。</li>
       <li>DCS の新しい版が出ると、<strong>全サーバーに誰もいない状態が 15 分続いたとき</strong>に、bot が自動で更新します。止まるのは数分です。</li>
       <li>人がいる間は更新しません。3:10〜4:30 と 15:10〜16:30 は定期再起動などと重ならないよう、更新しません。</li>
       <li>サーバーが更新された後は、ご自分の DCS も最新にしてから入ってください。</li>
@@ -895,6 +896,7 @@
     {% else %}
     <ul class="guide-list">
       <li>Server 1 restarts every day at <strong>04:00 and 16:00</strong> (JST). Check the time left with <code>.timeleft</code> in game or <code>/server timeleft</code> on Discord.</li>
+      <li>FFS Campaign test restarts every day at <strong>07:00</strong> (JST) and starts a new round (<a href="/campaign#rounds">details</a>).</li>
       <li>When ED releases a new DCS version, the bot updates the servers automatically <strong>once every server has been empty for 15 minutes</strong>. They are down for a few minutes.</li>
       <li>No update runs while anyone is connected, nor between 03:10–04:30 and 15:10–16:30 (JST), so it never collides with the scheduled restarts.</li>
       <li>After the servers are updated, update your own DCS before joining.</li>

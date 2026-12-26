@@ -8,7 +8,7 @@ client = TestClient(app)
 
 
 @pytest.mark.parametrize(
-    "path", ["/", "/status", "/leaderboard", "/tracks", "/privacy", "/guide", "/skyrunner"]
+    "path", ["/", "/status", "/leaderboard", "/tracks", "/privacy", "/guide", "/campaign", "/skyrunner"]
 )
 def test_pages_link_the_site_icons(path):
     response = client.get(path)

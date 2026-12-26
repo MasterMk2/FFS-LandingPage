@@ -281,6 +281,8 @@ def test_fetch_keeps_last_good_value_when_bot_is_down(monkeypatch):
 def test_published_news_shows_on_news_page_and_home(monkeypatch, client):
     monkeypatch.setattr(main.news_cache, "_state", CachedValue(value=news.remote_items(SAMPLE)))
     newest = SAMPLE["items"][0]
+    # Home は最新 3 件だけなので、見本より新しい記事が増えても押し出されないようにする
+    monkeypatch.setattr(news, "ITEMS", [i for i in news.ITEMS if i["date"] < newest["date"]])
     page = client.get("/news?lang=ja").text
     assert f'id="{newest["id"]}"' in page and str(escape(newest["title"]["ja"])) in page
     assert '<a href="#news-month-2026-12">' in page

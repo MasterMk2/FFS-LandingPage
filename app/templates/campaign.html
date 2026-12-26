@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{# PvPvE キャンペーン (FFS Campaign test) の遊び方。文面の元は、キャンペーンのリポジトリの
+   docs/PLAYER_GUIDE.md と、Discord の pvpve-案内に載せた 5 件。どちらかを直したら、ここも直す。
+   見た目は /guide と同じ部品 (guide-*) だけで組む。 #}
+{% block title %}{% if lang == 'ja' %}PvPvE キャンペーンの遊び方{% else %}How to play the PvPvE campaign{% endif %} — FFS DCS{% endblock %}
+{% block content %}
+{% set ja = lang == 'ja' %}
+<section class="guide-page">
+
+  <header class="guide-header">
+    <h2>{% if ja %}PvPvE キャンペーンの遊び方{% else %}How to play the PvPvE campaign{% endif %}</h2>
+    {% if ja %}
+    <p class="subtle">
+      サーバー「FFS Campaign test」で試験中の、青と赤に分かれて拠点を奪い合うキャンペーンの説明です。
+      試験中なので、仕様や数値は予告なく変わり、戦況が巻き戻ることもあります。
+      入り方と SRS などのポートは<a href="/guide#connect">プレイヤーガイド</a>にあります。
+    </p>
+    <p class="guide-meta subtle">最終更新: 2026-12-26</p>
+    {% else %}
+    <p class="subtle">
+      This page explains the campaign being tested on the "FFS Campaign test" server, where Blue and Red fight over bases.
+      It is still being tested: rules and numbers may change without notice, and progress may be rolled back.
+      For how to join, and the SRS and other ports, see the <a href="/guide#connect">Player Guide</a>.
+    </p>
+    <p class="guide-meta subtle">Last updated: 2026-12-26</p>
+    {% endif %}
+  </header>
+
+  <nav class="guide-toc" aria-label="{% if ja %}目次{% else %}Table of contents{% endif %}">
+    {% if ja %}
+    <a href="#start">まず何をするか</a>
+    <a href="#spawn">出撃のしかた</a>
+    <a href="#win">勝ち方と占領</a>
+    <a href="#roles">できること</a>
+    <a href="#threats">敵の脅威</a>
+    <a href="#menu">F10 メニュー</a>
+    <a href="#support">支援機と周波数</a>
+    <a href="#rounds">ラウンドと再起動</a>
+    <a href="#notes">試験中の注意</a>
+    {% else %}
+    <a href="#start">What to do first</a>
+    <a href="#spawn">Spawning</a>
+    <a href="#win">Winning &amp; capturing</a>
+    <a href="#roles">What you can do</a>
+    <a href="#threats">Threats</a>
+    <a href="#menu">F10 menu</a>
+    <a href="#support">Support &amp; radio</a>
+    <a href="#rounds">Rounds &amp; restarts</a>
+    <a href="#notes">While testing</a>
+    {% endif %}
+  </nav>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="start">
+    <h3>{% if ja %}1. まず何をすればいいか{% else %}1. What to do first{% endif %}</h3>
+    {% if ja %}
+    <ul class="guide-list">
+      <li>青 (BLUE) と赤 (RED) が、コーカサスの飛行場・FARP・前哨 (13 か所) を奪い合います。地上の部隊は両陣営とも AI が動かします。</li>
+      <li>プレイヤーの仕事は、<strong>味方の地上部隊の攻撃を空から支えること</strong>と、<strong>敵の守備や進軍中の部隊を減らすこと</strong>です。空戦・対地攻撃・敵の防空つぶし・ヘリでの兵員輸送のどれで参加しても構いません。</li>
+      <li>迷ったら、自陣営の飛行場から出撃 → F10 の「FFS Campaign」→「前線」で前線の拠点を見る → その方面へ。</li>
+    </ul>
+    {% else %}
+    <ul class="guide-list">
+      <li>Blue and Red fight over 13 airbases, FARPs and outposts in the Caucasus. AI drives the ground forces on both sides.</li>
+      <li>Your job is to <strong>support friendly ground attacks from the air</strong> and to <strong>wear down enemy garrisons and units on the move</strong>. Join in any way you like: air-to-air, ground attack, SEAD, or troop transport by helicopter.</li>
+      <li>Not sure where to go? Take off from one of your side's airbases, open F10 → "FFS Campaign" → "Front line" to see the bases at the front, and head that way.</li>
+    </ul>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="spawn">
+    <h3>{% if ja %}2. 出撃のしかた{% else %}2. Spawning{% endif %}</h3>
+    {% if ja %}
+    <p>
+      <strong>動的スポーン</strong>: 自陣営が持っている飛行場から、好きな機体で出撃できます (機体は両陣営で同じ 59 種類)。
+      ホットスタートも選べます。<strong>スロットの一覧に無い機体も、ここから出られます。</strong>
+      機体には、全 13 拠点のウェイポイントが前線の順に入るようにしてあります (12/24 から。確認中なので、入っていなければ機種と飛行場を教えてください)。
+    </p>
+    <p><strong>固定スロット</strong>: 動的スポーンが使えない人向けです。どれもウェイポイント入りです。</p>
+    {% else %}
+    <p>
+      <strong>Dynamic spawn</strong>: spawn in any aircraft you like from an airbase your side holds (the same 59 types for both sides).
+      Hot start is available. <strong>Aircraft that are not in the slot list can be flown from here too.</strong>
+      Aircraft should come with waypoints for all 13 bases in front-line order (since Dec 24; we are still checking this, so if yours has none, tell us the aircraft and the airbase).
+    </p>
+    <p><strong>Fixed slots</strong>: for those who cannot use dynamic spawn. All of them come with waypoints.</p>
+    {% endif %}
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if ja %}場所{% else %}Where{% endif %}</th><th>{% if ja %}機体{% else %}Aircraft{% endif %}</th></tr></thead>
+        <tbody>
+          {% if ja %}
+          <tr><td>主拠点<br>(青 トビリシ・赤 モズドク)</td><td>両陣営とも同じ。F-16C・F/A-18C・F-15C・AH-64D が 2 機ずつ、F-15E・F-14B(U)・Su-25T・F-4E・Su-33・Su-27・A-10C II・MiG-29・UH-1H・Mi-8MT が 1 機ずつ</td></tr>
+          <tr><td>FARP</td><td>青は UH-1H・SA342M、赤は Mi-8MT・Mi-24P</td></tr>
+          {% else %}
+          <tr><td>Main bases<br>(Blue Tbilisi, Red Mozdok)</td><td>Same for both sides. Two each of F-16C, F/A-18C, F-15C and AH-64D; one each of F-15E, F-14B(U), Su-25T, F-4E, Su-33, Su-27, A-10C II, MiG-29, UH-1H and Mi-8MT</td></tr>
+          <tr><td>FARPs</td><td>UH-1H and SA342M for Blue, Mi-8MT and Mi-24P for Red</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if ja %}
+    <p class="guide-warn">自陣営が持っていない拠点から出撃すると、機体が消されて観戦に戻されます。</p>
+    {% else %}
+    <p class="guide-warn">If you spawn at a base your side does not hold, your aircraft is removed and you are sent back to spectators.</p>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="win">
+    <h3>{% if ja %}3. 勝ち方と占領{% else %}3. Winning and capturing{% endif %}</h3>
+    {% if ja %}
+    <p>
+      両陣営の主拠点 (トビリシとモズドク) を<strong>両方持った陣営が、その時点で勝ち</strong>です。
+      決着しないまま締め切り (毎朝 7:00) を迎えたら、持っている拠点の点の合計が多い方の勝ちです (同点は引き分け)。
+    </p>
+    {% else %}
+    <p>
+      The side that <strong>holds both main bases (Tbilisi and Mozdok) wins on the spot</strong>.
+      If nobody has by the deadline (07:00 JST every morning), the side whose bases add up to more points wins (equal points are a draw).
+    </p>
+    {% endif %}
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if ja %}開始時{% else %}Starts as{% endif %}</th><th>{% if ja %}拠点 (点){% else %}Bases (points){% endif %}</th></tr></thead>
+        <tbody>
+          {% if ja %}
+          <tr><td>青</td><td>トビリシ (主拠点・5)、ソガンルギ (1)、ヴァジアニ (2)、パサナウリ輸送拠点 (2)、グダウリ前進FARP (2)</td></tr>
+          <tr><td>中立</td><td>ムツヘタ前哨 (3)、ステパンツミンダ前哨 (1)、ベスラン (3)、ナリチク (3)</td></tr>
+          <tr><td>赤</td><td>マルゴベク前進FARP (2)、プロフラドヌイ輸送拠点 (2)、ミネラルヌイエ・ヴォディ (3)、モズドク (主拠点・5)</td></tr>
+          {% else %}
+          <tr><td>Blue</td><td>Tbilisi-Lochini (main base, 5), Soganlug (1), Vaziani (2), Pasanauri Logistics (2), Gudauri FARP (2)</td></tr>
+          <tr><td>Neutral</td><td>Mtskheta Outpost (3), Stepantsminda Outpost (1), Beslan (3), Nalchik (3)</td></tr>
+          <tr><td>Red</td><td>Malgobek FARP (2), Prokhladny Logistics (2), Mineralnye Vody (3), Mozdok (main base, 5)</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if ja %}
+    <ul class="guide-list">
+      <li><strong>占領</strong>: 拠点の持ち主の地上部隊がいなくなると、約 30 秒で中立になります。中立の拠点に片方の陣営の地上部隊だけがいる状態が約 3 分続くと、その陣営のものになります (敵がいる間は進みません)。</li>
+      <li><strong>取り残された守備</strong>: 攻撃部隊が着いた後、どちらも減らないまま約 8 分止まると、残った守備が隠れている所から出てきます。それでも合わせて 10 分止まり、攻める側の数が守備と同じかそれより多ければ、残った守備は制圧されたとみなされて消えます (その後は上の占領と同じ)。</li>
+    </ul>
+    <p class="guide-note">つまり、<strong>敵の拠点の守備を空から全滅させ、そこへ味方の地上部隊 (AI の攻撃部隊か、ヘリで運んだ兵) を入れる</strong>と取れます。</p>
+    {% else %}
+    <ul class="guide-list">
+      <li><strong>Capturing</strong>: when the owner has no ground units left at a base, it turns neutral after about 30 seconds. A neutral base goes to a side once only that side's ground units have been there for about 3 minutes (it does not progress while enemies are present).</li>
+      <li><strong>Leftover defenders</strong>: if neither side loses units for about 8 minutes after an attack arrives, the remaining defenders come out of hiding. If it stays stuck for 10 minutes in total and the attackers match or outnumber them, the defenders are considered suppressed and removed (then capturing works as above).</li>
+    </ul>
+    <p class="guide-note">In short: <strong>wipe out the garrison from the air, then get friendly ground units in</strong> (an AI attack group, or troops you bring by helicopter).</p>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="roles">
+    <h3>{% if ja %}4. プレイヤーにできること{% else %}4. What you can do{% endif %}</h3>
+    {% if ja %}
+    <ul class="guide-list">
+      <li><strong>地上攻撃</strong>: 敵の拠点の守備 (戦車・歩兵戦闘車・防空) と、進軍中の攻撃部隊 (6 両ほどの縦隊。道路を通って拠点へ向かう) を撃つ。守備を全滅させると、その拠点は中立になります。</li>
+      <li><strong>敵の防空つぶし (SEAD)</strong>: 拠点の守備には防空が入っています。先に防空を減らすと、味方の攻撃機が入りやすくなります。</li>
+      <li><strong>空戦</strong>: 敵の AI の CAP と、敵のプレイヤーの機体を落とす。</li>
+      <li>敵の地上・航空を落とすと撃破として数えられ、F10 の「戦況」に陣営ごとの合計が出ます。</li>
+    </ul>
+    <h4>ヘリでの輸送 (UH-1H・Mi-8MT・Mi-24P・CH-47F)</h4>
+    <ul class="guide-list">
+      <li><strong>兵員</strong>: 味方の拠点に着陸して止まり、F10 →「FFS Campaign」→「輸送」→「兵を乗せる」(6 名・600 kg)。中立か敵の拠点から 3 km 以内に着陸して止まり、「降ろす」。兵はその拠点へ歩いて向かい、占領に加わります。陣営ごとに 4 部隊まで。</li>
+      <li><strong>物資</strong>: 味方の拠点で「物資を積む」(1,000 kg) → <strong>別の</strong>味方の拠点の中に着陸して「降ろす」と、その拠点の守備が 1 部隊増えます (1 つの拠点に 2 部隊まで)。</li>
+      <li>兵と物資はどちらか片方だけ積めます。積んだものは、降機や再起動で消えます。</li>
+    </ul>
+    {% else %}
+    <ul class="guide-list">
+      <li><strong>Ground attack</strong>: hit enemy garrisons (tanks, IFVs, air defenses) and attack groups on the move (columns of about 6 vehicles that drive to a base by road). Wipe out a garrison and the base turns neutral.</li>
+      <li><strong>SEAD</strong>: every garrison includes air defenses. Thin them out first and friendly strikers can get in more easily.</li>
+      <li><strong>Air-to-air</strong>: shoot down the enemy AI CAP and enemy players.</li>
+      <li>Ground and air kills are counted, and "Situation" in the F10 menu shows the total for each side.</li>
+    </ul>
+    <h4>Helicopter transport (UH-1H, Mi-8MT, Mi-24P, CH-47F)</h4>
+    <ul class="guide-list">
+      <li><strong>Troops</strong>: land and stop at a friendly base, then F10 → "FFS Campaign" → "Transport" → "Load troops" (6 soldiers, 600 kg). Land and stop within 3 km of a neutral or enemy base and choose "Unload". The troops walk to the base and help capture it. Up to 4 squads per side.</li>
+      <li><strong>Supplies</strong>: choose "Load supplies" at a friendly base (1,000 kg), land inside a <strong>different</strong> friendly base and "Unload" to add one unit to its garrison (up to 2 per base).</li>
+      <li>You can carry either troops or supplies, not both. Cargo is lost if you leave the aircraft or the server restarts.</li>
+    </ul>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="threats">
+    <h3>{% if ja %}5. 敵の脅威{% else %}5. Threats{% endif %}</h3>
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if ja %}防空{% else %}Air defenses{% endif %}</th><th>{% if ja %}青{% else %}Blue{% endif %}</th><th>{% if ja %}赤{% else %}Red{% endif %}</th><th>{% if ja %}届く距離{% else %}Range{% endif %}</th></tr></thead>
+        <tbody>
+          {% if ja %}
+          <tr><td>近距離 (どの拠点にも)</td><td>Avenger</td><td>Strela-10</td><td>約 5 km</td></tr>
+          <tr><td>中距離 (多くの拠点)</td><td>Roland</td><td>2S6 Tunguska</td><td>約 8 km</td></tr>
+          <tr><td>飛行場</td><td>Hawk</td><td>SA-11</td><td>およそ 45〜50 km。30,000 ft より上も撃つ</td></tr>
+          {% else %}
+          <tr><td>Short range (every base)</td><td>Avenger</td><td>Strela-10</td><td>about 5 km</td></tr>
+          <tr><td>Medium range (most bases)</td><td>Roland</td><td>2S6 Tunguska</td><td>about 8 km</td></tr>
+          <tr><td>Airbases</td><td>Hawk</td><td>SA-11</td><td>roughly 45–50 km, and above 30,000 ft</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if ja %}
+    <ul class="guide-list">
+      <li>飛行場の防空は、占領した飛行場にも入ります。高く飛べば安全、ではありません。</li>
+      <li><strong>AI の CAP</strong>: あなたの陣営にプレイヤーがいる間、敵の陣営の AI の戦闘機 (赤は MiG-29S・Su-27、青は F-16C・F-15C) が 2 機ずつ、敵の陣営の側の上空を回り、近づいた機体と戦います。最初の 1 人が入って 5 分ほどすると、敵の主拠点の飛行場から離陸して上がってきます。あなたの陣営の人数が多いほど増え (2 人ごとに 1 組、3 組まで)、落とすと 10 分ほどで次が離陸します。</li>
+      <li>F10 の地図に出る敵は、拠点へ向かっている<strong>車列</strong>だけです (黄色の円)。敵機と拠点の守備は出ないので、目と機体のセンサー、AWACS、GCI で探します。</li>
+    </ul>
+    {% else %}
+    <ul class="guide-list">
+      <li>Captured airbases get these air defenses too. Flying high does not make you safe.</li>
+      <li><strong>AI CAP</strong>: while your side has players, enemy AI fighters (MiG-29S and Su-27 for Red, F-16C and F-15C for Blue) patrol their side of the map in pairs and engage aircraft that come close. About 5 minutes after the first player joins, they take off from the enemy main base. The more players on your side, the more pairs (one per two players, up to three); when a pair is shot down, the next takes off about 10 minutes later.</li>
+      <li>The only enemies shown on the F10 map are <strong>convoys</strong> heading for a base (yellow circles). Aircraft and garrisons are not shown, so look for them with your eyes, your sensors, AWACS and GCI.</li>
+    </ul>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="menu">
+    <h3>{% if ja %}6. F10 メニュー (FFS Campaign){% else %}6. F10 menu (FFS Campaign){% endif %}</h3>
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>{% if ja %}項目{% else %}Item{% endif %}</th><th>{% if ja %}内容{% else %}What it shows{% endif %}</th></tr></thead>
+        <tbody>
+          {% if ja %}
+          <tr><td>戦況</td><td>全部の拠点の持ち主、締め切りまでの時間、撃破の数</td></tr>
+          <tr><td>前線</td><td>前線と、味方が関わる占領の進み</td></tr>
+          <tr><td>敵の車列</td><td>拠点へ向かっている敵の攻撃部隊の方位・距離・両数・座標 (約 1 分ごとの位置)。F10 の地図にも黄色の円で出ます</td></tr>
+          <tr><td>自分</td><td>自分の陣営と位置</td></tr>
+          <tr><td>輸送</td><td>兵を乗せる・物資を積む・降ろす・積み荷 (輸送ヘリのときだけ)</td></tr>
+          <tr><td>Language</td><td>日本語・English</td></tr>
+          <tr><td>GCI</td><td>味方のレーダー (AWACS、飛行場の防空など) に映っている敵機の方位 (磁方位)・距離・高度を答えます。近づく敵機は自動でも知らせます (切れます)。「常時表示の入・切」で、一覧を画面に出したままにできます (その間、サーバーからの予告は 10 秒ほどで消えることがあります)</td></tr>
+          {% else %}
+          <tr><td>Situation</td><td>Who holds each base, time left until the deadline, and kills</td></tr>
+          <tr><td>Front line</td><td>The front, and the progress of captures your side is involved in</td></tr>
+          <tr><td>Enemy convoys</td><td>Bearing, range, vehicle count and coordinates of enemy attack groups heading for a base (updated about once a minute). They also appear as yellow circles on the F10 map</td></tr>
+          <tr><td>Me</td><td>Your side and position</td></tr>
+          <tr><td>Transport</td><td>Load troops, Load supplies, Unload, Cargo (transport helicopters only)</td></tr>
+          <tr><td>Language</td><td>日本語 / English</td></tr>
+          <tr><td>GCI</td><td>Bearing (magnetic), range and altitude of enemy aircraft seen by friendly radar (AWACS, airbase air defenses and so on). Closing aircraft are also called out automatically (you can turn this off). "Always-on picture on/off" keeps the list on screen (while it is on, server announcements may disappear after about 10 seconds)</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if ja %}
+    <p class="guide-note">ブルズアイは、両陣営ともステパンツミンダ前哨です。</p>
+    {% else %}
+    <p class="guide-note">Bullseye is Stepantsminda Outpost for both sides.</p>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="support">
+    <h3>{% if ja %}7. 支援機と周波数{% else %}7. Support aircraft and radio{% endif %}</h3>
+    {% if ja %}
+    <p>支援機は、自陣営の主拠点の後ろの上空を回っています (撃墜されません)。周波数は MHz AM です。</p>
+    {% else %}
+    <p>Support aircraft orbit behind your side's main base (they cannot be shot down). Frequencies are in MHz AM.</p>
+    {% endif %}
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th></th><th>{% if ja %}青{% else %}Blue{% endif %}</th><th>{% if ja %}赤{% else %}Red{% endif %}</th></tr></thead>
+        <tbody>
+          <tr><td>AWACS</td><td>E-3A 251.0</td><td>A-50 261.0</td></tr>
+          <tr><td>{% if ja %}給油機 (ブーム式){% else %}Tanker (boom){% endif %}</td><td>KC-135 252.0 / TACAN 51X</td><td>KC-135 262.0 / TACAN 61X</td></tr>
+          <tr><td>{% if ja %}給油機 (ドローグ式){% else %}Tanker (drogue){% endif %}</td><td>KC-135MPRS 253.0 / TACAN 52X</td><td>IL-78M 263.0 / TACAN 62X</td></tr>
+        </tbody>
+      </table>
+    </div>
+    {% if ja %}
+    <ul class="guide-list">
+      <li>FARP: パサナウリ 127.5、グダウリ 128.0、マルゴベク 128.5、プロフラドヌイ 129.0 MHz</li>
+      <li>コックピットのニーボードに、周波数の一覧 (COM ラダー) と拠点の座標のページが入っています。</li>
+    </ul>
+    {% else %}
+    <ul class="guide-list">
+      <li>FARPs: Pasanauri 127.5, Gudauri 128.0, Malgobek 128.5, Prokhladny 129.0 MHz</li>
+      <li>Your kneeboard has pages with the frequency list (COM ladder) and the coordinates of the bases.</li>
+    </ul>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="rounds">
+    <h3>{% if ja %}8. ラウンドと再起動{% else %}8. Rounds and restarts{% endif %}</h3>
+    {% if ja %}
+    <ul class="guide-list">
+      <li>1 ラウンドは最長 1 日で、毎朝 7:00 に締め切ります。サーバーは<strong>毎朝 7:00 に自動で再起動</strong>し (10 分前から予告が出ます)、新しいラウンドが始まります。途中で再起動したときは、戦況はそのまま続きます。</li>
+      <li>締め切りより前に決着したときは、<strong>15 分後に自動で</strong>新しいラウンドを始めます (決着のとき・5 分前・1 分前に知らせます)。飛んでいる機体は消えるので、それまでに降りてください。</li>
+      <li>夜 23:45 ごろから朝までに決着したときは、朝 7:00 の再起動から新しいラウンドです。それまで AI の攻撃と占領は止まります (飛ぶのは自由です)。</li>
+    </ul>
+    {% else %}
+    <ul class="guide-list">
+      <li>A round lasts up to one day and closes at 07:00 JST every morning. The server <strong>restarts automatically at 07:00 JST</strong> (announced from 10 minutes before) and a new round begins. If it restarts mid-round, the campaign carries on where it was.</li>
+      <li>If a round is decided before the deadline, a new one starts <strong>automatically 15 minutes later</strong> (announced when it is decided, and 5 and 1 minutes before). Aircraft in flight are removed, so land before then.</li>
+      <li>If a round is decided between about 23:45 and the morning (JST), the new round starts with the 07:00 restart. Until then AI attacks and capturing are paused (you are free to fly).</li>
+    </ul>
+    {% endif %}
+  </section>
+
+  <!-- ================================================================ -->
+  <section class="guide-sec" id="notes">
+    <h3>{% if ja %}9. 試験中の注意・まだ無いもの{% else %}9. While testing, and what is not there yet{% endif %}</h3>
+    {% if ja %}
+    <ul class="guide-list">
+      <li>陣営の固定はまだ入れていません。1 ラウンドの間は、できるだけ同じ陣営で遊んでください。</li>
+      <li>試遊版は、攻撃部隊が拠点の手前 15 km ほどに出てきます (すぐに地上戦が見られるように)。本番では出発の拠点から進みます。</li>
+      <li>兵站 (補給の線)、経済と報酬、防空網 (早期警戒と連携するもの) は、これから作ります。</li>
+      <li>不具合や気づいたことは、Discord の <code>pvpve-chat</code> へ。</li>
+    </ul>
+    {% else %}
+    <ul class="guide-list">
+      <li>Sides are not locked yet. Please try to stay on the same side for the whole round.</li>
+      <li>In this test version, attack groups appear about 15 km short of their target (so you can see ground combat right away). In the final version they will set out from their own base.</li>
+      <li>Logistics (supply lines), an economy with rewards, and an integrated air defense network (linked to early warning) are still to come.</li>
+      <li>Please post bugs and anything you notice in <code>pvpve-chat</code> on Discord.</li>
+    </ul>
+    {% endif %}
+  </section>
+
+</section>
+{% endblock %}

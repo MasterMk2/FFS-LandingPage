@@ -42,6 +42,16 @@ def test_english_page_has_no_japanese_except_the_language_name():
 @pytest.mark.parametrize("lang", ["ja", "en"])
 def test_guide_links_to_the_campaign_page(lang):
     html = client.get(f"/guide?lang={lang}").text
+    body = re.search(r'<section class="guide-page">.*</section>', html, re.S).group(0)
 
-    assert 'href="/campaign"' in html
-    assert 'href="/campaign#rounds"' in html
+    assert 'href="/campaign"' in body
+    assert 'href="/campaign#rounds"' in body
+
+
+@pytest.mark.parametrize("path, current", [("/campaign", "Campaign"), ("/guide", "Guide"), ("/", "Home")])
+def test_top_nav_links_to_campaign_and_marks_only_the_current_page(path, current):
+    html = client.get(f"{path}?lang=ja").text
+    nav = re.search(r'<nav class="top-nav".*?</nav>', html, re.S).group(0)
+
+    assert re.search(r'<a href="/campaign"[^>]*>Campaign</a>', nav)
+    assert re.findall(r'aria-current="page">([^<]+)</a>', nav) == [current]

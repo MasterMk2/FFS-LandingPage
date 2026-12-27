@@ -173,6 +173,10 @@ MESSAGES: dict[str, dict[str, str]] = {
     },
     "camp_decided_left": {"ja": "次のラウンドまであと {left}", "en": "Next round in {left}"},
     "camp_decided_over": {"ja": "次のラウンドを待っています", "en": "Waiting for the next round"},
+    "camp_decided_morning": {
+        "ja": "次のラウンドは朝 7:00 の再起動から始まります",
+        "en": "The next round starts with the 07:00 JST restart",
+    },
     "camp_left_hm": {"ja": "{h} 時間 {m} 分", "en": "{h} h {m} min"},
     "camp_left_m": {"ja": "{m} 分", "en": "{m} min"},
     "camp_left_lt1m": {"ja": "1 分未満", "en": "less than a minute"},

@@ -253,6 +253,7 @@ def _map(zones: list[dict], links: list[list[str]]) -> dict:
 def view(data: dict, lang: str, now: int) -> dict:
     """parse の結果を、1 つの言語の表示にする。now はエポック秒。"""
     current, points = data["round"], data["points"]
+    stale = now - data["updated"] > STALE_SECONDS
     if current["decided"]:
         state, target = "decided", current["next"]
         headline = _result(current, lang)
@@ -269,6 +270,10 @@ def view(data: dict, lang: str, now: int) -> dict:
     if target is not None:
         clock = (i18n.t(lang, f"camp_{state}_left").format(left=_left(target - now, lang))
                  if target > now else i18n.t(lang, f"camp_{state}_over"))
+    elif current["decided"] and not stale:
+        # 夜 23:45 ごろから朝までの決着では、サーバーは次の時刻を出さず、朝の再起動を待つ。
+        # 止まっているサーバーがいつ動くかは分からないので、古いときは何も言わない
+        clock = i18n.t(lang, "camp_decided_morning")
 
     zones = [
         {**z, "name": z["name"][lang], "owner_label": i18n.t(lang, "camp_side_" + z["owner"]),
@@ -278,7 +283,7 @@ def view(data: dict, lang: str, now: int) -> dict:
     names = {z["id"]: z["name"] for z in zones}
     return {
         **headline,
-        "stale": now - data["updated"] > STALE_SECONDS,
+        "stale": stale,
         "updated_at": _clock(data["updated"], now, lang),
         "updated_ago": _ago(data["updated"], now, lang),
         "test": data["test"],

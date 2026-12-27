@@ -120,12 +120,24 @@ def test_decided_round_shows_winner_and_next_round():
 
 
 @pytest.mark.parametrize("over, side, result, clock", [
-    ({"winner": "draw", "how": "timeout", "next": None}, None, "引き分け", None),
+    ({"winner": "draw", "how": "timeout", "next": None}, None, "引き分け", "次のラウンドは朝 7:00 の再起動から始まります"),
     ({"winner": "unjudged", "how": "admin", "next": NOW - 5}, None, "判定なし", "次のラウンドを待っています"),
 ])
 def test_decided_without_winner_or_next_round(over, side, result, clock):
     view = _view(round=_decided(**over))
     assert (view["side"], view["result"], view["clock"]) == (side, result, clock)
+
+
+def test_decided_at_night_points_at_the_morning_restart_only_while_the_server_runs():
+    """夜の決着では次の時刻が無い。動いている間だけ、朝の再起動から始まると言う。"""
+    night = _decided(next=None)
+    edge = NOW - campaign.STALE_SECONDS
+
+    assert _view("ja", round=night)["clock"] == "次のラウンドは朝 7:00 の再起動から始まります"
+    assert _view("en", round=night)["clock"] == "The next round starts with the 07:00 JST restart"
+    assert _view("ja", round=night)["clock_at"] is None
+    assert _view("ja", updated=edge, round=night)["clock"] is not None
+    assert _view("ja", updated=edge - 1, round=night)["clock"] is None
 
 
 def test_stopped_server_does_not_promise_the_next_round_soon():
@@ -365,6 +377,21 @@ def test_stale_situation_keeps_the_last_values(show):
     assert "の戦況です。サーバーが止まっているか、再起動中です。" in html
     assert "赤が 6 点リード" in html
     assert "status-up" not in html
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("ja", "次のラウンドは朝 7:00 の再起動から始まります"),
+    ("en", "The next round starts with the 07:00 JST restart"),
+])
+def test_night_decision_is_shown_on_the_page_and_home(show, lang, text):
+    now = int(time.time())
+    night = {"no": 24, "state": "decided", "winner": "blue", "how": "victory", "ended": now - 180}
+    running, stopped = _status(now, round=night), _status(now, round=night, updated=now - 1500)
+
+    assert re.search(rf'<p class="camp-clock">{re.escape(text)}</p>', show(f"/panel/campaign?lang={lang}", running))
+    assert re.search(rf'class="sr-campaign".*? · {re.escape(text)}</a>', re.sub(r"\s*\n\s*", "", show(f"/?lang={lang}", running)))
+    for path in ("/panel/campaign", "/"):
+        assert text not in show(f"{path}?lang={lang}", stopped)
 
 
 def test_elapsed_time_and_clock_are_read_as_two_words(show):

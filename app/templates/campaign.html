@@ -223,11 +223,12 @@
     </div>
     <ul class="guide-list">
       <li>1 回の飛行で貯められるのは 60 点までです。</li>
-      <li>同じプレイヤーの機体を続けて落としても、点が付くのは 10 分に 1 回です。同じ拠点へ続けて運んだときは、兵は同じ人で 10 分、物資は陣営全体で 15 分たつまで、次の点が付きません。</li>
+      <li>同じプレイヤーの機体を続けて落としても、点が付くのは陣営全体で 10 分に 1 回です。同じ拠点へ続けて運んだときは、兵は同じ人で 10 分、物資は陣営全体で 15 分たつまで、次の点が付きません。</li>
       <li>味方を倒すと、その飛行の戦果から、倒した物の点の 2 倍を引きます。</li>
-      <li>確定のとき、人数の少ない陣営は多め (最大 1.5 倍)、多い陣営は少なめ (最小 0.75 倍) に入ります。</li>
-      <li>資金は、持っている拠点からも少しずつ入ります (上限 200)。新しいラウンドは 40 から始まります。</li>
+      <li>確定のとき、人数の少ない陣営は多め (最大 1.5 倍)、多い陣営は少なめ (最小 0.75 倍) に入ります。どちらの陣営も 2 人までは 2 人として数えるので、2 対 1 なら差は付きません。</li>
+      <li>資金は、持っている拠点からも少しずつ入ります。ためられるのは 200 までで、新しいラウンドは 40 から始まります。</li>
       <li>120 たまっても、向かう先の拠点が無いときなどは、すぐに出ないことがあります。</li>
+      <li>ラウンドが決着すると、次のラウンドが始まるまで点は付かず、確定していない分も資金に入りません。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
@@ -267,11 +268,12 @@
     </div>
     <ul class="guide-list">
       <li>One sortie can hold up to 60 points.</li>
-      <li>Shooting down the same player again gives points only once every 10 minutes. After a delivery, the same base gives no more points for 10 minutes for troops (per player) or 15 minutes for supplies (for the whole side).</li>
+      <li>Shooting down the same player again gives points only once every 10 minutes for the whole side. After a delivery, the same base gives no more points for 10 minutes for troops (per player) or 15 minutes for supplies (for the whole side).</li>
       <li>Destroying a friendly takes twice its points off your current sortie.</li>
-      <li>When points are banked, the side with fewer players gets more (up to 1.5 times) and the side with more players gets less (down to 0.75 times).</li>
-      <li>The bases you hold also bring in funds a little at a time (up to 200). Each new round starts at 40.</li>
+      <li>When points are banked, the side with fewer players gets more (up to 1.5 times) and the side with more players gets less (down to 0.75 times). A side with fewer than 2 players counts as 2, so 2 against 1 makes no difference.</li>
+      <li>The bases you hold also bring in funds a little at a time. Funds are capped at 200, and each new round starts at 40.</li>
       <li>Even at 120, a group may not go out right away, for example when there is no base for it to head for.</li>
+      <li>Once a round is decided, no points are given until the next round starts, and points you have not banked by then do not go into the funds.</li>
     </ul>
     {% endif %}
   </section>
@@ -297,13 +299,13 @@
     </div>
     {% if ja %}
     <ul class="guide-list">
-      <li>飛行場の防空は、占領した飛行場にも入ります。高く飛べば安全、ではありません。</li>
+      <li>飛行場の防空は、ラウンドの開始時に青か赤が持っている飛行場にあります。高く飛べば安全、ではありません。途中で占領した飛行場には入りません。</li>
       <li><strong>AI の CAP</strong>: あなたの陣営にプレイヤーがいる間、敵の陣営の AI の戦闘機 (赤は MiG-29S・Su-27、青は F-16C・F-15C) が 2 機ずつ、敵の陣営の側の上空を回り、近づいた機体と戦います。最初の 1 人が入って 5 分ほどすると、敵の主拠点の飛行場から離陸して上がってきます。あなたの陣営の人数が多いほど増え (2 人ごとに 1 組、3 組まで)、落とすと 10 分ほどで次が離陸します。</li>
       <li>F10 の地図に出る敵は、拠点へ向かっている<strong>車列</strong>だけです (黄色の円)。敵機と拠点の守備は出ないので、目と機体のセンサー、AWACS、GCI で探します。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
-      <li>Captured airbases get these air defenses too. Flying high does not make you safe.</li>
+      <li>The airbase air defenses are at the airbases Blue and Red hold when a round starts. Flying high does not make you safe there. Airbases captured during the round do not get them.</li>
       <li><strong>AI CAP</strong>: while your side has players, enemy AI fighters (MiG-29S and Su-27 for Red, F-16C and F-15C for Blue) patrol their side of the map in pairs and engage aircraft that come close. About 5 minutes after the first player joins, they take off from the enemy main base. The more players on your side, the more pairs (one per two players, up to three); when a pair is shot down, the next takes off about 10 minutes later.</li>
       <li>The only enemies shown on the F10 map are <strong>convoys</strong> heading for a base (yellow circles). Aircraft and garrisons are not shown, so look for them with your eyes, your sensors, AWACS and GCI.</li>
     </ul>
@@ -382,14 +384,14 @@
     <ul class="guide-list">
       <li>1 ラウンドは最長 1 日で、毎朝 7:00 に締め切ります。サーバーは<strong>毎朝 7:00 に自動で再起動</strong>し (10 分前から予告が出ます)、新しいラウンドが始まります。途中で再起動したときは、戦況はそのまま続きます。</li>
       <li>締め切りより前に決着したときは、<strong>15 分後に自動で</strong>新しいラウンドを始めます (決着のとき・5 分前・1 分前に知らせます)。飛んでいる機体は消えるので、それまでに降りてください。</li>
-      <li>夜 23:45 ごろから朝までに決着したときは、朝 7:00 の再起動から新しいラウンドです。それまで AI の攻撃と占領は止まります (飛ぶのは自由です)。</li>
+      <li>夜 23:45 ごろから朝までに決着したときは、朝 7:00 の再起動から新しいラウンドです。それまで AI の攻撃と占領は止まり、戦果の点も付きません (飛ぶのは自由です)。</li>
       <li><a href="#campaign-status">いまの戦況</a>は、ゲームに入らなくても、このページの先頭で見られます。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
       <li>A round lasts up to one day and closes at 07:00 JST every morning. The server <strong>restarts automatically at 07:00 JST</strong> (announced from 10 minutes before) and a new round begins. If it restarts mid-round, the campaign carries on where it was.</li>
       <li>If a round is decided before the deadline, a new one starts <strong>automatically 15 minutes later</strong> (announced when it is decided, and 5 and 1 minutes before). Aircraft in flight are removed, so land before then.</li>
-      <li>If a round is decided between about 23:45 and the morning (JST), the new round starts with the 07:00 restart. Until then AI attacks and capturing are paused (you are free to fly).</li>
+      <li>If a round is decided between about 23:45 and the morning (JST), the new round starts with the 07:00 restart. Until then AI attacks and capturing are paused and sorties earn no points (you are free to fly).</li>
       <li>You can check the <a href="#campaign-status">current situation</a> at the top of this page without joining the game.</li>
     </ul>
     {% endif %}

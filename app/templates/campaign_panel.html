@@ -1,0 +1,140 @@
+{# キャンペーンのいまの戦況。/campaign の最初の表示に含め、/panel/campaign が 30 秒ごとに返す。
+   campaign は campaign.view() の結果で、まだ一度も届いていなければ None。
+   陣営は色だけでなく、印の形 (青は丸、赤はひし形、中立は白抜きの四角) と文字でも示す。 #}
+{% macro side(key, label) -%}
+<span class="camp-side camp-{{ key or 'none' }}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro event_rows(rows) %}
+<ol class="camp-events">
+  {% for e in rows %}
+  <li>
+    <time datetime="{{ e.iso }}">{{ e.ago }}<span class="camp-at">{{ e.at }}</span></time>
+    {{ side(e.side, e.text) }}
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro round_table(rows) %}
+<div class="guide-tablewrap">
+  <table class="guide-table camp-rounds">
+    <thead><tr><th>{{ t('camp_col_round') }}</th><th>{{ t('camp_col_result') }}</th><th>{{ t('camp_col_score') }}</th><th>{{ t('camp_col_ended') }}</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.no }}</td>
+        <td>{{ side(r.side, r.result) }}{% if r.how %}<span class="camp-how">{{ r.how }}</span>{% endif %}</td>
+        <td>{{ '-' if r.blue is none else r.blue }} – {{ '-' if r.red is none else r.red }}</td>
+        <td>{{ r.ended or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{# 印の形。r は中心から辺までの長さ #}
+{% macro shape(owner, r) -%}
+{% if owner == 'blue' %}<circle r="{{ r }}"/>{% elif owner == 'red' %}<rect x="-{{ r }}" y="-{{ r }}" width="{{ r * 2 }}" height="{{ r * 2 }}" transform="rotate(45) scale(.9)"/>{% else %}<rect x="-{{ r }}" y="-{{ r }}" width="{{ r * 2 }}" height="{{ r * 2 }}"/>{% endif %}
+{%- endmacro %}
+
+{% if not campaign %}
+<p class="notice">{{ t('camp_none') }}</p>
+{% else %}
+{% set c = campaign %}
+{% if c.stale %}
+<p class="notice">{{ t('camp_stale').format(at=c.updated_at) }}</p>
+{% endif %}
+
+<div class="camp-state{% if not c.decided and not c.stale %} status-up{% endif %}">
+  <strong>{{ t('camp_round').format(n=c.round_no) }}</strong>
+  <span class="badge">{{ t('camp_state_decided' if c.decided else 'camp_state_active') }}</span>
+  {% if c.test %}<span class="tag">{{ t('camp_test') }}</span>{% endif %}
+</div>
+<div class="camp-score">
+  {% for team in c.teams %}
+  <div>
+    {{ side(team.side, team.label) }}
+    <strong>{{ team.points }}</strong>
+    <span class="camp-held">{{ t('camp_zones_held').format(n=team.zones) }}</span>
+  </div>
+  {% endfor %}
+</div>
+<p class="camp-caption">{{ t('camp_points_caption') }}</p>
+<p class="camp-lead">{{ side(c.side, c.result) }}{% if c.how %} <span class="camp-how">{{ c.how }}</span>{% endif %}</p>
+{% if c.clock %}
+<p class="camp-clock">{{ c.clock }}{% if c.clock_at %} <span>({{ t('camp_at').format(at=c.clock_at) }})</span>{% endif %}</p>
+{% endif %}
+
+{% if c.zones %}
+<h3 class="section-title">{{ t('camp_bases') }}</h3>
+<div class="camp-bases">
+  {% if c.map.marks %}
+  <figure class="camp-map">
+    <svg viewBox="0 0 360 440" role="img" aria-label="{{ t('camp_map_aria') }}">
+      {% for a, b in c.map.lines %}
+      <line x1="{{ a.x }}" y1="{{ a.y }}" x2="{{ b.x }}" y2="{{ b.y }}"/>
+      {% endfor %}
+      {% for z in c.map.marks %}
+      <g class="camp-{{ z.owner }}" transform="translate({{ z.x }} {{ z.y }})">
+        <title>{{ z.name }}: {{ z.owner_label }}</title>
+        {% if z.hq %}<g class="camp-hq">{{ shape(z.owner, 14) }}</g>{% endif %}
+        {{ shape(z.owner, 10) }}
+        <text class="camp-pt" y="4" text-anchor="middle">{{ z.points }}</text>
+        <text class="camp-name" x="{{ z.dx }}" y="{{ z.dy }}" text-anchor="{{ z.anchor }}">{{ z.label }}</text>
+      </g>
+      {% endfor %}
+    </svg>
+    <figcaption>
+      {{ side('blue', t('camp_side_blue')) }} {{ side('red', t('camp_side_red')) }} {{ side('neutral', t('camp_side_neutral')) }}
+      <span>{{ t('camp_map_note') }}</span>
+    </figcaption>
+  </figure>
+  {% endif %}
+  <div class="guide-tablewrap">
+    <table class="guide-table camp-zones">
+      <thead><tr><th>{{ t('camp_col_base') }}</th><th>{{ t('camp_col_owner') }}</th><th class="num">{{ t('camp_col_points') }}</th><th>{{ t('camp_col_since') }}</th></tr></thead>
+      <tbody>
+        {% for z in c.zones %}
+        <tr>
+          <td>{{ z.name }}{% if z.hq %} <span class="tag">{{ t('camp_hq') }}</span>{% endif %}</td>
+          <td>{{ side(z.owner, z.owner_label) }}</td>
+          <td class="num">{{ z.points }}</td>
+          <td>{{ z.since or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<h3 class="section-title">{{ t('camp_events') }}</h3>
+{% if c.events %}
+{{ event_rows(c.events[:8]) }}
+{% if c.events|length > 8 %}
+<details class="camp-more" id="camp-events-more">
+  <summary id="camp-events-more-head">{{ t('camp_events_more').format(n=c.events|length - 8) }}</summary>
+  {{ event_rows(c.events[8:]) }}
+</details>
+{% endif %}
+{% else %}
+<p class="subtle">{{ t('camp_events_none') }}</p>
+{% endif %}
+
+<h3 class="section-title">{{ t('camp_rounds') }}</h3>
+{% if c.rounds %}
+{{ round_table(c.rounds[:5]) }}
+{% if c.rounds|length > 5 %}
+<details class="camp-more" id="camp-rounds-more">
+  <summary id="camp-rounds-more-head">{{ t('camp_rounds_more').format(n=c.rounds|length - 5) }}</summary>
+  {{ round_table(c.rounds[5:]) }}
+</details>
+{% endif %}
+{% else %}
+<p class="subtle">{{ t('camp_rounds_none') }}</p>
+{% endif %}
+
+<p class="updated">{{ t('camp_updated').format(ago=c.updated_ago, at=c.updated_at) }}</p>
+{% endif %}

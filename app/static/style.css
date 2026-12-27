@@ -6,7 +6,7 @@
 
    色を持つのは次の 4 つだけ:
      --up / --down / --warn  … 稼働状態 (緑 = 稼働 / 赤 = 停止 / 琥珀 = その他)
-     .player-chip.side-RED / side-BLUE … DCS の陣営色
+     .player-chip.side-RED / side-BLUE と .camp-red / .camp-blue … DCS の陣営色
      --chart-rx / --chart-tx … 1 枚に 2 系列が重なるネットワークのグラフ
      --medal-* … フライトボードの 1〜3 位 (順位の数字を必ず添える。押せる要素には使わない)
    以前の強調色 (真鍮 #c2a76c) は --warn とほぼ同じ色相で、押せる印と注意の印が
@@ -697,6 +697,60 @@ footer small{font-size:.75rem}
 .guide-sec h3{font-size:1.08rem}
 }
 
+/* ---- キャンペーンの戦況 (/campaign の先頭と Home の 1 行) --------------------------
+   陣営の色は印と文字だけに付け、印の形も変える (青は丸、赤はひし形、中立は白抜きの四角)。
+   略図の印 (campaign_panel.html の shape) も同じ形。 */
+.camp-blue{--side:var(--side-blue-fg);--side-rgb:var(--side-blue-rgb)}
+.camp-red{--side:var(--side-red-fg);--side-rgb:var(--down-rgb)}
+.camp-neutral{--side:var(--muted);--side-rgb:var(--wash-rgb)}
+.camp-head{margin-bottom:.9rem}
+.camp-head h2{margin:0 0 .2rem;font-size:1.5rem}
+.camp-side{position:relative;display:inline-block;padding-left:1.15rem}
+.camp-side::before{content:"";box-sizing:border-box;position:absolute;left:.1rem;top:.42em;width:.66rem;height:.66rem;background:var(--side)}
+.camp-blue.camp-side::before{border-radius:50%}
+.camp-red.camp-side::before{transform:rotate(45deg) scale(.88)}
+.camp-neutral.camp-side::before{background:none;border:2px solid var(--side)}
+.camp-none.camp-side::before{content:none}
+.camp-state{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.camp-score{display:grid;grid-template-columns:repeat(2,minmax(0,11rem));gap:.5rem 1.5rem;margin:.7rem 0 0;font-variant-numeric:tabular-nums}
+.camp-score strong{display:block;font-size:2.8rem;font-weight:700;line-height:1.1}
+.camp-held,.camp-caption,.camp-how,.camp-at{color:var(--muted);font-size:.8rem}
+.camp-caption{margin:.15rem 0 0}
+.camp-lead{margin:.6rem 0 0;font-size:1.1rem;font-weight:600}
+.camp-lead .camp-none{padding-left:0}
+.camp-how{font-weight:400}
+.camp-clock{margin:.25rem 0 0;font-size:1.1rem;font-weight:600;font-variant-numeric:tabular-nums}
+.camp-clock span{color:var(--muted);font-size:.85rem;font-weight:400}
+/* 略図と一覧。どちらも 24rem を割る幅では縦に並べる (割ると一覧の右端が切れる) */
+.camp-bases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.25rem;align-items:start}
+.camp-map{margin:0}
+.camp-map svg{display:block;width:100%;max-width:28rem;height:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+.camp-map line{stroke:var(--accent-line);stroke-width:1.5}
+.camp-map circle,.camp-map rect{fill:var(--panel);stroke:var(--side);stroke-width:2}
+.camp-map .camp-hq circle,.camp-map .camp-hq rect{stroke-width:1.5}
+.camp-map text{font-size:13px;fill:var(--fg)}
+.camp-map .camp-pt{font-size:12px;font-weight:700;fill:var(--side)}
+/* 線の上に載る名前も読めるよう、地の色で縁取る */
+.camp-map .camp-name{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.camp-map figcaption{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:.5rem;font-size:.8rem}
+.camp-map figcaption>span:last-child{color:var(--muted)}
+.camp-zones,.camp-rounds{font-variant-numeric:tabular-nums}
+.camp-zones .num{text-align:right}
+.camp-zones td:nth-child(2),.camp-zones td:last-child{white-space:nowrap}
+.camp-rounds{table-layout:fixed}
+.camp-rounds th:first-child{width:20%}
+.camp-rounds th:nth-child(2){width:36%}
+.camp-rounds .camp-how{display:block;padding-left:1.15rem}
+.camp-events{list-style:none;margin:0;padding:0}
+.camp-events li{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.1rem 1rem;align-items:baseline;padding:.5rem 0;border-bottom:1px solid var(--border-soft);font-size:.92rem}
+.camp-events time{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.camp-at{margin-left:.6rem}
+.camp-more{margin-top:.25rem}
+.camp-more summary{width:fit-content;padding:.6rem 0;color:var(--accent-dim);font-size:.88rem;cursor:pointer}
+#howto{margin-top:3rem;scroll-margin-top:1rem}
+/* Home のサーバの行に足す戦況の 1 行 */
+.sr-campaign{grid-column:2 / -1;justify-self:start;padding:.3rem 0;font-size:.9rem;font-variant-numeric:tabular-nums;text-underline-offset:3px}
+
 /* --- Known Issues: 記事一覧 & 記事内目次 --- */
 .fixes-index{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.25rem;margin-bottom:1.5rem}
 .fixes-index ul{margin:.4rem 0 0;padding-left:1.1rem;font-size:.88rem;line-height:1.75}
@@ -810,8 +864,13 @@ footer small{font-size:.75rem}
 
   /* サーバの行は 3 段に畳む: 状態と名前 / ミッション / 人数と接続先 */
   .server-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"badge name players" "mission mission mission" "addr addr addr";gap:.3rem .6rem}
+  .sr-campaign{grid-column:1 / -1}
   .tool-list{grid-template-columns:1fr}
   .section-title{margin:2rem 0 .85rem}
+  /* 戦況の出来事は 2 段に畳む: 時刻 / 内容 */
+  .camp-head h2{font-size:1.3rem}
+  .camp-zones th,.camp-zones td,.camp-rounds th,.camp-rounds td{padding:.5rem .4rem}
+  .camp-events li{grid-template-columns:minmax(0,1fr)}
   /* お知らせの行は 2 段に畳む: 日付と区分 / 見出し */
   .news-row{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"date cat" "title title";gap:.15rem .8rem}
 

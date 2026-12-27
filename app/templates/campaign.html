@@ -1,13 +1,37 @@
 {% extends "base.html" %}
-{# PvPvE キャンペーン (FFS Campaign test) の遊び方。文面の元は、キャンペーンのリポジトリの
+{# PvPvE キャンペーン (FFS Campaign test) のページ。上がいまの戦況 (campaign_panel.html)、
+   下が遊び方。遊び方の文面の元は、キャンペーンのリポジトリの
    docs/PLAYER_GUIDE.md と、Discord の pvpve-案内に載せた 5 件。どちらかを直したら、ここも直す。
    見た目は /guide と同じ部品 (guide-*) だけで組む。 #}
-{% block title %}{% if lang == 'ja' %}PvPvE キャンペーンの遊び方{% else %}How to play the PvPvE campaign{% endif %} — FFS DCS{% endblock %}
+{% block title %}{% if lang == 'ja' %}PvPvE キャンペーンの戦況と遊び方{% else %}PvPvE campaign: situation and how to play{% endif %} — FFS DCS{% endblock %}
 {% block content %}
 {% set ja = lang == 'ja' %}
 <section class="guide-page">
 
-  <header class="guide-header">
+  <header class="camp-head">
+    <h2>{{ t('camp_title') }}</h2>
+    <p class="subtle">{% if ja %}PvPvE キャンペーン「FFS Campaign test」{% else %}PvPvE campaign on "FFS Campaign test"{% endif %} · <a href="#howto">{{ t('camp_howto') }}</a></p>
+  </header>
+  {# 最初の表示は HTML に入れておき (JavaScript が無くても見える)、あとは 30 秒ごとに差し替える #}
+  <div id="campaign-status" hx-get="/panel/campaign" hx-trigger="every 30s" hx-swap="innerHTML">
+    {% include "campaign_panel.html" %}
+  </div>
+  {# 差し替えで、開いてある「これより前の…」が閉じないようにする #}
+  <script>
+    (function () {
+      var box = document.getElementById('campaign-status');
+      var open = {};
+      box.addEventListener('toggle', function (e) { open[e.target.id] = e.target.open; }, true);
+      box.addEventListener('htmx:afterSwap', function () {
+        Object.keys(open).forEach(function (id) {
+          var d = document.getElementById(id);
+          if (d) d.open = open[id];
+        });
+      });
+    })();
+  </script>
+
+  <header class="guide-header" id="howto">
     <h2>{% if ja %}PvPvE キャンペーンの遊び方{% else %}How to play the PvPvE campaign{% endif %}</h2>
     {% if ja %}
     <p class="subtle">

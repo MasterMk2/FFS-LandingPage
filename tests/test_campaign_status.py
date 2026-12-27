@@ -121,11 +121,21 @@ def test_decided_round_shows_winner_and_next_round():
 
 @pytest.mark.parametrize("over, side, result, clock", [
     ({"winner": "draw", "how": "timeout", "next": None}, None, "引き分け", None),
-    ({"winner": "unjudged", "how": "admin", "next": NOW - 5}, None, "判定なし", "まもなく次のラウンドが始まります"),
+    ({"winner": "unjudged", "how": "admin", "next": NOW - 5}, None, "判定なし", "次のラウンドを待っています"),
 ])
 def test_decided_without_winner_or_next_round(over, side, result, clock):
     view = _view(round=_decided(**over))
     assert (view["side"], view["result"], view["clock"]) == (side, result, clock)
+
+
+def test_stopped_server_does_not_promise_the_next_round_soon():
+    """決着のあとサーバーが止まったまま何日たっても、「まもなく始まる」とは言わない。"""
+    ended = NOW - 3 * 86400
+    ja = _view("ja", updated=ended, round=_decided(ended=ended, next=ended + 900))
+    en = _view("en", updated=ended, round=_decided(ended=ended, next=ended + 900))
+
+    assert (ja["stale"], ja["clock"], ja["clock_at"]) == (True, "次のラウンドを待っています", None)
+    assert en["clock"] == "Waiting for the next round"
 
 
 # ── 時刻 ──
@@ -352,6 +362,22 @@ def test_stale_situation_keeps_the_last_values(show):
     assert "の戦況です。サーバーが止まっているか、再起動中です。" in html
     assert "赤が 6 点リード" in html
     assert "status-up" not in html
+
+
+def test_elapsed_time_and_clock_are_read_as_two_words(show):
+    now = int(time.time())
+    html = show("/panel/campaign?lang=ja", _status(now, events=[{"t": now - 720, "type": "round_started", "round": 24}]))
+    text = re.sub(r"<[^>]+>", "", re.search(r"<time .*?</time>", html, re.S).group(0))
+
+    assert re.fullmatch(r"12 分前 (\d+/\d+ )?\d+:\d\d", text)
+
+
+def test_long_unbroken_names_wrap_instead_of_widening_the_page():
+    """切れ目の無い長い名前が、出来事の行からはみ出してスマホの画面全体を広げないこと。"""
+    css = (main.BASE_DIR / "static" / "style.css").read_text(encoding="utf-8")
+    wrapped = [s for rule in re.findall(r"([^{}]+)\{overflow-wrap:anywhere\}", css) for s in re.sub(r"/\*.*?\*/", "", rule, flags=re.S).split(",")]
+
+    assert {".camp-events li", ".camp-zones td:first-child"} <= {s.strip() for s in wrapped}
 
 
 def test_no_events_and_no_rounds(show):

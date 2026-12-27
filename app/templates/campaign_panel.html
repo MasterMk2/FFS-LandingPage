@@ -9,7 +9,7 @@
 <ol class="camp-events">
   {% for e in rows %}
   <li>
-    <time datetime="{{ e.iso }}">{{ e.ago }}<span class="camp-at">{{ e.at }}</span></time>
+    <time datetime="{{ e.iso }}">{{ e.ago }} <span class="camp-at">{{ e.at }}</span></time>
     {{ side(e.side, e.text) }}
   </li>
   {% endfor %}

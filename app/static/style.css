@@ -700,9 +700,9 @@ footer small{font-size:.75rem}
 /* ---- キャンペーンの戦況 (/campaign の先頭と Home の 1 行) --------------------------
    陣営の色は印と文字だけに付け、印の形も変える (青は丸、赤はひし形、中立は白抜きの四角)。
    略図の印 (campaign_panel.html の shape) も同じ形。 */
-.camp-blue{--side:var(--side-blue-fg);--side-rgb:var(--side-blue-rgb)}
-.camp-red{--side:var(--side-red-fg);--side-rgb:var(--down-rgb)}
-.camp-neutral{--side:var(--muted);--side-rgb:var(--wash-rgb)}
+.camp-blue{--side:var(--side-blue-fg)}
+.camp-red{--side:var(--side-red-fg)}
+.camp-neutral{--side:var(--muted)}
 .camp-head{margin-bottom:.9rem}
 .camp-head h2{margin:0 0 .2rem;font-size:1.5rem}
 .camp-side{position:relative;display:inline-block;padding-left:1.15rem}
@@ -736,6 +736,8 @@ footer small{font-size:.75rem}
 .camp-map figcaption>span:last-child{color:var(--muted)}
 .camp-zones,.camp-rounds{font-variant-numeric:tabular-nums}
 .camp-zones .num{text-align:right}
+/* 切れ目の無い長い名前でも、幅を広げずに折り返す */
+.camp-zones td:first-child,.camp-events li{overflow-wrap:anywhere}
 .camp-zones td:nth-child(2),.camp-zones td:last-child{white-space:nowrap}
 .camp-rounds{table-layout:fixed}
 .camp-rounds th:first-child{width:20%}
@@ -744,7 +746,7 @@ footer small{font-size:.75rem}
 .camp-events{list-style:none;margin:0;padding:0}
 .camp-events li{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.1rem 1rem;align-items:baseline;padding:.5rem 0;border-bottom:1px solid var(--border-soft);font-size:.92rem}
 .camp-events time{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
-.camp-at{margin-left:.6rem}
+.camp-at{margin-left:.35rem}
 .camp-more{margin-top:.25rem}
 .camp-more summary{width:fit-content;padding:.6rem 0;color:var(--accent-dim);font-size:.88rem;cursor:pointer}
 #howto{margin-top:3rem;scroll-margin-top:1rem}

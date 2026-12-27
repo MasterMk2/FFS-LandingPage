@@ -64,7 +64,7 @@ tracked ファイルには書かない**。
 |---|---|---|
 | `https://freedomflight.jp/` | ランディング Home (intro + live stats + お知らせの最新 3 件 + カード) | `home()` / [home.html](../../../app/templates/home.html) |
 | `https://freedomflight.jp/news` | お知らせ (日付の新しい順で月ごとに区切る。各記事の id が `/news#<id>` のアンカー)。記事は [app/news.py](../../../app/news.py) の `ITEMS` に足し、`tests/test_news.py` で形を検査する。DCS の更新は Bot が下書きし、Discord で公開されたものを `GET /news/published` から読んで合わせる (README の「お知らせ (/news)」)。**利用者に見える FFS の変更を PR にするときは、同じ PR でお知らせを 1 件足す (これからの DCS の更新は除く)** | `news_page()` / [news.html](../../../app/templates/news.html) |
-| `https://freedomflight.jp/campaign` | PvPvE キャンペーン (FFS Campaign test) の遊び方。文面の元はキャンペーンのリポジトリの `docs/PLAYER_GUIDE.md` と Discord の pvpve-案内 | `campaign_page()` / [campaign.html](../../../app/templates/campaign.html) |
+| `https://freedomflight.jp/campaign` | PvPvE キャンペーン (FFS Campaign test) のいまの戦況 (上) と遊び方 (下)。戦況はキャンペーンのサーバーが書く `status.json` を読む (README の「キャンペーンの戦況 (/campaign)」)。遊び方の文面の元はキャンペーンのリポジトリの `docs/PLAYER_GUIDE.md` と Discord の pvpve-案内。`#start` などのアンカーは外からリンクされているので変えない | `campaign_page()` / [campaign.html](../../../app/templates/campaign.html) + [campaign_panel.html](../../../app/templates/campaign_panel.html) |
 | `https://freedomflight.jp/status` | サーバステータス (mission/weather/FPS/CPU/Mem を 1 カードに統合) | `status_page()` / [index.html](../../../app/templates/index.html) |
 | `https://freedomflight.jp/leaderboard` | 月次リーダーボード (飛行時間 / 撃墜 等) | `leaderboard()` / [leaderboard.html](../../../app/templates/leaderboard.html) |
 | `https://freedomflight.jp/tracks` | リプレイ (.trk) 一覧とダウンロード | `tracks_page()` / [tracks.html](../../../app/templates/tracks.html) |
@@ -80,6 +80,7 @@ tracked ファイルには書かない**。
 |---|---|
 | `GET /panel/servers` | サーバカード HTML フラグメント (RestAPI の mission/weather/extensions + DB 由来の FPS/CPU/Mem/Players 時系列 SVG を 1 カードに統合)。HTMX が Status ページで 15s 毎 polling |
 | `GET /panel/sysmon` | ホスト物理マシンの CPU/Mem/Swap/Load/Network カード + Uptime フッター。15s 毎 |
+| `GET /panel/campaign` | キャンペーンの戦況の HTML フラグメント。`/campaign` の最初の表示にも同じものを含め、HTMX が 30s 毎に差し替える |
 | `GET /proxy/tracks/{server}/{filename}` | .trk ダウンロードプロキシ (api_key を注入して DCSSB から取得、ストリーミング中継、同時数上限あり) |
 
 `/docs` / `/redoc` / `/openapi.json` は無効 (公開サイトなので API 仕様を出さない)。
@@ -94,6 +95,7 @@ tracked ファイルには書かない**。
 | [app/cache.py](../../../app/cache.py) | `Fetcher[T]` — 周期リフレッシュ付き in-memory cache |
 | [app/dcssb.py](../../../app/dcssb.py) | DCSSB WebService クライアント (RestAPI + /tracks) |
 | [app/db.py](../../../app/db.py) | postgres `serverstats` を RO で SELECT、時系列と SVG スパークライン生成 |
+| [app/campaign.py](../../../app/campaign.py) | キャンペーンの戦況。`load()`・`parse()` が `status.json` を読んで使う項目だけを取り出し、`view()` が 1 言語の表示 (残り時間、出来事の文、略図の座標) にする。拠点の略図の置き場所は `MAP_LAYOUT`、Home で行を足すサーバーの名前は `SERVER_NAME` |
 | [app/sysmon.py](../../../app/sysmon.py) | psutil でホスト CPU/mem/swap/loadavg/uptime を /host/proc 経由で取得。ネットワーク I/O は `/host/proc/1/net/dev` (PID1 = init = host netns) を直読み、物理 NIC のみ合算して rx/tx rate 化 |
 | [app/templates/base.html](../../../app/templates/base.html) | 共通レイアウト。ヒーロー + Nav + footer |
 | [app/templates/home.html](../../../app/templates/home.html) | Home ページ (導入文 / サーバ一覧 1 サーバ 1 行 / ツール一覧 3 区分) |
@@ -102,6 +104,7 @@ tracked ファイルには書かない**。
 | [app/templates/tracks.html](../../../app/templates/tracks.html) | Replays (各サーバの .trk 一覧 + DL リンク) |
 | [app/templates/servers_panel.html](../../../app/templates/servers_panel.html) | HTMX: 統合サーバカード (mission/weather/extensions + FPS/CPU/Mem/Players スパークライン) |
 | [app/templates/sysmon_panel.html](../../../app/templates/sysmon_panel.html) | HTMX: ホスト CPU/Mem/Swap/Load/Network カード (RX/TX 同一スケール 2 系列スパークライン) + Uptime/history メタフッター |
+| [app/templates/campaign_panel.html](../../../app/templates/campaign_panel.html) | キャンペーンの戦況 (点・残り時間・拠点の略図と一覧・出来事・過去のラウンド)。陣営は色と印の形の両方で示す |
 | [app/static/style.css](../../../app/static/style.css) | 全スタイル統合。テーマは若葉 (既定、属性なし) と墨 (`data-theme="dark"`) の 2 つで、色は `:root` のトークンだけに書く。操作の印 (リンク・選択中) は無彩色、色は状態・陣営・ネットワークのグラフだけ |
 | [app/theme.py](../../../app/theme.py) | テーマの解決 (`?theme=` → cookie `ffs_theme` → 既定 `wakaba`)。cookie への保存は `_PrefCookieMiddleware` が lang と一緒に行う |
 
@@ -117,6 +120,7 @@ F5 連打で upstream (DCSSB / postgres) に負荷を掛けないよう、HTTP h
 | `load_cache` | `db.get_server_load_series()` | **60s** | 統合サーバカード内の FPS/CPU/Mem/Players 時系列 (DCSSB Monitoring が 1 分毎 serverstats に書き込んだ履歴) |
 | `highscore_cache` | `dcssb.get_highscore(period='month', limit=10)` | **300s** | Leaderboard |
 | `tracks_cache` | summary + 各サーバ list をバッチで取得 | **60s** | Replays ページ + Home のリプレイ件数 |
+| `campaign_cache` | `campaign.load()` (`/campaign/status.json`) | **20s** | `/campaign` の戦況 + Home のキャンペーンの行 |
 
 **設計上の注意**:
 - `CachedValue` は最新 1 件のみ保持 (履歴は持たない)。時系列グラフは `serverstats`
@@ -269,7 +273,7 @@ landing 側に proxy endpoint を立て、api_key ヘッダを注入してバイ
 
 | service | 役割 | 公開 | volumes |
 |---|---|---|---|
-| `ffs-website` | FastAPI 本体 (uvicorn `--proxy-headers --forwarded-allow-ips=*`) | なし (internal) | `/proc:/host/proc:ro`, `./data:/data` (コードは COPY) |
+| `ffs-website` | FastAPI 本体 (uvicorn `--proxy-headers --forwarded-allow-ips=*`) | なし (internal) | `/proc:/host/proc:ro`, `./data:/data`, `${FFS_CAMPAIGN_DIR}:/campaign:ro` (コードは COPY) |
 | `caddy` | リバプロ + TLS 終端 | `CADDY_HTTP_PORT:80`, `CADDY_HTTPS_PORT:443` | `./caddy/Caddyfile`, `./gravitymap/`, `caddy_data`, `caddy_config` |
 
 `depends_on: caddy: ffs-website` で起動順を守るが、ネットワーク的には external
@@ -335,6 +339,8 @@ Dockerfile の build arg)、`read_only: true` (書けるのは `/data` と tmpfs
 
 - **`DCSSB_API_KEY` を commit** しない (`.env` は gitignored)
 - **`DCSSB_DB_URL` の平文パスワードを commit** しない (`.env` のみ、gitignored)
+- **`FFS_CAMPAIGN_DIR` に公開用のフォルダの親を指定しない** — 隣のフォルダに部隊の位置などが
+  入っている。`status.json` に無い項目を画面に足すときも、公開してよい内容かを先に決める
 - **姉妹 repo の実装を本 repo に複製しない** (DCSSB / DCS / postgres / netns 設計
   は姉妹 repo が single source of truth、本 repo は consumer)
 - **ffs-website を直 publish しない** (現状 Caddy 経由のみ、攻撃面最小化)

@@ -18,6 +18,7 @@
 #   IYAKUSAI_LINE_WEBHOOK_UPSTREAM      line.iyakusai.com /webhook の転送先 (同上)
 # 任意: APP_UID / APP_GID (既定 10001)、TRACK_DOWNLOAD_CONCURRENCY (既定 4)、
 #       TRACK_DOWNLOAD_PER_CLIENT (既定 2)、
+#       FFS_CAMPAIGN_DIR (既定 ./campaign-status)、
 #       FFS_UPDATES_DIR (既定 ./updates)、FFS_UPDATE_PASSES_DIR (既定 ./update-passes)、
 #       FFS_CADDY_LOCAL_DIR (既定 ./caddy/local)
 #
@@ -92,6 +93,10 @@ services:
       # Fitbit refresh token 永続化用 (コンテナ再起動でも token が消えない)。
       # 実行ユーザー (APP_UID:APP_GID) が書けるよう、ホスト側の所有者を合わせておく。
       - ./data:/data
+      # キャンペーンのサーバーが status.json (公開してよい戦況だけ) を書くフォルダ。読むだけ。
+      # 隣のフォルダには部隊の位置などが入るので、親フォルダは渡さない。
+      # 無くても起動し、そのときは /campaign に「まだ届いていない」と出る。
+      - ${FFS_CAMPAIGN_DIR:-./campaign-status}:/campaign:ro
     # --- 最小権限 ---
     # アプリが乗っ取られても書けるのは /data (bind) と /tmp (tmpfs) だけにする。
     # アプリは /tmp をほぼ使わない (アップロード受付なし) ので小さめで足りる。

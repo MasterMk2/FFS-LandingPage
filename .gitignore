@@ -16,5 +16,8 @@ gravitymap/
 updates/
 update-passes/
 
+# キャンペーンのサーバーが書く戦況 (status.json)。docker-compose.yml の ffs-website 参照
+campaign-status/
+
 # このサーバーだけの Caddy の経路とサイトブロック (Caddyfile の import /etc/caddy/local/... 参照)
 caddy/local/

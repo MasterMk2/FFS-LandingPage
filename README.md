@@ -25,7 +25,7 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 |---|---|
 | `https://freedomflight.jp/` | Home (intro + live stats + お知らせの最新 3 件) |
 | `https://freedomflight.jp/news` | お知らせ — サイト・サーバーの更新や不具合の修正。下の「お知らせ (/news)」参照 |
-| `https://freedomflight.jp/campaign` | PvPvE キャンペーン (FFS Campaign test) の遊び方。上のメニューの Campaign、ガイドの Campaign の行、お知らせから入る |
+| `https://freedomflight.jp/campaign` | PvPvE キャンペーン (FFS Campaign test) のいまの戦況と遊び方。上のメニューの Campaign、Home のサーバの行、ガイドの Campaign の行、お知らせから入る。下の「キャンペーンの戦況」参照 |
 | `https://freedomflight.jp/status` | サーバ状況 + Server Load 時系列 |
 | `https://freedomflight.jp/leaderboard` | 月次リーダーボード |
 | `https://freedomflight.jp/rewards` | フライトボード — 部門別リワードの称号・順位 (総合 / 主催 / リード / COOP参加 / フリーフライト / ミッション制作)。Discord ログインで自分の状況も見られる。下の「フライトボードと Discord ログイン」参照 |
@@ -48,6 +48,15 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 - **並び**: 日付の新しい順で、`/news` では月ごとの見出しで区切る。同じ日付は、Bot で公開した記事 (公開の新しい順) → `ITEMS` の上にある記事の順なので、新しい記事は `ITEMS` の先頭に足す。Home にはサーバーの下に最新 3 件の見出しだけを出し、押すと `/news#<id>` のその記事へ飛ぶ。`id` は公開後に変えない (外から張られたリンクが切れる)。
 - **書き方**: `date` は利用者に見えるようになった日 (JST)。本文は文字のまま出す (HTML は効かない)。リンクは `links` に書き、`/` か `https://` で始まるものだけを出す (ほかは捨てる)。`https://` は新しいタブで開く。英語版が別の URL のページは `href_en` に書く。区分は `CATEGORIES` (サーバー / ツール / 不具合 / コミュニティ / サイト / アプリ)。公開リポジトリなので、LAN のアドレス・ホスト名・メンバーの個人名は書かない。
 - **書き間違い**: サイトは形の崩れた記事を飛ばしてログに残すだけで、落ちない。形の検査は `tests/test_news.py` が行うので、記事を足したら必ず `pytest tests/test_news.py` を流す。
+
+## キャンペーンの戦況 (/campaign)
+
+- **データ**: キャンペーンのサーバーが上書きし続ける `status.json` を 20 秒毎に読む (`app/campaign.py`、`app/main.py` の `campaign_cache`)。入っているのは、点・ラウンド・拠点の持ち主・出来事・過去のラウンドの結果だけ。部隊の位置や数、人の名前は入れない約束で、サイトも知らない項目は捨てる。約束の全文はキャンペーンのリポジトリにある。
+- **置き場所**: `.env` の `FFS_CAMPAIGN_DIR` に、`status.json` を書く公開用のフォルダを指定する (読み取り専用で `/campaign` に入る)。隣のフォルダには部隊の位置などが入っているので、親フォルダは指定しない。コンテナの実行ユーザー (`APP_UID`) が読める権限にしておく。手元で動かすときは、環境変数 `CAMPAIGN_STATUS_FILE` でファイルを直接指定できる。
+- **読めないとき**: 書きかけ・256 KB 超・形の違うファイルは使わず、直近に読めた値を出し続ける。一度も読めていなければ「まだ届いていない」と出す。拠点・出来事・過去のラウンドは 1 行ずつ確かめ、形の違う行だけを飛ばす。
+- **表示**: `/campaign` の先頭と `/panel/campaign` (HTMX、30 秒毎) は同じ `campaign_panel.html`。ファイルの時刻が 3 分より古ければ、サーバーが止まっているか再起動中とみなし、最後の値を「○時○分の戦況」として残す。Home では、名前が `campaign.SERVER_NAME` と同じサーバーの行に 1 行足す (サーバーの名前を変えたらここも直す)。
+- **略図**: 拠点の置き場所は `campaign.MAP_LAYOUT` に id ごとに書いてある。拠点を足したときは、ここに足すまで一覧にだけ出る。
+- **テスト**: `tests/test_campaign_status.py`。合成した `status.json` で、進行中・決着・古い・未着・書きかけなどを確かめる。
 
 ## フライトボードと Discord ログイン (/rewards)
 
@@ -126,6 +135,7 @@ FFS-LandingPage/
     ├── cache.py           # Fetcher[T] (周期リフレッシュ async キャッシュ)
     ├── dcssb.py           # DCSSB RestAPI + Tracks クライアント
     ├── db.py              # postgres serverstats RO クライアント + スパークライン生成
+    ├── campaign.py        # キャンペーンの戦況 (status.json の読み取り・検査・表示の組み立て)
     ├── i18n.py            # JA/EN 辞書 + 言語解決 (?lang= / cookie / Accept-Language)
     ├── templates/         # Jinja2 (base + home + index + leaderboard + tracks + panels)
     └── static/style.css
@@ -234,6 +244,7 @@ HTTP handler は upstream (DCSSB / postgres) に直接触らず、**バックグ
 | `load_cache` | 60s | Server Load グラフ (Monitoring の書込周期と同じ) |
 | `highscore_cache` | 300s | Leaderboard |
 | `tracks_cache` | 60s | Replays 一覧 + Home の Replay 総数 |
+| `campaign_cache` | 20s | `/campaign` の戦況 + Home のキャンペーンの行 |
 
 `CachedValue` は最新 1 件のみ保持。上流障害時も直近成功値を serve 続行し、復旧時に
 自動で差し替わるのでダウンタイムに強い。
@@ -281,6 +292,7 @@ Caddy v2 の `certmagic` が 30 日前に LE 証明書を自動更新。証明�
 | 外部から繋がらない | UFW / ルータ NAPT / ISP 80 遮断 | `tcpdump -i any 'tcp port <CADDY_HTTP_PORT>'` で SYN 到達確認 |
 | `docker compose up` が「… を .env に設定してください」で止まる | 必須の環境変数が未設定 | `.env.example` を見て `.env` に追記 |
 | Fitbit トークンの保存で `Permission denied` | `./data` の所有者が `APP_UID:APP_GID` でない | `sudo chown -R 10001:10001 data` (値は `APP_UID:APP_GID`) |
+| `/campaign` の戦況が「まだ届いていません」のまま | `FFS_CAMPAIGN_DIR` が違う / `status.json` を `APP_UID` が読めない / キャンペーンのサーバーがまだ書いていない | ログの `[cache:campaign]` を見る (何も無ければファイルが無い)。`.env` とファイルの権限を直して `docker compose up -d --force-recreate ffs-website` |
 | `network ... _network not found` | 姉妹 compose 未起動 / project 名違い | `docker network ls` で実名確認、`docker-compose.yml` の `name:` を合わせる |
 
 より詳しい運用上の注意は [.claude/skills/ffs-landing/SKILL.md](.claude/skills/ffs-landing/SKILL.md) を参照。

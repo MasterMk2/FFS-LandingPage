@@ -45,14 +45,14 @@
       試験中なので、仕様や数値は予告なく変わり、戦況が巻き戻ることもあります。
       入り方と SRS などのポートは<a href="/guide#connect">プレイヤーガイド</a>にあります。
     </p>
-    <p class="guide-meta subtle">最終更新: 2026-12-26</p>
+    <p class="guide-meta subtle">最終更新: 2026-12-28</p>
     {% else %}
     <p class="subtle">
       This page explains the campaign being tested on the "FFS Campaign test" server, where Blue and Red fight over bases.
       It is still being tested: rules and numbers may change without notice, and progress may be rolled back.
       For how to join, and the SRS and other ports, see the <a href="/guide#connect">Player Guide</a>.
     </p>
-    <p class="guide-meta subtle">Last updated: 2026-12-26</p>
+    <p class="guide-meta subtle">Last updated: 2026-12-28</p>
     {% endif %}
   </header>
 
@@ -157,11 +157,11 @@
         <tbody>
           {% if ja %}
           <tr><td>青</td><td>トビリシ (主拠点・5)、ソガンルギ (1)、ヴァジアニ (2)、パサナウリ輸送拠点 (2)、グダウリ前進FARP (2)</td></tr>
-          <tr><td>中立</td><td>ムツヘタ前哨 (3)、ステパンツミンダ前哨 (1)、ベスラン (3)、ナリチク (3)</td></tr>
+          <tr><td>中立</td><td>ムツヘタ前哨 (3)、ステパンツミンダ前哨 (3)、ベスラン (3)、ナリチク (3)</td></tr>
           <tr><td>赤</td><td>マルゴベク前進FARP (2)、プロフラドヌイ輸送拠点 (2)、ミネラルヌイエ・ヴォディ (3)、モズドク (主拠点・5)</td></tr>
           {% else %}
           <tr><td>Blue</td><td>Tbilisi-Lochini (main base, 5), Soganlug (1), Vaziani (2), Pasanauri Logistics (2), Gudauri FARP (2)</td></tr>
-          <tr><td>Neutral</td><td>Mtskheta Outpost (3), Stepantsminda Outpost (1), Beslan (3), Nalchik (3)</td></tr>
+          <tr><td>Neutral</td><td>Mtskheta Outpost (3), Stepantsminda Outpost (3), Beslan (3), Nalchik (3)</td></tr>
           <tr><td>Red</td><td>Malgobek FARP (2), Prokhladny Logistics (2), Mineralnye Vody (3), Mozdok (main base, 5)</td></tr>
           {% endif %}
         </tbody>
@@ -198,6 +198,37 @@
       <li><strong>物資</strong>: 味方の拠点で「物資を積む」(1,000 kg) → <strong>別の</strong>味方の拠点の中に着陸して「降ろす」と、その拠点の守備が 1 部隊増えます (1 つの拠点に 2 部隊まで)。</li>
       <li>兵と物資はどちらか片方だけ積めます。積んだものは、降機や再起動で消えます。</li>
     </ul>
+    <h4 id="funds">戦果と資金</h4>
+    <p>飛行で挙げた戦果は陣営の資金になり、資金がたまると味方の AI の攻撃部隊が増えます。</p>
+    <ol class="guide-list">
+      <li>敵を倒すか、ヘリで兵・物資を降ろすと、その飛行の戦果に点が付きます。</li>
+      <li><strong>味方の拠点に降りて 10 秒ほど止まると確定</strong>し、陣営の資金に入ります。確定する前に落とされる・脱出する・味方の拠点に降りないまま機体を離れると、その飛行の分は失います (再起動でも失います)。</li>
+      <li>資金が <strong>120 たまると、80 を使って AI の攻撃部隊がもう 1 つ出ます</strong> (自動。15 分に 1 回、同時に 1 部隊まで)。</li>
+    </ol>
+    <p>今の飛行の点は F10 の「自分」、味方の資金は「戦況」で見られます。敵の資金は見えません。この点は<a href="#win">拠点の点</a>とは別のもので、締め切りの勝ち負けには数えません。</p>
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>倒した物・したこと</th><th>点</th></tr></thead>
+        <tbody>
+          <tr><td>トラック、歩兵</td><td>1</td></tr>
+          <tr><td>歩兵戦闘車、装甲車</td><td>2</td></tr>
+          <tr><td>戦車、近距離の防空</td><td>3</td></tr>
+          <tr><td>中距離の防空</td><td>4</td></tr>
+          <tr><td>飛行場の防空 (Hawk・SA-11)</td><td>車両により 1〜5 (主なレーダーは 5)</td></tr>
+          <tr><td>ヘリ</td><td>6</td></tr>
+          <tr><td>飛行機</td><td>8</td></tr>
+          <tr><td>兵を降ろす、物資を降ろす</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="guide-list">
+      <li>1 回の飛行で貯められるのは 60 点までです。</li>
+      <li>同じプレイヤーの機体を続けて落としても、点が付くのは 10 分に 1 回です。同じ拠点へ続けて運んだときは、兵は同じ人で 10 分、物資は陣営全体で 15 分たつまで、次の点が付きません。</li>
+      <li>味方を倒すと、その飛行の戦果から、倒した物の点の 2 倍を引きます。</li>
+      <li>確定のとき、人数の少ない陣営は多め (最大 1.5 倍)、多い陣営は少なめ (最小 0.75 倍) に入ります。</li>
+      <li>資金は、持っている拠点からも少しずつ入ります (上限 200)。新しいラウンドは 40 から始まります。</li>
+      <li>120 たまっても、向かう先の拠点が無いときなどは、すぐに出ないことがあります。</li>
+    </ul>
     {% else %}
     <ul class="guide-list">
       <li><strong>Ground attack</strong>: hit enemy garrisons (tanks, IFVs, air defenses) and attack groups on the move (columns of about 6 vehicles that drive to a base by road). Wipe out a garrison and the base turns neutral.</li>
@@ -210,6 +241,37 @@
       <li><strong>Troops</strong>: land and stop at a friendly base, then F10 → "FFS Campaign" → "Transport" → "Load troops" (6 soldiers, 600 kg). Land and stop within 3 km of a neutral or enemy base and choose "Unload". The troops walk to the base and help capture it. Up to 4 squads per side.</li>
       <li><strong>Supplies</strong>: choose "Load supplies" at a friendly base (1,000 kg), land inside a <strong>different</strong> friendly base and "Unload" to add one unit to its garrison (up to 2 per base).</li>
       <li>You can carry either troops or supplies, not both. Cargo is lost if you leave the aircraft or the server restarts.</li>
+    </ul>
+    <h4 id="funds">Points and side funds</h4>
+    <p>What you do in a sortie turns into funds for your side, and as the funds build up, your side gets extra AI attack groups.</p>
+    <ol class="guide-list">
+      <li>Destroying enemies, or unloading troops or supplies from a helicopter, adds points to your current sortie.</li>
+      <li><strong>Land at a friendly base and stay stopped for about 10 seconds to bank the points</strong> into your side's funds. If you are shot down, eject, or leave the aircraft without landing at a friendly base first, you lose the points from that sortie (a server restart also clears them).</li>
+      <li>When the funds <strong>reach 120, 80 is spent to send out one more AI attack group</strong> (automatic, at most once every 15 minutes and one group at a time).</li>
+    </ol>
+    <p>In the F10 menu, "Me" shows the points for this sortie and "Situation" shows your side's funds. You cannot see the enemy's funds. These points are separate from the <a href="#win">points for holding bases</a> and do not count toward who wins at the deadline.</p>
+    <div class="guide-tablewrap">
+      <table class="guide-table">
+        <thead><tr><th>What you did</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td>Destroyed a truck or infantry</td><td>1</td></tr>
+          <tr><td>Destroyed an IFV or APC</td><td>2</td></tr>
+          <tr><td>Destroyed a tank or short-range air defense</td><td>3</td></tr>
+          <tr><td>Destroyed medium-range air defense</td><td>4</td></tr>
+          <tr><td>Destroyed airbase air defenses (Hawk, SA-11)</td><td>1–5 depending on the vehicle (5 for the main radars)</td></tr>
+          <tr><td>Shot down a helicopter</td><td>6</td></tr>
+          <tr><td>Shot down an airplane</td><td>8</td></tr>
+          <tr><td>Unloaded troops or supplies</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="guide-list">
+      <li>One sortie can hold up to 60 points.</li>
+      <li>Shooting down the same player again gives points only once every 10 minutes. After a delivery, the same base gives no more points for 10 minutes for troops (per player) or 15 minutes for supplies (for the whole side).</li>
+      <li>Destroying a friendly takes twice its points off your current sortie.</li>
+      <li>When points are banked, the side with fewer players gets more (up to 1.5 times) and the side with more players gets less (down to 0.75 times).</li>
+      <li>The bases you hold also bring in funds a little at a time (up to 200). Each new round starts at 40.</li>
+      <li>Even at 120, a group may not go out right away, for example when there is no base for it to head for.</li>
     </ul>
     {% endif %}
   </section>
@@ -256,18 +318,18 @@
         <thead><tr><th>{% if ja %}項目{% else %}Item{% endif %}</th><th>{% if ja %}内容{% else %}What it shows{% endif %}</th></tr></thead>
         <tbody>
           {% if ja %}
-          <tr><td>戦況</td><td>全部の拠点の持ち主、締め切りまでの時間、撃破の数</td></tr>
+          <tr><td>戦況</td><td>全部の拠点の持ち主、締め切りまでの時間、撃破の数、味方の資金</td></tr>
           <tr><td>前線</td><td>前線と、味方が関わる占領の進み</td></tr>
           <tr><td>敵の車列</td><td>拠点へ向かっている敵の攻撃部隊の方位・距離・両数・座標 (約 1 分ごとの位置)。F10 の地図にも黄色の円で出ます</td></tr>
-          <tr><td>自分</td><td>自分の陣営と位置</td></tr>
+          <tr><td>自分</td><td>自分の陣営と位置、この飛行の戦果</td></tr>
           <tr><td>輸送</td><td>兵を乗せる・物資を積む・降ろす・積み荷 (輸送ヘリのときだけ)</td></tr>
           <tr><td>Language</td><td>日本語・English</td></tr>
           <tr><td>GCI</td><td>味方のレーダー (AWACS、飛行場の防空など) に映っている敵機の方位 (磁方位)・距離・高度を答えます。近づく敵機は自動でも知らせます (切れます)。「常時表示の入・切」で、一覧を画面に出したままにできます (その間、サーバーからの予告は 10 秒ほどで消えることがあります)</td></tr>
           {% else %}
-          <tr><td>Situation</td><td>Who holds each base, time left until the deadline, and kills</td></tr>
+          <tr><td>Situation</td><td>Who holds each base, time left until the deadline, kills, and your side's funds</td></tr>
           <tr><td>Front line</td><td>The front, and the progress of captures your side is involved in</td></tr>
           <tr><td>Enemy convoys</td><td>Bearing, range, vehicle count and coordinates of enemy attack groups heading for a base (updated about once a minute). They also appear as yellow circles on the F10 map</td></tr>
-          <tr><td>Me</td><td>Your side and position</td></tr>
+          <tr><td>Me</td><td>Your side and position, and the points for this sortie</td></tr>
           <tr><td>Transport</td><td>Load troops, Load supplies, Unload, Cargo (transport helicopters only)</td></tr>
           <tr><td>Language</td><td>日本語 / English</td></tr>
           <tr><td>GCI</td><td>Bearing (magnetic), range and altitude of enemy aircraft seen by friendly radar (AWACS, airbase air defenses and so on). Closing aircraft are also called out automatically (you can turn this off). "Always-on picture on/off" keeps the list on screen (while it is on, server announcements may disappear after about 10 seconds)</td></tr>
@@ -321,12 +383,14 @@
       <li>1 ラウンドは最長 1 日で、毎朝 7:00 に締め切ります。サーバーは<strong>毎朝 7:00 に自動で再起動</strong>し (10 分前から予告が出ます)、新しいラウンドが始まります。途中で再起動したときは、戦況はそのまま続きます。</li>
       <li>締め切りより前に決着したときは、<strong>15 分後に自動で</strong>新しいラウンドを始めます (決着のとき・5 分前・1 分前に知らせます)。飛んでいる機体は消えるので、それまでに降りてください。</li>
       <li>夜 23:45 ごろから朝までに決着したときは、朝 7:00 の再起動から新しいラウンドです。それまで AI の攻撃と占領は止まります (飛ぶのは自由です)。</li>
+      <li><a href="#campaign-status">いまの戦況</a>は、ゲームに入らなくても、このページの先頭で見られます。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
       <li>A round lasts up to one day and closes at 07:00 JST every morning. The server <strong>restarts automatically at 07:00 JST</strong> (announced from 10 minutes before) and a new round begins. If it restarts mid-round, the campaign carries on where it was.</li>
       <li>If a round is decided before the deadline, a new one starts <strong>automatically 15 minutes later</strong> (announced when it is decided, and 5 and 1 minutes before). Aircraft in flight are removed, so land before then.</li>
       <li>If a round is decided between about 23:45 and the morning (JST), the new round starts with the 07:00 restart. Until then AI attacks and capturing are paused (you are free to fly).</li>
+      <li>You can check the <a href="#campaign-status">current situation</a> at the top of this page without joining the game.</li>
     </ul>
     {% endif %}
   </section>
@@ -338,14 +402,16 @@
     <ul class="guide-list">
       <li>陣営の固定はまだ入れていません。1 ラウンドの間は、できるだけ同じ陣営で遊んでください。</li>
       <li>試遊版は、攻撃部隊が拠点の手前 15 km ほどに出てきます (すぐに地上戦が見られるように)。本番では出発の拠点から進みます。</li>
-      <li>兵站 (補給の線)、経済と報酬、防空網 (早期警戒と連携するもの) は、これから作ります。</li>
+      <li>資金は陣営のもので、個人の財布や機体の値段はありません。拠点を占領したこと自体への点も、まだありません。</li>
+      <li>兵站 (補給の線) と防空網 (早期警戒と連携するもの) は、これから作ります。</li>
       <li>不具合や気づいたことは、Discord の <code>pvpve-chat</code> へ。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
       <li>Sides are not locked yet. Please try to stay on the same side for the whole round.</li>
       <li>In this test version, attack groups appear about 15 km short of their target (so you can see ground combat right away). In the final version they will set out from their own base.</li>
-      <li>Logistics (supply lines), an economy with rewards, and an integrated air defense network (linked to early warning) are still to come.</li>
+      <li>Funds belong to the side: there are no personal wallets or aircraft prices. Capturing a base does not give points in itself yet.</li>
+      <li>Logistics (supply lines) and an integrated air defense network (linked to early warning) are still to come.</li>
       <li>Please post bugs and anything you notice in <code>pvpve-chat</code> on Discord.</li>
     </ul>
     {% endif %}

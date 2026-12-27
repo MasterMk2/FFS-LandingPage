@@ -48,6 +48,38 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-28-campaign-economy",
+        "date": "2026-12-28",
+        "category": "server",
+        "title": {
+            "ja": "キャンペーンで、飛行の戦果が陣営の資金になるようにしました",
+            "en": "Campaign sorties now earn funds for your side",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」に、12 月 28 日の朝の再起動で、戦果と資金を入れました。"
+                "敵を倒すか、ヘリで兵や物資を運ぶと点が付き、味方の拠点に降りて 10 秒ほど止まると、陣営の資金に入ります。"
+                "その前に落とされたり脱出したりすると、その飛行の分は失います。",
+                "資金は、持っている拠点からも少しずつ入ります。120 たまると、80 を使って AI の攻撃部隊がもう 1 つ、自動で出ます。"
+                "今の飛行の点は F10 の「自分」、味方の資金は「戦況」で見られます。敵の資金は見えません。",
+                "あわせて、拠点の点のうち、ステパンツミンダ前哨を 1 から 3 にしました。"
+                "試験中なので、点の付き方がおかしければ、Discord の pvpve-chat で教えてください。",
+            ],
+            "en": [
+                "As of the restart on the morning of December 28 (JST), \"FFS Campaign test\", the PvPvE campaign we are testing, has points and side funds. "
+                "You get points for destroying enemies and for delivering troops or supplies by helicopter. Land at a friendly base and stay stopped for about 10 seconds, and they go into your side's funds. "
+                "If you are shot down or eject before that, you lose the points from that sortie.",
+                "The bases your side holds also bring in funds a little at a time. When the funds reach 120, 80 is spent to send out one more AI attack group automatically. "
+                "In the F10 menu, \"Me\" shows the points for this sortie and \"Situation\" shows your side's funds. You cannot see the enemy's funds.",
+                "Holding Stepantsminda Outpost now counts for 3 points at the deadline instead of 1. "
+                "This is still being tested, so if the points you get look wrong, please tell us in pvpve-chat on Discord.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign#funds", "ja": "点の目安と決まり", "en": "Points and how funds work"},
+        ],
+    },
+    {
         "id": "2026-12-28-campaign-status",
         "date": "2026-12-28",
         "category": "site",

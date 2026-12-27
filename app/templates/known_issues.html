@@ -15,6 +15,7 @@
     <span class="fix-toc-label">{% if lang == 'ja' %}記事{% else %}Articles{% endif %}</span>
     <ul>
       {% if lang == 'ja' %}
+      <li><a href="#wine-heap-free-list-uptime">[Investigation] 稼働 12 時間を過ぎるとサーバ FPS が落ちていく — 9 月の ntdll.dll パッチの後も残った、Wine ヒープの空きリスト走査</a></li>
       <li><a href="#miz-upload-event-filter">[Fix] Discord に .miz を投稿してもミッションがアップロードされない — mission.yaml のトップレベルに置いたサーバ個別の設定を、アップロード処理がノードの設定と取り違えていた</a></li>
       <li><a href="#ipc-shm-startup-hang">[Fix] DCS サーバが起動の途中で止まり「unreachable … Killing」で強制再起動される — Bot と Xvfb の IPC namespace が分かれていたことによる MIT-SHM の取り違え</a></li>
       <li><a href="#split-lock-misery">[Fix] DCS 2.9.30 に更新したらサーバ FPS が 117 から 77 に落ちて戻らない — Linux カーネルの split lock 対策 (10 ms ペナルティ) と split_lock_mitigate=0</a></li>
@@ -23,6 +24,7 @@
       <li><a href="#sim-thread-stall">[Investigation] 全プレイヤーが同時に一瞬フリーズする — シムスレッドのバースト肥大とプロセス稼働時間の関係</a></li>
       <li><a href="#wine-stub-crash">[Fix] DCS 2.9.27.24969 dedicated server crashes immediately on Wine (Linux) — msvcp140_atomic_wait.dll stub crash</a></li>
       {% else %}
+      <li><a href="#wine-heap-free-list-uptime">[Investigation] Server FPS declines after ~12 hours of uptime — the Wine heap free-list scan that survived our September ntdll.dll patch</a></li>
       <li><a href="#miz-upload-event-filter">[Fix] Posting a .miz to Discord no longer uploads the mission — the upload handler mistook a per-server setting at the top level of mission.yaml for a node section</a></li>
       <li><a href="#ipc-shm-startup-hang">[Fix] The DCS server stops partway through startup and gets force-restarted as "unreachable … Killing" — an MIT-SHM mix-up caused by the Bot and Xvfb living in separate IPC namespaces</a></li>
       <li><a href="#split-lock-misery">[Fix] After updating to DCS 2.9.30, server FPS drops from 117 to 77 and stays there — the Linux kernel's split lock mitigation (10 ms penalty) and split_lock_mitigate=0</a></li>
@@ -33,6 +35,156 @@
       {% endif %}
     </ul>
   </nav>
+
+  <article class="fix-article" id="wine-heap-free-list-uptime">
+    {% if lang == 'ja' %}
+    <h3>[Investigation] 稼働 12 時間を過ぎるとサーバ FPS が落ちていく — 9 月の ntdll.dll パッチの後も残った、Wine ヒープの空きリスト走査</h3>
+    {% else %}
+    <h3>[Investigation] Server FPS declines after ~12 hours of uptime — the Wine heap free-list scan that survived our September ntdll.dll patch</h3>
+    {% endif %}
+
+    <div class="fix-meta">
+      <span class="fix-tag">DCS Dedicated Server</span>
+      <span class="fix-tag">DCS Olympus v2.1.0</span>
+      <span class="fix-tag">Wine 11.0 / ntdll heap</span>
+      <span class="fix-tag">Performance</span>
+      <span class="fix-tag">2026-12-27</span>
+    </div>
+
+      <nav class="fix-toc" aria-label="{% if lang == 'ja' %}目次{% else %}Table of contents{% endif %}">
+        <span class="fix-toc-label">{% if lang == 'ja' %}目次{% else %}Contents{% endif %}</span>
+      <ol class="fix-toc-list">
+        <li><a href="#wine-heap-free-list-uptime--environment">Environment</a></li>
+        <li><a href="#wine-heap-free-list-uptime--symptom">Symptom</a></li>
+        <li><a href="#wine-heap-free-list-uptime--findings">Findings</a></li>
+        <li><a href="#wine-heap-free-list-uptime--root-cause">Root Cause</a></li>
+        <li><a href="#wine-heap-free-list-uptime--fix">{% if lang == 'ja' %}Fix (Server 5 で試験中){% else %}Fix (under test on Server 5){% endif %}</a></li>
+        <li><a href="#wine-heap-free-list-uptime--status">Status</a></li>
+      </ol>
+      </nav>
+
+    <section class="fix-section" id="wine-heap-free-list-uptime--environment">
+      <h4>Environment</h4>
+      <ul>
+        {% if lang == 'ja' %}
+        <li>DCS World Dedicated Server <code>2.9.33</code> (MT)、Linux (kernel 7.0) + WineHQ stable <code>11.0</code> + Docker、DCS Olympus <code>v2.1.0</code></li>
+        <li><code>ntdll.dll</code> は <a href="#wine-heap-lfh-olympus">9 月の記事</a>のパッチ 1+2 を当てたもの</li>
+        <li>ミッション: PvPvE キャンペーン。人がいなくても AI の地上戦が続く</li>
+        {% else %}
+        <li>DCS World Dedicated Server <code>2.9.33</code> (MT), Linux (kernel 7.0) + WineHQ stable <code>11.0</code> + Docker, DCS Olympus <code>v2.1.0</code></li>
+        <li><code>ntdll.dll</code> with patches 1+2 from <a href="#wine-heap-lfh-olympus">the September article</a></li>
+        <li>Mission: a PvPvE campaign whose AI ground war keeps running with nobody on</li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section class="fix-section" id="wine-heap-free-list-uptime--symptom">
+      <h4>Symptom</h4>
+      {% if lang == 'ja' %}
+      <p>起動から 10 時間ほどは 110 FPS 以上を保つが、12 時間を過ぎると目に見えて落ちはじめ、22 時間を過ぎると平均 53 FPS になる。<strong>0 人のままでも起きる</strong>。ミッションの読み直しでは戻らず、DCS を起動し直すと 118 FPS に戻る。</p>
+      {% else %}
+      <p>FPS stays above 110 for roughly the first 10 hours, starts to drop visibly past 12 hours, and averages 53 after 22 hours. <strong>It happens with zero players.</strong> Reloading the mission does not help; restarting DCS brings it back to 118 FPS.</p>
+      {% endif %}
+      <p>{% if lang == 'ja' %}Server 5 の記録（2026-12-26 07:11 起動、終始 0 人、2 時間ごとの平均）:{% else %}Server 5, started 2026-12-26 07:11 JST, zero players throughout, 2-hour averages:{% endif %}</p>
+      <div class="guide-tablewrap"><table class="lb-table">
+        <thead><tr><th>{% if lang == 'ja' %}稼働 (時間){% else %}Uptime (h){% endif %}</th><th class="num">0–2</th><th class="num">4–6</th><th class="num">8–10</th><th class="num">10–12</th><th class="num">12–14</th><th class="num">14–16</th><th class="num">16–18</th><th class="num">18–20</th><th class="num">20–22</th><th class="num">22–24</th></tr></thead>
+        <tbody>
+          <tr><td>FPS</td><td class="num">118</td><td class="num">116</td><td class="num">113</td><td class="num">111</td><td class="num">102</td><td class="num">95</td><td class="num">79</td><td class="num">70</td><td class="num">62</td><td class="num">53</td></tr>
+          <tr><td>CPU (%)</td><td class="num">32</td><td class="num">34</td><td class="num">37</td><td class="num">39</td><td class="num">47</td><td class="num">48</td><td class="num">60</td><td class="num">69</td><td class="num">70</td><td class="num">75</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="fix-section" id="wine-heap-free-list-uptime--findings">
+      <h4>Findings</h4>
+      {% if lang == 'ja' %}
+      <p>動いているプロセスのメモリを読むだけの方法 (<code>/proc/&lt;pid&gt;/mem</code>) で、Wine のヒープの空きリストと、ヒープのロックを持っているスレッドを調べた。</p>
+      {% else %}
+      <p>We inspected the free lists of Wine's heap, and which thread held the heap lock, by only reading the live process's memory (<code>/proc/&lt;pid&gt;/mem</code>).</p>
+      {% endif %}
+      <p>{% if lang == 'ja' %}同じミッションを動かす 2 台の比較（2.0 時間は FFS Campaign test、18.8 時間は Server 5）:{% else %}Two servers running the same mission (2.0 h: FFS Campaign test, 18.8 h: Server 5):{% endif %}</p>
+      <div class="guide-tablewrap"><table class="lb-table">
+        <thead><tr><th>{% if lang == 'ja' %}項目{% else %}Metric{% endif %}</th><th class="num">{% if lang == 'ja' %}2.0 時間{% else %}2.0 h{% endif %}</th><th class="num">{% if lang == 'ja' %}18.8 時間{% else %}18.8 h{% endif %}</th></tr></thead>
+        <tbody>
+          <tr><td>{% if lang == 'ja' %}空きブロックの総数{% else %}Total free blocks{% endif %}</td><td class="num">49,039</td><td class="num">600,516</td></tr>
+          <tr><td>{% if lang == 'ja' %}ヒープのロックが持たれていた割合{% else %}Heap lock held (share of samples){% endif %}</td><td class="num">0.40%</td><td class="num">32.10%</td></tr>
+          <tr><td>{% if lang == 'ja' %}ロックを続けて持った時間の最長{% else %}Longest single lock hold{% endif %}</td><td class="num">–</td><td class="num">14.67 ms</td></tr>
+        </tbody>
+      </table></div>
+      {% if lang == 'ja' %}
+      <p>18.8 時間のプロセスでは、0x500〜0x5f0 byte の区分に空きブロックが 84,733 個あり、<strong>1 つ残らず 0x5f0 byte に足りなかった</strong>。120 FPS の 1 フレームは 8.33 ms なので、14.67 ms のロックは 1 回でフレームを落とす。</p>
+      <p>同じ数の端数を人工的に作った隔離環境でも、確保 1 回に 14.8 ms かかり、本番の測定と合った。</p>
+      {% else %}
+      <p>At 18.8 hours, the 0x500–0x5f0 byte size class held 84,733 free blocks, <strong>every single one of them smaller than 0x5f0 bytes</strong>. A frame at 120 FPS is 8.33 ms, so a single 14.67 ms lock hold is enough to drop one.</p>
+      <p>An isolated benchmark with the same number of artificial fragments took 14.8 ms per allocation, matching what we saw in production.</p>
+      {% endif %}
+    </section>
+
+    <section class="fix-section" id="wine-heap-free-list-uptime--root-cause">
+      <h4>Root Cause</h4>
+      <ul>
+        {% if lang == 'ja' %}
+        <li>仕組みは 9 月と同じ。48 byte 級の LFH グループ (0x5f0 byte) を確保するたびに、<code>find_free_block()</code> が同じ区分の「足りない」空きブロックを先頭から全部たどる。</li>
+        <li>9 月のパッチ 2 は、空になったグループを bin ごとに 0x1000 個まで手元に残し、標準ヒープへ戻さないようにした。しかし長く動かすと、176 byte 級などでこの上限に届くことがあり、あふれた分が標準ヒープに戻って端数を生む。</li>
+        <li>つまり 9 月のパッチは、<strong>端数の溜まる速さを落としただけ</strong>で、走査が稼働時間に比例して伸びること自体は残っていた。9 月は適用後 3 時間までの測定で合格としており、12 時間を超える確認が足りなかった。</li>
+        {% else %}
+        <li>The mechanism is the one from September: every allocation of a 48-byte-class LFH group (0x5f0 bytes) makes <code>find_free_block()</code> walk all the "too small" free blocks in the same size class.</li>
+        <li>September's patch 2 keeps up to 0x1000 emptied groups per bin instead of returning them to the standard heap. Over a long run, some bins (the 176-byte class, for one) do hit that cap, and the overflow goes back to the standard heap and leaves fragments behind.</li>
+        <li>In other words, the September patch <strong>only slowed the build-up</strong>; the scan still grew with uptime. We had signed it off after 3 hours of measurements and never verified it past 12.</li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section class="fix-section" id="wine-heap-free-list-uptime--fix">
+      <h4>{% if lang == 'ja' %}Fix (Server 5 で試験中){% else %}Fix (under test on Server 5){% endif %}</h4>
+      {% if lang == 'ja' %}
+      <p>要求と同じ区分には「足りる」ブロックと「足りない」ブロックが混ざるが、次の区分のブロックは必ず足りる。そこで、足りないブロックを一定の数だけ見たら次の区分へ進む。最後の区分には次がないので、そこでは打ち切らない。</p>
+      {% else %}
+      <p>The size class matching the request mixes blocks that fit with blocks that don't, but every block in the next class is large enough. So after looking at a fixed number of too-small blocks, move on to the next class. The last class has no next one, so it is always searched in full.</p>
+      {% endif %}
+<pre class="fix-pre"><code>@@ find_free_block()
++    unsigned int index = get_free_list_index( block_size );
++    struct list *ptr = &heap->free_lists[index].entry;
++    unsigned int skipped = 0;
+     while ((ptr = list_next( &heap->free_lists[0].entry, ptr )))
+     {
+         ...                                   /* {% if lang == 'ja' %}足りるブロックがあれば返す{% else %}return the block if it fits{% endif %} */
++        if (++skipped == FREE_LIST_MAX_SKIP && index < FREE_LIST_COUNT - 1)
++            ptr = &heap->free_lists[index + 1].entry;
+     }</code></pre>
+      <p>{% if lang == 'ja' %}隔離環境で測った、グループ確保 1 回の時間 (µs)。列は端数の数:{% else %}Isolated benchmark: time per group allocation (µs), by number of fragments:{% endif %}</p>
+      <div class="guide-tablewrap"><table class="lb-table">
+        <thead><tr><th>{% if lang == 'ja' %}端数の数{% else %}Fragments{% endif %}</th><th class="num">4,000</th><th class="num">20,000</th><th class="num">85,000</th><th class="num">200,000</th></tr></thead>
+        <tbody>
+          <tr><td>{% if lang == 'ja' %}9 月の版{% else %}September build{% endif %}</td><td class="num">40</td><td class="num">484</td><td class="num">14,807</td><td class="num">35,631</td></tr>
+          <tr><td>{% if lang == 'ja' %}16 個で打ち切り{% else %}Give up after 16{% endif %}</td><td class="num">1.3</td><td class="num">1.3</td><td class="num">1.3</td><td class="num">1.3</td></tr>
+          <tr><td>{% if lang == 'ja' %}4,096 個で打ち切り{% else %}Give up after 4,096{% endif %}</td><td class="num">40</td><td class="num">41</td><td class="num">40</td><td class="num">41</td></tr>
+        </tbody>
+      </table></div>
+      {% if lang == 'ja' %}
+      <p>打ち切る数は 4,096 個にした。16 個でも十分に速いが、4,096 個なら、端数がそこまで溜まるまでは選ぶブロックが 9 月の版と同じになり、起動直後の動きを変えずに済む。同じ順の確保と解放で置き場所の並びを比べると、9 月の版と 15 回とも一致した (16 個の版は 15 回中 1 回)。それでも確保 1 回は約 40 µs で頭打ちになり、稼働時間に比例して伸びない。</p>
+      <p>Wine の公式テスト (heap・virtual・rtl) は失敗 0。8 スレッドで 2 分間、中身を検査しながら確保と解放を繰り返す試験でも、壊れたデータは 0 だった。</p>
+      {% else %}
+      <p>We settled on 4,096. Giving up after 16 is plenty fast too, but with 4,096 the allocator picks exactly the same blocks as the September build until that many fragments have built up, so behaviour right after launch does not change. Replaying the same sequence of allocations and frees gave identical placements in 15 out of 15 checks (the 16-block version matched in 1 of 15). Even so, an allocation tops out at about 40 µs instead of growing with uptime.</p>
+      <p>Wine's own tests (heap, virtual, rtl) pass with zero failures, and a two-minute, 8-thread allocate/free run that verifies the contents found no corrupted data.</p>
+      {% endif %}
+    </section>
+
+    <section class="fix-section" id="wine-heap-free-list-uptime--status">
+      <h4>Status</h4>
+      <ul>
+        {% if lang == 'ja' %}
+        <li>2026-12-27 の夜、Server 5 に適用した。起動を 20 回繰り返し、20 回とも正常に立ち上がった。</li>
+        <li>長時間の確認はこれから。前回 53 FPS まで落ちた稼働 22 時間以降でも、115 FPS 以上を保てるかを見る。</li>
+        <li>ほかのサーバーは 9 月の版のまま。Server 5 で確かめてから入れる。それまでも、DCS の再起動で FPS は元に戻る。</li>
+        {% else %}
+        <li>Applied to Server 5 on the evening of 2026-12-27 (JST). 20 out of 20 consecutive launches came up normally.</li>
+        <li>The long run is still ahead: we will check whether it holds 115 FPS or more past 22 hours of uptime, where it previously sank to 53.</li>
+        <li>The other servers stay on the September build until Server 5 has proven the fix. In the meantime, restarting DCS still brings FPS back.</li>
+        {% endif %}
+      </ul>
+    </section>
+  </article>
 
   <article class="fix-article" id="miz-upload-event-filter">
     {% if lang == 'ja' %}
@@ -944,9 +1096,11 @@ ntdll.dll              40.8%              9.6%   ← {% if lang == 'ja' %}heap_a
 {% if lang == 'ja' %}DCS 本体{% else %}DCS core{% endif %} [JIT]         38.5%             55.6%
 ntdll.so (syscall)     11.1%             20.0%</code></pre>
         {% if lang == 'ja' %}
+        <li><strong>2026-12-27 追記:</strong> 12 時間を超えて動かすと、同じ走査が戻ってくることが分かった。続きは<a href="#wine-heap-free-list-uptime">12 月の記事</a>。</li>
         <li>Wine 上流への報告: 「1 サイクルに同サイズの割り当てを数千個作って捨てる負荷で、空 LFH グループが 32 個超で標準ヒープに戻され、再確保の first-fit 走査が分割端数の蓄積で時間比例に肥大する」。再現データ (perf/LBR/レジスタ/逆アセンブル) はこの記事のとおり。</li>
         <li>Olympus 上流には「Windows では起きない」ことも含めて情報提供する。JSON オブジェクトの使い捨てを減らせば Wine でも軽くなる。</li>
         {% else %}
+        <li><strong>2026-12-27 update:</strong> past 12 hours of uptime the same scan comes back. See <a href="#wine-heap-free-list-uptime">the December article</a>.</li>
         <li>Report filed upstream to Wine: "a workload that creates and discards thousands of same-sized allocations per cycle returns emptied LFH groups to the standard heap beyond 32, and the re-allocation first-fit scan grows linearly over time from accumulated split fragments". Reproduction data (perf/LBR/registers/disassembly) is in this article.</li>
         <li>Also informing the Olympus upstream, including that it does not happen on Windows. Reducing throwaway JSON objects would make it lighter under Wine too.</li>
         {% endif %}

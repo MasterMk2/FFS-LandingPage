@@ -414,7 +414,7 @@ def test_no_events_and_no_rounds(show):
     html = show("/panel/campaign?lang=ja", _status(int(time.time()), events=[], rounds=[]))
 
     assert "まだ出来事はありません。" in html
-    assert "終わったラウンドはまだありません。" in html
+    assert "終わったラウンドの記録はまだありません。" in html
 
 
 def test_older_events_and_rounds_are_folded(show):

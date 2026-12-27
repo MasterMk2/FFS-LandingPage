@@ -209,7 +209,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "camp_event_admin": {"ja": "運営の操作で{zone}が{was}から{to}に", "en": "Admin changed {zone} from {was} to {to}"},
     "camp_event_other": {"ja": "{zone}が{was}から{to}に", "en": "{zone} changed from {was} to {to}"},
     "camp_rounds": {"ja": "これまでのラウンド", "en": "Past rounds"},
-    "camp_rounds_none": {"ja": "終わったラウンドはまだありません。", "en": "No rounds have finished yet."},
+    "camp_rounds_none": {"ja": "終わったラウンドの記録はまだありません。", "en": "No finished rounds recorded yet."},
     "camp_rounds_more": {"ja": "これより前のラウンド ({n} 回)", "en": "Earlier rounds ({n})"},
     "camp_col_round": {"ja": "ラウンド", "en": "Round"},
     "camp_col_result": {"ja": "結果", "en": "Result"},

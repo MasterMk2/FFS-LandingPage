@@ -16,17 +16,23 @@
   <div id="campaign-status" hx-get="/panel/campaign" hx-trigger="every 30s" hx-swap="innerHTML">
     {% include "campaign_panel.html" %}
   </div>
-  {# 差し替えで、開いてある「これより前の…」が閉じないようにする #}
+  {# 差し替えで、開いてある「これより前の…」が閉じないようにする。
+     下の遊び方を読んでいる間に戦況の高さが変わっても、読んでいる所が動かないようにもする
+     (位置を自分で保つブラウザは、二重に動かさないよう除く)。 #}
   <script>
     (function () {
       var box = document.getElementById('campaign-status');
       var open = {};
+      var bottom = 0;
       box.addEventListener('toggle', function (e) { open[e.target.id] = e.target.open; }, true);
+      box.addEventListener('htmx:beforeSwap', function () { bottom = box.getBoundingClientRect().bottom; });
       box.addEventListener('htmx:afterSwap', function () {
         Object.keys(open).forEach(function (id) {
           var d = document.getElementById(id);
           if (d) d.open = open[id];
         });
+        var moved = box.getBoundingClientRect().bottom - bottom;
+        if (moved && bottom <= 0 && !CSS.supports('overflow-anchor', 'auto')) window.scrollBy(0, moved);
       });
     })();
   </script>

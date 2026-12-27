@@ -48,6 +48,35 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-27-long-uptime-fps",
+        "date": "2026-12-27",
+        "category": "fix",
+        "title": {
+            "ja": "長く動かしたサーバーの FPS が下がる原因が分かり、直した版を試しています",
+            "en": "We found why FPS drops on long-running servers, and are testing a fix",
+        },
+        "body": {
+            "ja": [
+                "FFS Campaign test と Server 5 で、起動から 12 時間ほどたつと FPS が下がりはじめ、23 時間後には 50 台まで落ちることがありました。誰もいなくても起きます。"
+                "DCS を動かしている Wine のメモリの管理が、長く動かすほど遅くなるのが原因です。9 月 4 日の修正では起こりにくくなっただけで、直りきっていませんでした。",
+                "直した部品を、12 月 27 日の夜から Server 5 で試しています。長く動かしても FPS が下がらないことを確かめてから、ほかのサーバーにも入れます。"
+                "それまでは、毎朝の再起動で FPS は元に戻ります。",
+                "作業のため、27 日の夜に FFS Campaign test を 10 分ほど、Server 5 を何度も止めました。どちらも誰もいない時間です。",
+            ],
+            "en": [
+                "On FFS Campaign test and Server 5, FPS started to drop about 12 hours after launch and could sink to the 50s after 23 hours, even with nobody on. "
+                "The cause is how Wine, which runs DCS, manages memory: it gets slower the longer DCS keeps running. The September 4 fix made this less likely but did not cure it.",
+                "Since the evening of December 27 (JST) we have been testing a corrected component on Server 5. Once we have confirmed that FPS holds up over a long run, the other servers will get it too. "
+                "Until then, the daily morning restart brings FPS back.",
+                "For this work we stopped FFS Campaign test for about 10 minutes and Server 5 repeatedly on the evening of the 27th, all while nobody was on.",
+            ],
+        },
+        "links": [
+            {"href": "/known-issues#wine-heap-free-list-uptime", "ja": "原因と直し方の記録 (Known Issues)", "en": "What went wrong and how we are fixing it (Known Issues)"},
+            {"href": "/news#2026-09-04-olympus-fps-fix", "ja": "9 月 4 日の修正", "en": "The September 4 fix"},
+        ],
+    },
+    {
         "id": "2026-12-26-campaign-guide",
         "date": "2026-12-26",
         "category": "server",

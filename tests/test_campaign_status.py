@@ -274,12 +274,14 @@ def test_unknown_keys_never_reach_the_page(show):
     status["zones"][0].update(garrison=MARKER, position={"lat": MARKER})
     status["events"][-1]["unit"] = MARKER
 
+    assert MARKER not in repr(campaign.parse(status))
     assert MARKER not in show("/campaign?lang=ja", status)
 
 
 def test_names_are_escaped_and_never_break_the_page(show):
     status = _status(int(time.time()))
-    status["zones"][0]["name"] = {"ja": "<script>alert(1)</script>"}
+    for zone in status["zones"]:    # 略図・一覧・出来事の文のどこに出ても
+        zone["name"] = {"ja": "<script>alert(1)</script>"}
     status["zones"][1]["name"] = {"ja": "壊れた\ud800文字"}
     html = show("/campaign?lang=ja", status)
 
@@ -313,7 +315,8 @@ def test_reads_the_file_and_keeps_the_last_good_value(status_file):
 
     status_file.write_text(text[:len(text) // 2], encoding="utf-8")    # 書きかけ
     assert _refresh() == good
-    status_file.write_text(text + " " * campaign.MAX_BYTES, encoding="utf-8")
+    newer = json.dumps(_status(round={"no": 25, "state": "active"}), ensure_ascii=False)
+    status_file.write_text(newer + " " * campaign.MAX_BYTES, encoding="utf-8")    # 大きすぎる
     assert _refresh() == good
     status_file.unlink()
     assert _refresh() == good

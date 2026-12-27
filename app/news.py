@@ -48,6 +48,35 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-28-campaign-status",
+        "date": "2026-12-28",
+        "category": "site",
+        "title": {
+            "ja": "キャンペーンの戦況を、このサイトで見られるようにしました",
+            "en": "You can now follow the campaign on this site",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」の今の戦況を、キャンペーンのページの先頭に載せました。"
+                "青と赤の点、締め切りまでの時間、どの拠点をどちらが持っているかが、ゲームに入らなくても分かります。",
+                "いない間に持ち主が変わった拠点と、これまでのラウンドの勝敗も見られます。ページを開いておけば、30 秒ごとに新しくなります。"
+                "トップページのサーバの一覧にも、点と残り時間を出します。",
+                "載せるのは、ゲームの中で両陣営に見えている内容だけです。部隊の位置や数は出しません。",
+            ],
+            "en": [
+                "The campaign page now opens with the current situation on \"FFS Campaign test\", the PvPvE campaign we are testing. "
+                "You can see the points for Blue and Red, the time left until the deadline and who holds each base without joining the game.",
+                "It also lists the bases that changed hands while you were away and the results of past rounds. Leave the page open and it refreshes every 30 seconds. "
+                "The server list on the home page shows the points and the time left as well.",
+                "Only what both sides can already see in the game is shown. Unit positions and numbers are not.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign", "ja": "いまの戦況", "en": "Current situation"},
+            {"href": "/campaign#howto", "ja": "キャンペーンの遊び方", "en": "How to play the campaign"},
+        ],
+    },
+    {
         "id": "2026-12-27-long-uptime-fps",
         "date": "2026-12-27",
         "category": "fix",

@@ -48,6 +48,37 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-29-campaign-supply",
+        "date": "2026-12-29",
+        "category": "server",
+        "title": {
+            "ja": "キャンペーンに、補給の車列と、拠点の占領に手を貸した人への点を入れました",
+            "en": "The campaign now has supply convoys and points for helping to take a base",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」に、12 月 29 日の朝の再起動で、補給の車列を入れました。"
+                "前線の拠点の守備が大きく減ると、隣の味方の拠点からトラック 4 台と護衛 2 両が道路を走って向かい、守備を直します。敵も同じです。",
+                "味方の車列は、上から守ってください。敵の車列を落とせば、その便では守備が直りません。"
+                "敵の補給の車列は地図に出ないので、守備を減らした拠点へ向かう道で探します。",
+                "あわせて、拠点が味方のものになったとき、そこの地上の敵を倒すか兵を降ろして手を貸した人にも、点が付くようにしました。"
+                "試験中なので、車列がおかしな所で止まるなど、気づいたことがあれば、Discord の pvpve-chat で教えてください。",
+            ],
+            "en": [
+                "As of the restart on the morning of December 29 (JST), \"FFS Campaign test\", the PvPvE campaign we are testing, has supply convoys. "
+                "When the garrison of a frontline base has taken heavy losses, 4 trucks and 2 escorts drive there by road from a neighboring friendly base and rebuild it. The enemy does the same.",
+                "Cover your own convoys from above. If you destroy an enemy convoy, that delivery will not repair the garrison. "
+                "Enemy supply convoys are not shown on the map, so look for them on the roads to the bases whose garrisons you have thinned out.",
+                "You also get points when your side takes a base, if you helped by destroying ground enemies there or unloading troops for it. "
+                "This is still being tested, so if you see a convoy stuck somewhere or anything else odd, please tell us in pvpve-chat on Discord.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign#supply", "ja": "補給の車列の決まり", "en": "How supply convoys work"},
+            {"href": "/campaign#funds", "ja": "点の目安と決まり", "en": "Points and how funds work"},
+        ],
+    },
+    {
         "id": "2026-12-28-campaign-economy",
         "date": "2026-12-28",
         "category": "server",

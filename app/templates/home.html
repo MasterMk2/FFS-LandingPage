@@ -109,6 +109,14 @@
       <span class="sr-mission truncate" title="{{ s.mission or '-' }}">{{ s.mission or '-' }}{% if s.theatre %} <span class="sr-theatre">({{ s.theatre }})</span>{% endif %}</span>
       <span class="sr-players">{{ t('home_players').format(n=s.players) }}</span>
       <span class="sr-addr mono">{% if s.address %}{{ s.address }}{% endif %}{% if s.password %} · {{ t('home_password') }}{% endif %}</span>
+      {% if campaign and s.name == campaign_server %}
+      {% set teams = campaign.teams %}
+      <a class="sr-campaign" href="/campaign">
+        {%- if campaign.stale %}{{ t('camp_home_stale').format(at=campaign.updated_at) }}{% else %}{{ t('camp_home') }}{% endif %}: {% if campaign.decided %}{{ campaign.result }} · {% endif -%}
+        {{ teams[0].label }} {{ teams[0].points }} – {{ teams[1].label }} {{ teams[1].points }}
+        {%- if campaign.clock %} · {{ campaign.clock }}{% endif -%}
+      </a>
+      {% endif %}
     </li>
     {% endfor %}
   </ul>

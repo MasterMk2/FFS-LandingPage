@@ -21,6 +21,20 @@ def test_campaign_page_shows_the_guide_in_both_languages(lang, words):
         assert word in response.text
 
 
+@pytest.mark.parametrize("lang, steps", [
+    ("ja", ["敵を倒すか", "味方の拠点に降りて 10 秒ほど止まると確定", "120 たまると", "倒した物・したこと"]),
+    ("en", ["Destroying enemies", "stay stopped for about 10 seconds", "reach 120", "What you did"]),
+])
+def test_funds_explain_what_happens_before_the_point_table(lang, steps):
+    html = client.get(f"/campaign?lang={lang}").text
+    funds = html.split('id="funds"')[1].split("</section>")[0]
+    found = [funds.index(s) for s in steps]
+
+    assert found == sorted(found)
+    # お知らせからここへ飛ぶ
+    assert 'href="/campaign#funds"' in client.get(f"/news?lang={lang}").text
+
+
 @pytest.mark.parametrize("lang", ["ja", "en"])
 def test_table_of_contents_points_at_existing_sections(lang):
     html = client.get(f"/campaign?lang={lang}").text

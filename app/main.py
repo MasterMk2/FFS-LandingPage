@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import auth, cache, db, dcssb, fitbit as _fitbit, ghc, health_dash, i18n, news, points, sysmon, theme
+from . import auth, cache, campaign, db, dcssb, fitbit as _fitbit, ghc, health_dash, i18n, news, points, sysmon, theme
 
 logging.basicConfig(
     level=logging.INFO,
@@ -104,9 +104,24 @@ async def _fetch_news_remote() -> list[dict]:
 
 
 news_cache = cache.Fetcher(fetch=_fetch_news_remote, interval=60, name="news")
+
+
+async def _fetch_campaign() -> dict | None:
+    """キャンペーンの戦況。ファイルが無いときは直近の値 (一度も無ければ None) のまま。
+
+    書きかけなどで読めないときは campaign.load が例外を出し、Fetcher が直近の値を保つ。
+    """
+    try:
+        return await asyncio.to_thread(campaign.load)
+    except FileNotFoundError:
+        return campaign_cache.get().value
+
+
+campaign_cache = cache.Fetcher(fetch=_fetch_campaign, interval=20, name="campaign")
 ALL_CACHES = [
     servers_cache, load_cache, highscore_cache, tracks_cache,
     sysmon_cache, fitbit_cache, fitbit7d_cache, points_cache, news_cache,
+    campaign_cache,
 ]
 
 
@@ -456,6 +471,12 @@ def _home_servers() -> tuple[str, list[dict]]:
     return "ok", rows
 
 
+def _campaign_view(request: Request) -> dict | None:
+    """いまの戦況の表示。まだ一度も届いていなければ None。"""
+    data = campaign_cache.get().value
+    return campaign.view(data, i18n.resolve_lang(request), int(time.time())) if data else None
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     servers_state, servers = _home_servers()
@@ -467,6 +488,9 @@ async def home(request: Request):
         "total_players": sum(s["players"] for s in servers),
         "servers_state": servers_state,
         "servers_age": _fmt_age(servers_cache.get().fetched_at, i18n.resolve_lang(request)),
+        # キャンペーンのサーバーの行にだけ足す戦況
+        "campaign_server": campaign.SERVER_NAME,
+        "campaign": _campaign_view(request),
         # サーバーの下に最新 3 件の見出しだけを出す。全文は /news
         "news_latest": news.entries(i18n.resolve_lang(request), limit=3, remote=news_cache.get().value),
     })
@@ -486,7 +510,12 @@ async def guide_page(request: Request):
 
 @app.get("/campaign", response_class=HTMLResponse)
 async def campaign_page(request: Request):
-    return render(request, "campaign.html")
+    return render(request, "campaign.html", {"campaign": _campaign_view(request)})
+
+
+@app.get("/panel/campaign", response_class=HTMLResponse)
+async def panel_campaign(request: Request):
+    return render(request, "campaign_panel.html", {"campaign": _campaign_view(request)})
 
 
 @app.get("/hermes", response_class=HTMLResponse)

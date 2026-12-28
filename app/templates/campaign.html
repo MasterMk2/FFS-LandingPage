@@ -205,6 +205,7 @@
       <li><strong>敵の補給を断つ</strong>: 守備を減らした前線の敵の拠点へ向かう、トラックの縦隊を落とします。その便では守備が直りません。倒した車両は点になります。敵の補給の車列は、F10 の地図にもメニューにも出ません。</li>
       <li>荷を降ろすと、残っているトラック 1 台につき守備が 2 両戻ります (1 つの拠点で 8 両まで)。残っていた車両の傷と弾も元に戻ります。</li>
       <li>向かう目安は、はじめから持っている FARP なら守備が 3 両以下、飛行場と、前哨など途中で占領した拠点なら 5 両以下です。<strong>主拠点の守備は、減っても車列では戻りません。</strong>前線でない拠点と、隣に味方の拠点が無い拠点へも出ません。</li>
+      <li>前線でない拠点 (隣が全部味方の拠点。主拠点を除く) の守備は、近くに敵がいなければ、車列なしで陣営ごとに 30 分に 1 か所・4 両まで戻ります (8 両まで)。1 回に資金を 5 使います。</li>
       <li>出発から荷を降ろすまで、少なくとも 20 分かかります。早く着いたときは、その場で待ちます。拠点に敵がいる間は降ろせません。</li>
       <li>1 便に陣営の資金を 10 使います。途中で全滅すると、資金は戻りません。同じ拠点への次の便は、前の便が出てから 1 時間以上あとです。資金が足りない間は、陣営ごとに 2 時間に 1 回だけ無料で出ます。</li>
       <li>守備を全滅させた敵の拠点へも、車列が向かうことがあります。着くと、護衛の 2 両が拠点を取り返します。</li>
@@ -263,6 +264,7 @@
       <li><strong>Cut off the enemy's supplies</strong>: after you thin out the garrison of an enemy frontline base, look for a column of trucks heading there and destroy it. That delivery will not repair the garrison, and the vehicles you destroy give points. Enemy supply convoys are not shown on the F10 map or in the menu.</li>
       <li>Each truck that is left when the convoy unloads brings back 2 garrison vehicles (up to 8 at one base). The surviving vehicles are also repaired and rearmed.</li>
       <li>As a guide, a convoy goes to a FARP your side has held from the start when 3 or fewer garrison vehicles are left, and to an airbase or a base captured during the round (such as an outpost) when 5 or fewer are left. <strong>Convoys never rebuild the garrison of a main base.</strong> They also do not go to bases behind the front line, or to bases with no friendly base next to them.</li>
+      <li>At bases behind the front line (all neighbors friendly, main bases excluded), garrisons recover without a convoy while no enemy is near: up to 4 vehicles at one base every 30 minutes per side, up to 8 in total. Each time costs 5 in funds.</li>
       <li>It takes at least 20 minutes from setting out to unloading. A convoy that gets there early waits. It cannot unload while enemies are at the base.</li>
       <li>Each convoy costs your side 10 in funds, which are not returned if it is wiped out. The next convoy to the same base sets out at least 1 hour after the last one. While funds are short, each side gets one free convoy every 2 hours.</li>
       <li>A convoy may also head for an enemy base whose garrison you have wiped out. When it arrives, its 2 escorts take the base back.</li>
@@ -352,7 +354,7 @@
           <tr><td>自分</td><td>自分の陣営と位置、この飛行の戦果</td></tr>
           <tr><td>輸送</td><td>兵を乗せる・物資を積む・降ろす・積み荷 (輸送ヘリのときだけ)</td></tr>
           <tr><td>Language</td><td>日本語・English</td></tr>
-          <tr><td>GCI</td><td>味方のレーダー (AWACS、飛行場の防空など) に映っている敵機の方位 (磁方位)・距離・高度を答えます。近づく敵機は自動でも知らせます (切れます)。「常時表示の入・切」で、一覧を画面に出したままにできます (その間、サーバーからの予告は 10 秒ほどで消えることがあります)</td></tr>
+          <tr><td>GCI</td><td>味方のレーダー (AWACS、飛行場の防空など) に映っている敵機の方位 (磁方位)・距離・高度を答えます。近づく敵機は自動でも知らせます (切れます)。「常時表示の入・切」で、一覧を画面に出したままにできます (その間、サーバーからの予告は 10 秒ほどで消えることがあります)。両陣営の主拠点には<strong>早期警戒レーダー</strong>が 1 基ずつあり、飛行場の防空より遠くの敵機も出ます (山の陰は映りません)。壊されると見える範囲が狭くなり、約 60 分後に再建されます。敵のものを壊すと 3 点です</td></tr>
           {% else %}
           <tr><td>Situation</td><td>Who holds each base, time left until the deadline, kills, and your side's funds</td></tr>
           <tr><td>Front line</td><td>The front, and the progress of captures your side is involved in</td></tr>
@@ -360,7 +362,7 @@
           <tr><td>Me</td><td>Your side and position, and the points for this sortie</td></tr>
           <tr><td>Transport</td><td>Load troops, Load supplies, Unload, Cargo (transport helicopters only)</td></tr>
           <tr><td>Language</td><td>日本語 / English</td></tr>
-          <tr><td>GCI</td><td>Bearing (magnetic), range and altitude of enemy aircraft seen by friendly radar (AWACS, airbase air defenses and so on). Closing aircraft are also called out automatically (you can turn this off). "Always-on picture on/off" keeps the list on screen (while it is on, server announcements may disappear after about 10 seconds)</td></tr>
+          <tr><td>GCI</td><td>Bearing (magnetic), range and altitude of enemy aircraft seen by friendly radar (AWACS, airbase air defenses and so on). Closing aircraft are also called out automatically (you can turn this off). "Always-on picture on/off" keeps the list on screen (while it is on, server announcements may disappear after about 10 seconds). Each side has one <strong>early warning radar</strong> at its main base, which sees enemy aircraft farther out than the airbase air defenses do (but not behind mountains). If it is destroyed, GCI coverage shrinks until the radar is rebuilt about 60 minutes later. Destroying the enemy's gives 3 points</td></tr>
           {% endif %}
         </tbody>
       </table>
@@ -431,7 +433,7 @@
       <li>陣営の固定はまだ入れていません。1 ラウンドの間は、できるだけ同じ陣営で遊んでください。</li>
       <li>試遊版は、攻撃部隊と補給の車列が、行き先の拠点の手前 15 km ほどに出てきます (すぐに地上戦が見られるように)。本番では出発の拠点から進みます。</li>
       <li>資金は陣営のもので、個人の財布や機体の値段はありません。</li>
-      <li>防空網 (早期警戒と連携するもの) は、これから作ります。</li>
+      <li>早期警戒レーダーと連携して動く地対空ミサイルは、これから作ります。</li>
       <li>不具合や気づいたことは、Discord の <code>pvpve-chat</code> へ。</li>
     </ul>
     {% else %}
@@ -439,7 +441,7 @@
       <li>Sides are not locked yet. Please try to stay on the same side for the whole round.</li>
       <li>In this test version, attack groups and supply convoys appear about 15 km short of their target (so you can see ground combat right away). In the final version they will set out from their own base.</li>
       <li>Funds belong to the side: there are no personal wallets or aircraft prices.</li>
-      <li>An integrated air defense network (linked to early warning) is still to come.</li>
+      <li>Surface-to-air missiles that work together with the early warning radars are still to come.</li>
       <li>Please post bugs and anything you notice in <code>pvpve-chat</code> on Discord.</li>
     </ul>
     {% endif %}

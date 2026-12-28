@@ -52,8 +52,8 @@ ITEMS: list[dict] = [
         "date": "2026-12-29",
         "category": "server",
         "title": {
-            "ja": "キャンペーンに、補給の車列と、拠点の占領に手を貸した人への点を入れました",
-            "en": "The campaign now has supply convoys and points for helping to take a base",
+            "ja": "キャンペーンに、補給の車列・早期警戒レーダー・占領に手を貸した人への点を入れました",
+            "en": "The campaign now has supply convoys, early warning radars, and points for helping to take a base",
         },
         "body": {
             "ja": [
@@ -61,6 +61,7 @@ ITEMS: list[dict] = [
                 "前線の拠点の守備が大きく減ると、隣の味方の拠点からトラック 4 台と護衛 2 両が道路を走って向かい、守備を直します。敵も同じです。",
                 "味方の車列は、上から守ってください。敵の車列を落とせば、その便では守備が直りません。"
                 "敵の補給の車列は地図に出ないので、守備を減らした拠点へ向かう道で探します。",
+                "両陣営の主拠点には、早期警戒レーダーも 1 基ずつ置きました。GCI で、これまでより遠くの敵機が分かります。壊されると、約 60 分後に再建されるまで見える範囲が狭くなります。",
                 "あわせて、拠点が味方のものになったとき、そこの地上の敵を倒すか兵を降ろして手を貸した人にも、点が付くようにしました。"
                 "試験中なので、車列がおかしな所で止まるなど、気づいたことがあれば、Discord の pvpve-chat で教えてください。",
             ],
@@ -69,6 +70,7 @@ ITEMS: list[dict] = [
                 "When the garrison of a frontline base has taken heavy losses, 4 trucks and 2 escorts drive there by road from a neighboring friendly base and rebuild it. The enemy does the same.",
                 "Cover your own convoys from above. If you destroy an enemy convoy, that delivery will not repair the garrison. "
                 "Enemy supply convoys are not shown on the map, so look for them on the roads to the bases whose garrisons you have thinned out.",
+                "Each side also has an early warning radar at its main base, so GCI can report enemy aircraft from farther away than before. If the radar is destroyed, coverage shrinks until it is rebuilt about 60 minutes later.",
                 "You also get points when your side takes a base, if you helped by destroying ground enemies there or unloading troops for it. "
                 "This is still being tested, so if you see a convoy stuck somewhere or anything else odd, please tell us in pvpve-chat on Discord.",
             ],

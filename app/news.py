@@ -48,8 +48,8 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
-        "id": "2026-12-29-campaign-supply",
-        "date": "2026-12-29",
+        "id": "2026-12-28-campaign-supply",
+        "date": "2026-12-28",
         "category": "server",
         "title": {
             "ja": "キャンペーンに、補給の車列・早期警戒レーダー・占領に手を貸した人への点を入れました",
@@ -57,7 +57,7 @@ ITEMS: list[dict] = [
         },
         "body": {
             "ja": [
-                "試験中の PvPvE キャンペーン「FFS Campaign test」に、12 月 29 日の朝の再起動で、補給の車列を入れました。"
+                "試験中の PvPvE キャンペーン「FFS Campaign test」に、12 月 28 日の夜の更新で、補給の車列を入れました。"
                 "前線の拠点の守備が大きく減ると、隣の味方の拠点からトラック 4 台と護衛 2 両が道路を走って向かい、守備を直します。敵も同じです。",
                 "味方の車列は、上から守ってください。敵の車列を落とせば、その便では守備が直りません。"
                 "敵の補給の車列は地図に出ないので、守備を減らした拠点へ向かう道で探します。",
@@ -66,7 +66,7 @@ ITEMS: list[dict] = [
                 "試験中なので、車列がおかしな所で止まるなど、気づいたことがあれば、Discord の pvpve-chat で教えてください。",
             ],
             "en": [
-                "As of the restart on the morning of December 29 (JST), \"FFS Campaign test\", the PvPvE campaign we are testing, has supply convoys. "
+                "As of the update on the evening of December 28 (JST), \"FFS Campaign test\", the PvPvE campaign we are testing, has supply convoys. "
                 "When the garrison of a frontline base has taken heavy losses, 4 trucks and 2 escorts drive there by road from a neighboring friendly base and rebuild it. The enemy does the same.",
                 "Cover your own convoys from above. If you destroy an enemy convoy, that delivery will not repair the garrison. "
                 "Enemy supply convoys are not shown on the map, so look for them on the roads to the bases whose garrisons you have thinned out.",

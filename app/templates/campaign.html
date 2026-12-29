@@ -45,14 +45,14 @@
       試験中なので、仕様や数値は予告なく変わり、戦況が巻き戻ることもあります。
       入り方と SRS などのポートは<a href="/guide#connect">プレイヤーガイド</a>にあります。
     </p>
-    <p class="guide-meta subtle">最終更新: 2026-12-29</p>
+    <p class="guide-meta subtle">最終更新: 2026-12-30</p>
     {% else %}
     <p class="subtle">
       This page explains the campaign being tested on the "FFS Campaign test" server, where Blue and Red fight over bases.
       It is still being tested: rules and numbers may change without notice, and progress may be rolled back.
       For how to join, and the SRS and other ports, see the <a href="/guide#connect">Player Guide</a>.
     </p>
-    <p class="guide-meta subtle">Last updated: 2026-12-29</p>
+    <p class="guide-meta subtle">Last updated: 2026-12-30</p>
     {% endif %}
   </header>
 
@@ -87,13 +87,13 @@
     <ul class="guide-list">
       <li>青 (BLUE) と赤 (RED) が、コーカサスの飛行場・FARP・前哨 (13 か所) を奪い合います。地上の部隊は両陣営とも AI が動かします。</li>
       <li>プレイヤーの仕事は、<strong>味方の地上部隊の攻撃を空から支えること</strong>と、<strong>敵の守備や進軍中の部隊を減らすこと</strong>です。空戦・対地攻撃・敵の防空つぶし・ヘリでの兵員輸送のどれで参加しても構いません。</li>
-      <li>迷ったら、自陣営の飛行場から出撃 → F10 の「FFS Campaign」→「前線」で前線の拠点を見る → その方面へ。</li>
+      <li>迷ったら、自陣営の飛行場から出撃してください。20〜50 秒後に、その機体に合う<strong>任務</strong>が 2 つまで出ます (出撃したときに合う任務が無ければ出ません。輸送ヘリ以外は、ラウンドが始まってからの数分がそうです。任務の無い機体 (C-130J など) では、いつも出ません)。後から見るときは F10 →「FFS Campaign」→「任務」。受ける操作は無く、そのまま向かって構いません。ほかの人と同じ任務に行っても大丈夫です。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
       <li>Blue and Red fight over 13 airbases, FARPs and outposts in the Caucasus. AI drives the ground forces on both sides.</li>
       <li>Your job is to <strong>support friendly ground attacks from the air</strong> and to <strong>wear down enemy garrisons and units on the move</strong>. Join in any way you like: air-to-air, ground attack, SEAD, or troop transport by helicopter.</li>
-      <li>Not sure where to go? Take off from one of your side's airbases, open F10 → "FFS Campaign" → "Front line" to see the bases at the front, and head that way.</li>
+      <li>Not sure where to go? Take off from one of your side's airbases. 20 to 50 seconds after you spawn, you get up to two <strong>tasks</strong> that suit your aircraft (nothing appears if there is no task for you at that moment: usually the first few minutes of a round, unless you fly a transport helicopter, and always in aircraft with no tasks, such as the C-130J). To see them later, open F10 → "FFS Campaign" → "Tasks". There is nothing to accept, so just head there. It is fine to go for the same task as someone else.</li>
     </ul>
     {% endif %}
   </section>
@@ -189,7 +189,7 @@
     <ul class="guide-list">
       <li><strong>地上攻撃</strong>: 敵の拠点の守備 (戦車・歩兵戦闘車・防空) と、進軍中の攻撃部隊 (6 両ほどの縦隊。道路を通って拠点へ向かう) を撃つ。守備を全滅させると、その拠点は中立になります。</li>
       <li><strong>敵の防空つぶし (SEAD)</strong>: 拠点の守備には防空が入っています。先に防空を減らすと、味方の攻撃機が入りやすくなります。敵の守備も戻るので、間を空けると、主拠点以外の飛行場では、壊した SA-11 や Hawk が戻っていることがあります。</li>
-      <li><strong>空戦</strong>: 敵の AI の CAP と、敵のプレイヤーの機体を落とす。</li>
+      <li><strong>空戦</strong>: 敵の AI の<a href="#fighters">戦闘機</a>と、敵のプレイヤーの機体を落とす。</li>
       <li>敵の地上・航空を落とすと撃破として数えられ、F10 の「戦況」に陣営ごとの合計が出ます。</li>
     </ul>
     <h4 id="heli">ヘリでの輸送 (UH-1H・Mi-8MT・Mi-24P・CH-47F)</h4>
@@ -255,7 +255,7 @@
     <ul class="guide-list">
       <li><strong>Ground attack</strong>: hit enemy garrisons (tanks, IFVs, air defenses) and attack groups on the move (columns of about 6 vehicles that drive to a base by road). Wipe out a garrison and the base turns neutral.</li>
       <li><strong>SEAD</strong>: every garrison includes air defenses. Thin them out first and friendly strikers can get in more easily. Enemy garrisons recover too, so if you leave it a while, an SA-11 or Hawk you destroyed may be back at any airbase other than the main base.</li>
-      <li><strong>Air-to-air</strong>: shoot down the enemy AI CAP and enemy players.</li>
+      <li><strong>Air-to-air</strong>: shoot down <a href="#fighters">enemy AI fighters</a> and enemy players.</li>
       <li>Ground and air kills are counted, and "Situation" in the F10 menu shows the total for each side.</li>
     </ul>
     <h4 id="heli">Helicopter transport (UH-1H, Mi-8MT, Mi-24P, CH-47F)</h4>
@@ -342,14 +342,30 @@
     {% if ja %}
     <ul class="guide-list">
       <li>飛行場の防空は、ラウンドの開始時に青か赤が持っている飛行場にあります。高く飛べば安全、ではありません。途中で占領した飛行場には入りません。</li>
-      <li><strong>AI の CAP</strong>: あなたの陣営にプレイヤーがいる間、敵の陣営の AI の戦闘機 (赤は MiG-29S・Su-27、青は F-16C・F-15C) が 2 機ずつ、敵の陣営の側の上空を回り、近づいた機体と戦います。最初の 1 人が入って 5 分ほどすると、敵の主拠点の飛行場から離陸して上がってきます。あなたの陣営の人数が多いほど増え (2 人ごとに 1 組、3 組まで)、落とすと 10 分ほどで次が離陸します。</li>
       <li>F10 の地図に出る敵は、拠点へ向かっている<strong>車列</strong>だけです (黄色の円)。敵機と拠点の守備は出ないので、目と機体のセンサー、AWACS、GCI で探します。</li>
+    </ul>
+    <h4 id="fighters">敵の AI の戦闘機</h4>
+    <ul class="guide-list">
+      <li>あなたの陣営に戦闘機に乗っている人がいる間、敵の陣営の AI の戦闘機 (赤は MiG-29S・Su-27、青は F-16C・F-15C) が 2 機ずつ飛行場から離陸し、前線の、敵が持っている拠点の近くの上空を守ります。</li>
+      <li><strong>戦闘機の人がいなければ出ません。</strong>攻撃機 (A-10・Su-25・AV-8B・AJS37)、練習機、輸送機、ヘリだけのときです。戦闘機に乗っている人がいなくなると、5 分ほどで帰っていきます。</li>
+      <li>最初の 1 人が戦闘機に乗ってから 8〜17 分後に離陸し、2 機とも落とすと、代わりの離陸は 13〜22 分後です。同時に飛ぶのは 1〜3 組で、敵の人数が少なく、あなたの陣営で戦闘機に乗っている人が多いほど増えます。</li>
+      <li>敵のレーダーがあなたの飛行機を見つけると、そちらへ向かってきます (戦闘機の人が 1 人でもいれば、攻撃機へも)。ラウンドの開始時からあなたの陣営が持っている飛行場からおよそ 60 km の中にいる間は、わざわざ向かってはきません。</li>
+      <li>ただし、守っている所と、飛んでいる道筋から 45 km (約 25 nm) ほどの内で見つけた相手とは戦うので、60 km の外の味方を追ってきた組に襲われることがあります。前線があなたの陣営の飛行場に近づくと (青ならパサナウリ、赤ならベスランかナリチクを敵に取られたときなど)、守っている所からも届きます。</li>
+      <li>ヘリへは向かわせませんが、この 45 km の内で見つけると、ヘリも襲います。前線の敵の拠点へ兵を運ぶときは、その中に入ります。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
       <li>The airbase air defenses are at the airbases Blue and Red hold when a round starts. Flying high does not make you safe there. Airbases captured during the round do not get them.</li>
-      <li><strong>AI CAP</strong>: while your side has players, enemy AI fighters (MiG-29S and Su-27 for Red, F-16C and F-15C for Blue) patrol their side of the map in pairs and engage aircraft that come close. About 5 minutes after the first player joins, they take off from the enemy main base. The more players on your side, the more pairs (one per two players, up to three); when a pair is shot down, the next takes off about 10 minutes later.</li>
       <li>The only enemies shown on the F10 map are <strong>convoys</strong> heading for a base (yellow circles). Aircraft and garrisons are not shown, so look for them with your eyes, your sensors, AWACS and GCI.</li>
+    </ul>
+    <h4 id="fighters">Enemy AI fighters</h4>
+    <ul class="guide-list">
+      <li>While someone on your side is flying a fighter, enemy AI fighters (MiG-29S and Su-27 for Red, F-16C and F-15C for Blue) take off from their airbases in pairs and patrol near the frontline bases the enemy holds.</li>
+      <li><strong>None come if nobody on your side is in a fighter</strong>, that is, when there are only attack aircraft (A-10, Su-25, AV-8B, AJS37), trainers, transports and helicopters. Once the last fighter pilot leaves, they head home after about 5 minutes.</li>
+      <li>The first pair takes off 8 to 17 minutes after the first player on your side gets into a fighter. If you shoot down both, a replacement pair takes off 13 to 22 minutes later. One to three pairs fly at a time: more when the enemy side has few players and your side has many in fighters.</li>
+      <li>If enemy radar picks up your airplane, they come for you (attack aircraft too, as long as anyone on your side is in a fighter). They do not go out of their way to chase you within about 60 km of an airbase your side has held since the start of the round.</li>
+      <li>They do fight anything they find within about 45 km (25 nm) of the spot they are guarding or of the route they are flying, so a pair chasing someone else outside those 60 km may attack you inside them. Once the front gets close to your airbases (for example, if you are Blue and Red takes Pasanauri, or if you are Red and Blue takes Beslan or Nalchik), they can reach you from the spot they are guarding, too.</li>
+      <li>They are not sent after helicopters, but they will attack a helicopter they find within that 45 km. Flying troops to an enemy frontline base takes you inside it.</li>
     </ul>
     {% endif %}
   </section>
@@ -362,6 +378,7 @@
         <thead><tr><th>{% if ja %}項目{% else %}Item{% endif %}</th><th>{% if ja %}内容{% else %}What it shows{% endif %}</th></tr></thead>
         <tbody>
           {% if ja %}
+          <tr><td>任務</td><td>いま味方の役に立つ仕事のうち、今の機体の型でできるものを、合う順に出します。敵の攻撃部隊を止める・攻撃を受けている拠点を守る・味方が攻めている拠点を叩く。輸送ヘリなら物資と兵を運ぶ先、F-15C ならレーダーに映っている最寄りの敵機。方位 (磁方位) と距離、車列が着くまでの分の目安つきです (積んでいる武器は見ていません)。点は、倒した分・運んだ分・取れた拠点の分だけ付きます。味方のプレイヤーが 1 両でも倒した敵の攻撃部隊が、着く前に全滅すると、陣営の全員に知らせが出ます</td></tr>
           <tr><td>戦況</td><td>全部の拠点の持ち主、締め切りまでの時間、撃破の数、味方の資金</td></tr>
           <tr><td>前線</td><td>前線と、味方が関わる占領の進み</td></tr>
           <tr><td>敵の車列</td><td>拠点へ向かっている敵の攻撃部隊の方位・距離・両数・座標 (約 1 分ごとの位置)。F10 の地図にも黄色の円で出ます</td></tr>
@@ -370,6 +387,7 @@
           <tr><td>Language</td><td>日本語・English。最初は DCS の言語に合わせます (DCS が英語の人は、日本からの接続なら日本語、海外からなら英語)。選んだ言語は、サーバーから抜けるか、次のラウンドが始まるまで続きます</td></tr>
           <tr><td>GCI</td><td>味方のレーダー (AWACS、飛行場の防空など) に映っている敵機の方位 (磁方位)・距離・高度を答えます。近づく敵機は自動でも知らせます (切れます)。「常時表示の入・切」で、一覧を画面に出したままにできます (その間、サーバーからの予告は 10 秒ほどで消えることがあります)。両陣営の主拠点には<strong>早期警戒レーダー</strong>が 1 基ずつあり、飛行場の防空より遠くの敵機も出ます (山の陰は映りません)。壊されると見える範囲が狭くなり、約 60 分後に再建されます。敵のものを壊すと 3 点です</td></tr>
           {% else %}
+          <tr><td>Tasks</td><td>What your aircraft type can do for your side right now, best fit first: stop an enemy attack group, defend a base under attack, or hit a base your side is attacking. Transport helicopters get places to bring supplies and troops, and the F-15C gets the nearest enemy aircraft on radar. Each task shows a magnetic bearing and range, and convoys also show roughly how many minutes until they arrive. It does not check what weapons you are carrying. Tasks give no extra points: you get the usual ones for kills, deliveries and captured bases. When an enemy attack group is wiped out before it arrives and a player on your side destroyed at least one of its vehicles, everyone on your side is told</td></tr>
           <tr><td>Situation</td><td>Who holds each base, time left until the deadline, kills, and your side's funds</td></tr>
           <tr><td>Front line</td><td>The front, and the progress of captures your side is involved in</td></tr>
           <tr><td>Enemy convoys</td><td>Bearing, range, vehicle count and coordinates of enemy attack groups heading for a base (updated about once a minute). They also appear as yellow circles on the F10 map</td></tr>
@@ -447,7 +465,7 @@
       <li>陣営の固定はまだ入れていません。1 ラウンドの間は、できるだけ同じ陣営で遊んでください。</li>
       <li>試遊版は、攻撃部隊と補給の車列が、行き先の拠点の手前 15 km ほどに出てきます (すぐに地上戦が見られるように)。本番では出発の拠点から進みます。</li>
       <li>資金は陣営のもので、個人の財布や機体の値段はありません。</li>
-      <li>拠点の周りと道の上の、壊れた車両と機体の残骸は、順に片付きます (12/29 から。試験中)。近くに人がいる拠点は後回しにしますが、1 時間に 1 回ほどと、主拠点から AI の戦闘機が出るときは、人がいても片付くので、目の前で消えることがあります。</li>
+      <li>拠点の周りと道の上の、壊れた車両と機体の残骸は、順に片付きます (12/29 から。試験中)。近くに人がいる拠点は後回しにしますが、1 時間に 1 回ほどと、飛行場から AI の戦闘機が出るときは、人がいても片付くので、目の前で消えることがあります。</li>
       <li>不具合や気づいたことは、Discord の <code>pvpve-chat</code> へ。</li>
     </ul>
     {% else %}
@@ -455,7 +473,7 @@
       <li>Sides are not locked yet. Please try to stay on the same side for the whole round.</li>
       <li>In this test version, attack groups and supply convoys appear about 15 km short of their target (so you can see ground combat right away). In the final version they will set out from their own base.</li>
       <li>Funds belong to the side: there are no personal wallets or aircraft prices.</li>
-      <li>Wrecks of vehicles and aircraft around bases and on the roads are cleared away bit by bit (new as of December 29, still being tested). Bases with players nearby are left until later, but about once an hour, and whenever AI fighters take off from a main base, wrecks are cleared even with players around, so you may see one vanish in front of you.</li>
+      <li>Wrecks of vehicles and aircraft around bases and on the roads are cleared away bit by bit (new as of December 29, still being tested). Bases with players nearby are left until later, but about once an hour, and whenever AI fighters take off from an airbase, wrecks are cleared even with players around, so you may see one vanish in front of you.</li>
       <li>Please post bugs and anything you notice in <code>pvpve-chat</code> on Discord.</li>
     </ul>
     {% endif %}

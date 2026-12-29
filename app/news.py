@@ -48,6 +48,37 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-30-campaign-tasks-fighters",
+        "date": "2026-12-30",
+        "category": "server",
+        "title": {
+            "ja": "キャンペーンに任務の案内を足し、敵の AI の戦闘機の出方を変えました",
+            "en": "The campaign now suggests tasks, and enemy AI fighters work differently",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」で、出撃して 20〜50 秒たつと、乗っている機体に合う任務が 2 つまで画面に出るようにしました。"
+                "敵の攻撃部隊を止める、攻撃を受けている拠点を守る、兵や物資を運ぶなど、いま味方の役に立つ仕事を、方位と距離つきで出します。"
+                "受ける操作は要りません。F10 の「FFS Campaign」→「任務」で、いつでも見直せます。",
+                "敵の AI の戦闘機は、前線の近くの上空を守り、レーダーで見つけた飛行機へ向かってくるようになりました。あなたの陣営に戦闘機に乗っている人がいる間だけ、2 機ずつ飛行場から離陸してきます。"
+                "攻撃機や練習機、輸送機、ヘリだけのときは出ません。",
+                "どちらも試験中です。任務の内容がおかしい、敵機が強すぎる・弱すぎるなど、気づいたことがあれば、Discord の pvpve-chat で教えてください。",
+            ],
+            "en": [
+                "In \"FFS Campaign test\", the PvPvE campaign we are testing, you now see up to two tasks that suit your aircraft 20 to 50 seconds after you spawn. "
+                "They are jobs that help your side right now, such as stopping an enemy attack group, defending a base under attack, or carrying troops and supplies, each with a bearing and range. "
+                "There is nothing to accept, and you can check them any time under F10 → \"FFS Campaign\" → \"Tasks\".",
+                "Enemy AI fighters now guard the sky near the front and come for airplanes their radar picks up. They take off from their airbases in pairs, but only while someone on your side is flying a fighter. "
+                "None come if your side has only attack aircraft, trainers, transports and helicopters.",
+                "Both are still being tested. If a task makes no sense, the fighters feel too strong or too weak, or anything else looks odd, please tell us in pvpve-chat on Discord.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign#menu", "ja": "任務の見方", "en": "How tasks work"},
+            {"href": "/campaign#fighters", "ja": "敵の AI の戦闘機の決まり", "en": "How enemy AI fighters behave"},
+        ],
+    },
+    {
         "id": "2026-12-29-campaign-heli-supply",
         "date": "2026-12-29",
         "category": "server",

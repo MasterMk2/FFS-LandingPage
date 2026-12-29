@@ -367,7 +367,7 @@
           <tr><td>敵の車列</td><td>拠点へ向かっている敵の攻撃部隊の方位・距離・両数・座標 (約 1 分ごとの位置)。F10 の地図にも黄色の円で出ます</td></tr>
           <tr><td>自分</td><td>自分の陣営と位置、この飛行の戦果</td></tr>
           <tr><td>輸送</td><td>兵を乗せる・物資を積む・降ろす・積み荷 (輸送ヘリのときだけ)</td></tr>
-          <tr><td>Language</td><td>日本語・English</td></tr>
+          <tr><td>Language</td><td>日本語・English。最初は DCS の言語に合わせます (DCS が英語の人は、日本からの接続なら日本語、海外からなら英語)。選んだ言語は、サーバーから抜けるか、次のラウンドが始まるまで続きます</td></tr>
           <tr><td>GCI</td><td>味方のレーダー (AWACS、飛行場の防空など) に映っている敵機の方位 (磁方位)・距離・高度を答えます。近づく敵機は自動でも知らせます (切れます)。「常時表示の入・切」で、一覧を画面に出したままにできます (その間、サーバーからの予告は 10 秒ほどで消えることがあります)。両陣営の主拠点には<strong>早期警戒レーダー</strong>が 1 基ずつあり、飛行場の防空より遠くの敵機も出ます (山の陰は映りません)。壊されると見える範囲が狭くなり、約 60 分後に再建されます。敵のものを壊すと 3 点です</td></tr>
           {% else %}
           <tr><td>Situation</td><td>Who holds each base, time left until the deadline, kills, and your side's funds</td></tr>
@@ -375,7 +375,7 @@
           <tr><td>Enemy convoys</td><td>Bearing, range, vehicle count and coordinates of enemy attack groups heading for a base (updated about once a minute). They also appear as yellow circles on the F10 map</td></tr>
           <tr><td>Me</td><td>Your side and position, and the points for this sortie</td></tr>
           <tr><td>Transport</td><td>Load troops, Load supplies, Unload, Cargo (transport helicopters only)</td></tr>
-          <tr><td>Language</td><td>日本語 / English</td></tr>
+          <tr><td>Language</td><td>日本語 / English. It starts in Japanese if your DCS is in Japanese, and in English otherwise. If your DCS is in English and you connect from Japan, it starts in Japanese. Your choice lasts until you leave the server or the next round starts</td></tr>
           <tr><td>GCI</td><td>Bearing (magnetic), range and altitude of enemy aircraft seen by friendly radar (AWACS, airbase air defenses and so on). Closing aircraft are also called out automatically (you can turn this off). "Always-on picture on/off" keeps the list on screen (while it is on, server announcements may disappear after about 10 seconds). Each side has one <strong>early warning radar</strong> at its main base, which sees enemy aircraft farther out than the airbase air defenses do (but not behind mountains). If it is destroyed, GCI coverage shrinks until the radar is rebuilt about 60 minutes later. Destroying the enemy's gives 3 points</td></tr>
           {% endif %}
         </tbody>

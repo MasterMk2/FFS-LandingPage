@@ -48,6 +48,33 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-29-long-uptime-fps-fixed",
+        "date": "2026-12-29",
+        "category": "fix",
+        "title": {
+            "ja": "長く動かしたサーバーの FPS が下がる件を、全サーバーで直しました",
+            "en": "Fixed on every server: FPS dropping after many hours of uptime",
+        },
+        "body": {
+            "ja": [
+                "起動から 12 時間ほどたつと FPS が下がっていく件 (12 月 27 日のお知らせ) を直した部品を、29 日の午前にすべてのサーバーへ入れました。",
+                "先に試した Server 5 では、23 時間動かしても平均 118 FPS のままでした。前は同じころに 50 台まで落ちていました。"
+                "ただ、試した間にいたのは最大 3 人で、人が多い日に長く動かしたときのことはまだ確かめていません。重くなったと感じたら、Discord で教えてください。",
+                "入れ替えのため、29 日の 10 時台に、動いていたサーバーを 1 回 1〜4 分ほど止めました。Server 1 と 2 は 2 回です。どれも誰もいない時間です。",
+            ],
+            "en": [
+                "On the morning of December 29 (JST), every server got the corrected component for the problem we posted about on December 27, where FPS started to drop about 12 hours after launch.",
+                "On Server 5, where we tried it first, FPS still averaged 118 after 23 hours. Before the fix it had sunk to the 50s by that point. "
+                "No more than 3 players were on during that test, though, so we have not yet seen how a long run goes on a busy day. If a server feels slow, please tell us on Discord.",
+                "To swap the component, we stopped each running server for about 1 to 4 minutes between 10:00 and 11:00 on the 29th, and Servers 1 and 2 twice. Nobody was on at the time.",
+            ],
+        },
+        "links": [
+            {"href": "/known-issues#wine-heap-free-list-uptime", "ja": "原因と直し方の記録 (Known Issues)", "en": "What went wrong and how we fixed it (Known Issues)"},
+            {"href": "/news#2026-12-27-long-uptime-fps", "ja": "12 月 27 日のお知らせ", "en": "The December 27 post"},
+        ],
+    },
+    {
         "id": "2026-12-28-campaign-supply",
         "date": "2026-12-28",
         "category": "server",

@@ -91,7 +91,7 @@ tracked ファイルには書かない**。
 |---|---|
 | [app/main.py](../../../app/main.py) | FastAPI エントリ・ルート定義・cache 起動 (lifespan)・`render()` で lang/t を全テンプレに注入 |
 | [app/news.py](../../../app/news.py) | お知らせの記事 (`ITEMS`) と、1 言語に畳んで新しい順に返す `entries()`・月ごとにまとめる `by_month()`。Bot で公開された記事は `remote_items()` で同じ形にし、`entries(remote=…)` で合わせる (同じ id は `ITEMS` が勝つ)。形の崩れた記事・`/` と `https://` 以外のリンクは飛ばす (サイトは落とさない) |
-| [app/i18n.py](../../../app/i18n.py) | JA/EN i18n。辞書 (`MESSAGES`) と言語解決 (`?lang=` → cookie `ffs_lang` → `Accept-Language` → ja)。長文はテンプレ内 `{% if lang == 'ja' %}` ブロックで対応。HTMX polling は cookie で言語継承 |
+| [app/i18n.py](../../../app/i18n.py) | JA/EN i18n。辞書 (`MESSAGES`) と言語解決 (`?lang=` → cookie `ffs_lang` → `Accept-Language` (ja も en も無ければ en) → ja)。長文はテンプレ内 `{% if lang == 'ja' %}` ブロックで対応。HTMX polling は cookie で言語継承 |
 | [app/cache.py](../../../app/cache.py) | `Fetcher[T]` — 周期リフレッシュ付き in-memory cache |
 | [app/dcssb.py](../../../app/dcssb.py) | DCSSB WebService クライアント (RestAPI + /tracks) |
 | [app/db.py](../../../app/db.py) | postgres `serverstats` を RO で SELECT、時系列と SVG スパークライン生成 |

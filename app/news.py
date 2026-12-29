@@ -48,6 +48,36 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-29-campaign-heli-supply",
+        "date": "2026-12-29",
+        "category": "server",
+        "title": {
+            "ja": "キャンペーンで、ヘリの物資で拠点の守備を直せるようにしました",
+            "en": "In the campaign, helicopter supplies can now repair a base's garrison",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」で、輸送ヘリの物資を味方の拠点に降ろすと、減った守備を直せるようにしました。"
+                "これまでは、守備を 1 部隊増やすことしかできませんでした。",
+                "味方の拠点で「物資を積む」と、守備の足りない拠点と、足りない両数が画面に出ます。別の拠点へ運んで降ろすと、戦闘車両が 1 回に 4 両まで、合わせて 8 両まで戻ります (主拠点を除く)。"
+                "残っていた車両の傷と弾も元に戻ります。補給の車列が来ない、前線でない拠点も直せます。",
+                "拠点の周りと道の上に残る、壊れた車両と機体の残骸も、順に片付くようになりました。目の前で消えることがありますが、不具合ではありません。",
+                "どちらも試験中です。物資を降ろせない、守備がおかしな所に出るなど、気づいたことがあれば、Discord の pvpve-chat で教えてください。",
+            ],
+            "en": [
+                "In \"FFS Campaign test\", the PvPvE campaign we are testing, supplies unloaded from a transport helicopter at a friendly base can now replace the vehicles its garrison has lost. "
+                "Until now, they could only add one more group.",
+                "Choose \"Load supplies\" at a friendly base and the screen shows which bases are short of vehicles, and by how many. Fly to a different base and unload, and up to 4 combat vehicles come back per delivery, up to 8 in total (main bases excluded). "
+                "The surviving vehicles are repaired and rearmed as well. This also works at bases behind the front line, where supply convoys do not go.",
+                "Wrecks of vehicles and aircraft around bases and on the roads are now cleared away bit by bit. If one vanishes in front of you, that is not a bug.",
+                "Both are still being tested, so if you cannot unload supplies, a garrison appears somewhere strange, or anything else looks odd, please tell us in pvpve-chat on Discord.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign#heli", "ja": "ヘリでの輸送の決まり", "en": "How helicopter transport works"},
+        ],
+    },
+    {
         "id": "2026-12-29-long-uptime-fps-fixed",
         "date": "2026-12-29",
         "category": "fix",

@@ -4,8 +4,8 @@ templates with ``{% if lang == 'ja' %}`` blocks.
 Language resolution order:
   1. ``?lang=`` query param (the middleware also persists it to a cookie)
   2. ``ffs_lang`` cookie
-  3. ``Accept-Language`` header (first recognized tag)
-  4. ``ja`` (default)
+  3. ``Accept-Language`` header (first ja/en tag; ``en`` if it only lists other languages)
+  4. ``ja`` (default: no header, as with most search crawlers)
 """
 from __future__ import annotations
 
@@ -571,6 +571,8 @@ def resolve_lang(request) -> str:
     """query param → cookie → Accept-Language → ja.
 
     query param は middleware が cookie 化するので次回以降も同じ言語になる。
+    ブラウザの設定に ja も en も無い人 (ドイツ語だけ等) には en を出す。設定を
+    送ってこない相手 (Google の巡回など) は ja のままにする。
     """
     lang = normalize(request.query_params.get("lang"))
     if lang:
@@ -579,13 +581,16 @@ def resolve_lang(request) -> str:
     if lang:
         return lang
     header = request.headers.get("accept-language") or ""
+    fallback = "ja"
     for part in header.split(","):
         tag = part.split(";")[0].strip().lower()
         if tag.startswith("en"):
             return "en"
         if tag.startswith("ja"):
             return "ja"
-    return "ja"
+        if tag[:1].isalpha():
+            fallback = "en"
+    return fallback
 
 
 def t(lang: str, key: str) -> str:

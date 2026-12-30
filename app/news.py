@@ -48,6 +48,33 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2026-12-30-web-gca-scope",
+        "date": "2026-12-30",
+        "category": "tool",
+        "title": {
+            "ja": "Web GCA の機体の向きを直し、距離を対数表示にしました",
+            "en": "Web GCA: aircraft headings fixed, logarithmic range added",
+        },
+        "body": {
+            "ja": [
+                "GCA と LSO のスコープで、滑走路によって機体の記号が違う方を向いていた不具合を直しました。"
+                "方位スコープでは滑走路に対する機首の向き、仰角スコープでは上昇・降下の向きを指します。",
+                "GCA の距離は、実物の PAR と同じように、接地点に近いほど大きく見える対数目盛りになりました。"
+                "前の表示のままのときは、ページを再読み込みしてください。",
+            ],
+            "en": [
+                "On the GCA and LSO scopes, aircraft symbols pointed the wrong way on some runways. "
+                "This is fixed: the azimuth scope now shows the nose direction relative to the runway, "
+                "and the elevation scope shows climb or descent.",
+                "GCA range is now logarithmic, like a real PAR, so the last miles before touchdown appear larger. "
+                "If you still see the old display, reload the page.",
+            ],
+        },
+        "links": [
+            {"href": "/gca/", "ja": "Web GCA", "en": "Web GCA"},
+        ],
+    },
+    {
         "id": "2026-12-30-campaign-tasks-fighters",
         "date": "2026-12-30",
         "category": "server",

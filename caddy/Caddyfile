@@ -31,6 +31,9 @@
 {
 	admin off
 	email xxxx@gmail.com
+	# 証明書の鍵は P-384 (既定は P-256)。NIST は 384 ビット未満の曲線を 2027-12-31 の後は認めない。
+	# 効くのは次の発行・更新から (取得済みの証明書はそのまま使われる)。耐量子の鍵交換 X25519MLKEM768 は Caddy の既定で有効。
+	key_type p384
 	log {
 		output stdout
 		format console
@@ -81,7 +84,7 @@
 # 取り出してローカルの caddy で試験するので、snippet の中で外のものを参照しないこと。
 #
 # 置き場所: compose の caddy に FFS_UPDATES_DIR を /srv/updates として read-only で渡す (git 管理外)。
-#   /srv/updates/<product>/update.json   署名付き manifest (Ed25519。検証はアプリ側。サーバーは置き場所だけ)
+#   /srv/updates/<product>/update.json   署名付き manifest (ML-DSA-87。旧版向けに Ed25519 も併記。検証はアプリ側。サーバーは置き場所だけ)
 #   /srv/updates/<product>/files/...     アプリの更新処理が取得する成果物
 #   /srv/updates/<product>/full/...      ブラウザで落とすフルインストーラと index.html
 #

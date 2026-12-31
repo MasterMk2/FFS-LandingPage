@@ -81,8 +81,8 @@ FFS DCS コミュニティの **公開ランディング + ステータスサイ
 ## 更新配信 (/updates/)
 
 EddiePDF / Transinglater / IshikawADE / GUNYUPDF / ALLOCR / DcsMissionStudio のアプリ内更新の取得元。Caddy の file_server で
-`FFS_UPDATES_DIR` (git 管理外) を配るだけで、アプリは置かれた `update.json` の Ed25519 署名を、
-製品に埋め込んだ公開鍵で検証してから使う。サーバーには秘密鍵を置かない。
+`FFS_UPDATES_DIR` (git 管理外) を配るだけで、アプリは置かれた `update.json` の ML-DSA-87 署名
+(2026 年までに配った版は、併記した Ed25519 署名) を、製品に埋め込んだ公開鍵で検証してから使う。サーバーには秘密鍵を置かない。
 
 - `/updates/<製品>/update.json` (署名付き manifest)、`files/` (アプリが取る成果物)、`full/` (ブラウザ用のフルインストーラ)
 - `dcs-mission-studio` は公開。それ以外は basic_auth の「パス」が要る (ID `<製品>-<名前>` はその製品だけ、
@@ -251,7 +251,7 @@ HTTP handler は upstream (DCSSB / postgres) に直接触らず、**バックグ
 
 ## TLS 自動更新
 
-Caddy v2 の `certmagic` が 30 日前に LE 証明書を自動更新。証明書と ACME アカウントは
+Caddy v2 の `certmagic` が 30 日前に LE 証明書を自動更新。鍵は P-384 (`caddy/Caddyfile` の `key_type`。設定を変えると次の更新から効く)。証明書と ACME アカウントは
 `caddy_data` docker volume に永続化。コンテナ再作成でも保持される。
 
 更新の前提:

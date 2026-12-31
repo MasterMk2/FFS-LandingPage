@@ -48,6 +48,40 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2027-01-01-campaign-tactical-commander",
+        "date": "2027-01-01",
+        "category": "server",
+        "title": {
+            "ja": "キャンペーンに Tactical Commander の枠を足し、守備の並べ方を変えました",
+            "en": "The campaign now has Tactical Commander slots, and garrisons are laid out differently",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」に、Tactical Commander の枠を両陣営に 4 つずつ足しました。DCS: Combined Arms を持っている人なら、誰でも入れます。"
+                "F10 の地図で味方の地上部隊を選んで動かしたり、車両を自分で運転したりできます。指示を出さない部隊は、今までどおり AI が動かします。",
+                "拠点の守備は、大きな弧や輪に並べるのをやめ、防空・戦車・歩兵戦闘車などの組に分けて、別々の場所に置くようにしました (守備の少ない拠点では 1 組です)。なるべく平らで開けた所を選びます。"
+                "車両の種類と数は同じですが、いる場所は前と変わっています。",
+                "攻撃部隊と補給の車列は、飛行場の滑走路をなるべく避ける道順にしました。滑走路の上で壊れると、残骸が片付くまで AI の機体が離着陸できなくなるためです。"
+                "うまく避けられるかは、まだ確かめている途中です。撃ち合いになると、滑走路に入ることもあります。",
+                "どれも試験中です。Tactical Commander は、人が入って動かすのはこれからなので、うまく動かせない部隊があるかもしれません。"
+                "車両が滑走路に入る、守備が建物や木に埋まっているなど、気づいたことがあれば、Discord の pvpve-chat で教えてください。",
+            ],
+            "en": [
+                "\"FFS Campaign test\", the PvPvE campaign we are testing, now has 4 Tactical Commander slots on each side, open to anyone who owns DCS: Combined Arms. "
+                "Pick friendly ground units on the F10 map and give them orders, or drive a vehicle yourself. AI still runs every unit you do not give orders to.",
+                "Garrisons used to stand in one big arc or ring. They are now split into groups, such as air defenses, tanks and IFVs, that stand in separate places, on flat, open ground where possible (a small garrison forms a single group). "
+                "The types and numbers of vehicles are the same, but they are no longer where they used to be.",
+                "Attack groups and supply convoys now take routes that keep off airbase runways where possible, because a wreck on a runway stops AI aircraft from taking off and landing until it is cleared. "
+                "We are still checking how well this works, and vehicles may still end up on a runway during a fight.",
+                "All of this is still being tested. Nobody has played from the Tactical Commander slots yet, so some units may not respond properly. "
+                "If vehicles drive onto a runway, a garrison is stuck in buildings or trees, or anything else looks odd, please tell us in pvpve-chat on Discord.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign#commander", "ja": "Tactical Commander でできること", "en": "What a Tactical Commander can do"},
+        ],
+    },
+    {
         "id": "2026-12-30-web-gca-scope",
         "date": "2026-12-30",
         "category": "tool",

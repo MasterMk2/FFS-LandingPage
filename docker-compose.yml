@@ -15,7 +15,6 @@
 #   CADDY_HTTP_PORT / CADDY_HTTPS_PORT  ルータから 80/443 を転送するホスト側ポート
 #   HERMES_LINE_WEBHOOK_UPSTREAM        /line/webhook の転送先 (LAN 内の host:port)
 #   HERMES_GCAL_WEBHOOK_UPSTREAM        /google/calendar/watch の転送先 (同上)
-#   IYAKUSAI_LINE_WEBHOOK_UPSTREAM      line.iyakusai.com /webhook の転送先 (同上)
 # 任意: APP_UID / APP_GID (既定 10001)、TRACK_DOWNLOAD_CONCURRENCY (既定 4)、
 #       TRACK_DOWNLOAD_PER_CLIENT (既定 2)、
 #       FFS_CAMPAIGN_DIR (既定 ./campaign-status)、
@@ -134,7 +133,6 @@ services:
       # {$VAR} で参照する。内部アドレスを公開リポジトリに書かないよう .env に置く。
       HERMES_LINE_WEBHOOK_UPSTREAM: "${HERMES_LINE_WEBHOOK_UPSTREAM:?/line/webhook の転送先 host:port を .env に設定してください}"
       HERMES_GCAL_WEBHOOK_UPSTREAM: "${HERMES_GCAL_WEBHOOK_UPSTREAM:?/google/calendar/watch の転送先 host:port を .env に設定してください}"
-      IYAKUSAI_LINE_WEBHOOK_UPSTREAM: "${IYAKUSAI_LINE_WEBHOOK_UPSTREAM:?line.iyakusai.com /webhook の転送先 host:port を .env に設定してください}"
     ports:
       # ホスト側のポート番号は .env で指定する。
       - "${CADDY_HTTP_PORT:?ルータから 80/tcp を転送するホスト側ポートを .env に設定してください}:80/tcp"

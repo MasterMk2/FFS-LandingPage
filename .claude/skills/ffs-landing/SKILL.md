@@ -1,6 +1,6 @@
 ---
 name: ffs-landing
-description: Use when working on this repo (FFS-LandingPage) — FastAPI + Jinja2 + HTMX + Caddy による FFS DCS コミュニティの公開ランディング / ステータス / リーダーボード / リプレイ DL サイト。Caddy リバプロで freedomflight.jp / sneaker / lardoon / gravitymap サブドメインと line.iyakusai.com を HTTPS 終端、DCSSB RestAPI + postgres (serverstats) を参照。app/{main.py,dcssb.py,db.py,cache.py,templates,static} 編集や docker-compose.yml のネットワーク/ポート、caddy/Caddyfile、姉妹リポジトリ ffs-dcs-server の .env API_KEY / nodes.yaml extension に触る作業で自動 load。
+description: Use when working on this repo (FFS-LandingPage) — FastAPI + Jinja2 + HTMX + Caddy による FFS DCS コミュニティの公開ランディング / ステータス / リーダーボード / リプレイ DL サイト。Caddy リバプロで freedomflight.jp / sneaker / lardoon / gravitymap サブドメインを HTTPS 終端、DCSSB RestAPI + postgres (serverstats) を参照。app/{main.py,dcssb.py,db.py,cache.py,templates,static} 編集や docker-compose.yml のネットワーク/ポート、caddy/Caddyfile、姉妹リポジトリ ffs-dcs-server の .env API_KEY / nodes.yaml extension に触る作業で自動 load。
 ---
 
 # FFS-LandingPage スキル
@@ -25,23 +25,23 @@ DCS サーバ本体・DCSSB・postgres・ネットワーク設計は **姉妹リ
                              ▼
                         [ ffs-caddy ]
                          :80 / :443 (TLS 終端 + Host 振り分け + 共通セキュリティヘッダ)
-       ┌──────────────┬──────────────────┬──────────────┬──────────────┬──────────────┐
-       ▼              ▼                  ▼              ▼              ▼              ▼
-  freedomflight   sneaker.           lardoon.       gravitymap.    line.iyakusai  (catch-all)
-  .jp             freedomflight.jp   ~.jp           ~.jp           .com           → 404
-       │              │                  │              │              │
-  reverse_proxy   reverse_proxy      reverse_proxy  file_server    /webhook のみ
-  ffs-website:8000 ffs-sneaklardooon  ffs-sneak ~    ./gravitymap/  LAN 内の別ホスト
-  (本 repo の本体)   :7788              :3883                         (.env で指定)
+       ┌──────────────┬──────────────────┬──────────────┬──────────────┐
+       ▼              ▼                  ▼              ▼              ▼
+  freedomflight   sneaker.           lardoon.       gravitymap.    (catch-all)
+  .jp             freedomflight.jp   ~.jp           ~.jp           → 404
+       │              │                  │              │
+  reverse_proxy   reverse_proxy      reverse_proxy  file_server
+  ffs-website:8000 ffs-sneaklardooon  ffs-sneak ~    ./gravitymap/
+  (本 repo の本体)   :7788              :3883
        │
        ├─ dcs_network  → dcs-server-1:9876 (DCSSB RestAPI + /tracks)
        └─ db_network   → ffs-postgres:5432 (serverstats RO)
 ```
 
 ffs-website 本体は **ホストへ直接 publish しない** (Caddy 経由のみ)。
-gravitymap / line.iyakusai.com は DCS サーバとは無関係のサイトだが、同じ Caddy
+gravitymap は DCS サーバとは無関係のサイトだが、同じ Caddy
 で一緒にホストしている (公開 IP が 1 本のため Host ヘッダで振り分け)。
-iyakusai.com / www / 2025 は公開 DNS が別ホストを向いていて、ここの Caddy には
+iyakusai.com / www / 2025 / line は公開 DNS が別ホストを向いていて、ここの Caddy には
 届かないのでサイトブロックを置いていない。リポジトリの `iyakusai/` は
 コンテンツの原本として残している (この repo の Caddy では配信しない)。
 
@@ -70,7 +70,6 @@ tracked ファイルには書かない**。
 | `https://freedomflight.jp/tracks` | リプレイ (.trk) 一覧とダウンロード | `tracks_page()` / [tracks.html](../../../app/templates/tracks.html) |
 | `https://freedomflight.jp/skyrunner` | Sunset Skyrunner (ブラウザ・フライトゲーム、6 自由度飛行力学 + HUD + コックピット視点。リング・ラン / エアレース / 着陸の 3 モード)。テンプレを通さない静的 1 ページ | `skyrunner_page()` / [app/static/skyrunner/](../../../app/static/skyrunner/) (`index.html` + `game.js` + `flightmodel.js` + `world.js` (地形・島の飛行場・レースコース) + `aircraft.js` (自機の機体モデル) + `f15model.js` (自機の形状データ。SunsetSkyrunner で Blender から書き出したもの) + `racer.js` (レース機) + `cockpit.js` (コックピットの内装) + `sound.js` (合成音))、テスト [tests/skyrunner/flightmodel.test.js](../../../tests/skyrunner/flightmodel.test.js) / [tests/skyrunner/world.test.js](../../../tests/skyrunner/world.test.js) |
 | `https://freedomflight.jp/healthz` | ヘルスチェック (JSON) | `healthz()` |
-| `https://line.iyakusai.com/webhook` | 医薬祭 公式LINE の Webhook 受け口 (他のパスは 404) | Caddy reverse_proxy → `IYAKUSAI_LINE_WEBHOOK_UPSTREAM` |
 | `https://sneaker.freedomflight.jp/` | Sneaker (Live Map) — 実体は姉妹 repo の `ffs-sneaklardooon:7788` | Caddy reverse_proxy |
 | `https://lardoon.freedomflight.jp/` | Lardoon (Tacview archive) — 実体は `ffs-sneaklardooon:3883` | Caddy reverse_proxy |
 
@@ -142,7 +141,6 @@ F5 連打で upstream (DCSSB / postgres) に負荷を掛けないよう、HTTP h
 | `sneaker.freedomflight.jp` | reverse_proxy `ffs-sneaklardooon:7788` |
 | `lardoon.freedomflight.jp` | reverse_proxy `ffs-sneaklardooon:3883` |
 | `gravitymap.freedomflight.jp` | file_server `/srv/gravitymap/` |
-| `line.iyakusai.com` | `/webhook` だけ reverse_proxy `{$IYAKUSAI_LINE_WEBHOOK_UPSTREAM}`、他は 404 |
 | `:80` catch-all | 404 (未登録 Host / IP 直打ち) |
 
 ### LAN 内の転送先 (.env)
@@ -153,7 +151,6 @@ LAN 内の別ホストにある Webhook 受け口は Caddyfile に直書きせ�
 |---|---|
 | `HERMES_LINE_WEBHOOK_UPSTREAM` | `freedomflight.jp/line/webhook` |
 | `HERMES_GCAL_WEBHOOK_UPSTREAM` | `freedomflight.jp/google/calendar/watch` |
-| `IYAKUSAI_LINE_WEBHOOK_UPSTREAM` | `line.iyakusai.com/webhook` |
 
 ★ Caddy 自体は変数が空でもエラーにならず起動し、その経路が 503 (no upstreams
 available) を返し続ける。compose の必須指定を外さないこと。

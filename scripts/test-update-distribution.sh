@@ -156,7 +156,7 @@ check "no pass files -> 401" 401 "$(code -u dev-bob:bobpass "$B/updates/eddiepdf
 # --- Caddyfile 全体の検査 (上流の宛先はダミー)
 docker run --rm -v "$REPO/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$WORK/empty-passes:/etc/caddy/update-passes:ro" \
   -e HERMES_LINE_WEBHOOK_UPSTREAM=127.0.0.1:1 -e HERMES_GCAL_WEBHOOK_UPSTREAM=127.0.0.1:2 \
-  -e IYAKUSAI_LINE_WEBHOOK_UPSTREAM=127.0.0.1:3 "$IMAGE" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile \
+  "$IMAGE" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile \
   > "$WORK/validate.log" 2>&1 && valid=0 || valid=$?
 check "full Caddyfile validates" 0 "$valid"
 [ "$valid" = 0 ] || tail -5 "$WORK/validate.log"
@@ -171,7 +171,7 @@ printf 'http://local.test:8080 {\n\trespond "local site" 200\n}\n' > "$WORK/loca
 chmod -R a+rX "$WORK/local" "$WORK/full.Caddyfile"
 docker rm -f "$NAME" >/dev/null
 docker run -d --name "$NAME" -p "127.0.0.1:$PORT:8080" \
-  -e HERMES_LINE_WEBHOOK_UPSTREAM=127.0.0.1:1 -e HERMES_GCAL_WEBHOOK_UPSTREAM=127.0.0.1:2 -e IYAKUSAI_LINE_WEBHOOK_UPSTREAM=127.0.0.1:3 \
+  -e HERMES_LINE_WEBHOOK_UPSTREAM=127.0.0.1:1 -e HERMES_GCAL_WEBHOOK_UPSTREAM=127.0.0.1:2 \
   -v "$WORK/full.Caddyfile:/etc/caddy/Caddyfile:ro" -v "$WORK/updates:/srv/updates:ro" \
   -v "$WORK/passes:/etc/caddy/update-passes:ro" -v "$WORK/local:/etc/caddy/local:ro" \
   -v "$REPO/caddy/updates-index:/srv/updates-index:ro" "$IMAGE" >/dev/null

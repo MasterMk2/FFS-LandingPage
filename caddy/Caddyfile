@@ -18,12 +18,10 @@
 #       → ffs-website:8000 (FastAPI) + パス振り分けのサブアプリ (/gca/ 等)
 #   sneaker / lardoon / casttac / gravitymap .freedomflight.jp
 #       → 各サブドメインのブロック
-#   line.iyakusai.com
-#       → 公式LINE の Webhook 受け口 (/webhook のみ)
 #   catch-all (未登録ホスト / IP 直打ち on :80)
 #       → 404
 #
-#   iyakusai.com / www.iyakusai.com / 2025.iyakusai.com は公開 DNS が別ホストを
+#   iyakusai.com とその www. / 2025. / line. は公開 DNS が別ホストを
 #   向いていて、ここには届かないのでブロックを置かない (置くと検証できない名前の
 #   証明書取得を試み続けるだけになる)。リポジトリの iyakusai/ はコンテンツの
 #   原本として残している。
@@ -321,7 +319,7 @@ freedomflight.jp {
 	#   LINE → :443 → [router NAPT] → ffs-caddy → HERMES_LINE_WEBHOOK_UPSTREAM
 	#   受け口の実体は LAN 内の別ホストのゲートウェイ。
 	#   転送先の host:port は .env の HERMES_LINE_WEBHOOK_UPSTREAM で与える。
-	#   line.iyakusai.com (医薬祭の取り込み口) とは別物。あちらは収集、これは対話。
+	#   医薬祭の取り込み口 (line.iyakusai.com。別ホスト) とは別物。あちらは収集、これは対話。
 	#
 	# ★ 署名検証は「届いたバイト列そのもの」に対して行う。ボディを書き換える
 	#   ディレクティブをこのブロックに足すと、署名が必ず不一致になって全通信が
@@ -501,27 +499,6 @@ gravitymap.freedomflight.jp {
 
 :80 {
 	respond "Not Found" 404
-}
-
-###############################################################################
-# 公式LINE(@553herww)の Webhook 受け口
-#   LINE → :443 → [router NAPT] → ffs-caddy → IYAKUSAI_LINE_WEBHOOK_UPSTREAM
-#   受け口の実体は LAN 内の別ホストの取り込みサービス。
-#   転送先の host:port は .env の IYAKUSAI_LINE_WEBHOOK_UPSTREAM で与える。
-#   ★ 独立したサブドメインにしてあるのは、iyakusai.com が XREA へ移っても
-#      この経路が生き残るようにするため(道連れになると受信が無音で止まる)
-###############################################################################
-line.iyakusai.com {
-	import security_headers
-	# 外に出すのは /webhook だけ。受け口の他のパスは認証付きでも
-	# インターネットからは触らせない。
-	handle /webhook {
-		reverse_proxy {$IYAKUSAI_LINE_WEBHOOK_UPSTREAM}
-	}
-	handle {
-		respond 404
-	}
-	log
 }
 
 # このサーバーだけのサイトブロック (git 管理外、freedomflight.jp の中の経路と同じ FFS_CADDY_LOCAL_DIR)。

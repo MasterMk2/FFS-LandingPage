@@ -48,6 +48,34 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July",
 
 ITEMS: list[dict] = [
     {
+        "id": "2027-01-01-campaign-tactical-commander",
+        "date": "2027-01-01",
+        "category": "server",
+        "title": {
+            "ja": "キャンペーンに Tactical Commander の枠を足し、守備の陣地を作り直しました",
+            "en": "The campaign now has Tactical Commander slots and rebuilt base defenses",
+        },
+        "body": {
+            "ja": [
+                "試験中の PvPvE キャンペーン「FFS Campaign test」に、Tactical Commander の枠を両陣営に 4 つずつ足しました。"
+                "Combined Arms を持っている人は、F10 の地図で味方の地上部隊を動かしたり、車両を自分で運転したりできます。",
+                "拠点を守る部隊は、円く並べるのをやめ、戦車や装甲車の組とレーダーのある防空の陣地に分けて、平らで開けた所に置くようにしました。",
+                "攻撃部隊と補給の車列は、滑走路を避けて走るようになりました。滑走路に残骸が残って、AI の機体が離着陸できなくなるのを減らすためです。",
+                "どれも試験中です。動かせない、部隊の様子がおかしいなど、気づいたことがあれば、Discord の pvpve-chat で教えてください。",
+            ],
+            "en": [
+                "\"FFS Campaign test\", the PvPvE campaign we are testing, now has four Tactical Commander slots on each side. "
+                "If you own Combined Arms, you can move friendly ground units on the F10 map or drive a vehicle yourself.",
+                "Base defenses no longer stand in a ring. They are split into groups of tanks and armored vehicles and an air defense site with its radars, placed on flat, open ground.",
+                "Attack groups and supply convoys now drive around runways, so that wrecks are less likely to stop AI aircraft from taking off and landing.",
+                "All of this is still being tested. If you cannot move units, or something looks odd, please tell us in pvpve-chat on Discord.",
+            ],
+        },
+        "links": [
+            {"href": "/campaign#tc", "ja": "Tactical Commander の説明", "en": "About Tactical Commander"},
+        ],
+    },
+    {
         "id": "2026-12-30-web-gca-scope",
         "date": "2026-12-30",
         "category": "tool",

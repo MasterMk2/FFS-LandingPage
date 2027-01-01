@@ -45,14 +45,14 @@
       試験中なので、仕様や数値は予告なく変わり、戦況が巻き戻ることもあります。
       入り方と SRS などのポートは<a href="/guide#connect">プレイヤーガイド</a>にあります。
     </p>
-    <p class="guide-meta subtle">最終更新: 2026-12-30</p>
+    <p class="guide-meta subtle">最終更新: 2027-01-01</p>
     {% else %}
     <p class="subtle">
       This page explains the campaign being tested on the "FFS Campaign test" server, where Blue and Red fight over bases.
       It is still being tested: rules and numbers may change without notice, and progress may be rolled back.
       For how to join, and the SRS and other ports, see the <a href="/guide#connect">Player Guide</a>.
     </p>
-    <p class="guide-meta subtle">Last updated: 2026-12-30</p>
+    <p class="guide-meta subtle">Last updated: 2027-01-01</p>
     {% endif %}
   </header>
 
@@ -85,13 +85,13 @@
     <h3>{% if ja %}1. まず何をすればいいか{% else %}1. What to do first{% endif %}</h3>
     {% if ja %}
     <ul class="guide-list">
-      <li>青 (BLUE) と赤 (RED) が、コーカサスの飛行場・FARP・前哨 (13 か所) を奪い合います。地上の部隊は両陣営とも AI が動かします。</li>
+      <li>青 (BLUE) と赤 (RED) が、コーカサスの飛行場・FARP・前哨 (13 か所) を奪い合います。地上の部隊は両陣営とも AI が動かします (Combined Arms を持っている人は、<a href="#tc">Tactical Commander</a> から動かせます)。</li>
       <li>プレイヤーの仕事は、<strong>味方の地上部隊の攻撃を空から支えること</strong>と、<strong>敵の守備や進軍中の部隊を減らすこと</strong>です。空戦・対地攻撃・敵の防空つぶし・ヘリでの兵員輸送のどれで参加しても構いません。</li>
       <li>迷ったら、自陣営の飛行場から出撃してください。20〜50 秒後に、その機体に合う<strong>任務</strong>が 2 つまで出ます (合う任務が無いときは出ません。ラウンドが始まってからの数分は、輸送ヘリのほかには任務がありません。F-15C には、レーダーに敵機が映っていないと、任務の代わりに、敵の AI の戦闘機が離陸する時刻の目安が出ます。C-130J など、任務の無い機体もあります)。後から見るときは F10 →「FFS Campaign」→「任務」。受ける操作は無く、そのまま向かって構いません。ほかの人と同じ任務に行っても大丈夫です。</li>
     </ul>
     {% else %}
     <ul class="guide-list">
-      <li>Blue and Red fight over 13 airbases, FARPs and outposts in the Caucasus. AI drives the ground forces on both sides.</li>
+      <li>Blue and Red fight over 13 airbases, FARPs and outposts in the Caucasus. AI drives the ground forces on both sides (if you own Combined Arms, you can command them from a <a href="#tc">Tactical Commander</a> slot).</li>
       <li>Your job is to <strong>support friendly ground attacks from the air</strong> and to <strong>wear down enemy garrisons and units on the move</strong>. Join in any way you like: air-to-air, ground attack, SEAD, or troop transport by helicopter.</li>
       <li>Not sure where to go? Take off from one of your side's airbases. 20 to 50 seconds after you spawn, you get up to two <strong>tasks</strong> that suit your aircraft (nothing appears if there is no task for you at that moment; in the first few minutes of a round, only transport helicopters have any. In the F-15C, when no enemy aircraft are on radar, you get a rough time for when enemy AI fighters take off instead. Some aircraft, such as the C-130J, have no tasks). To see them later, open F10 → "FFS Campaign" → "Tasks". There is nothing to accept, so just head there. It is fine to go for the same task as someone else.</li>
     </ul>
@@ -132,8 +132,24 @@
     </div>
     {% if ja %}
     <p class="guide-warn">自陣営が持っていない拠点から出撃すると、機体が消されて観戦に戻されます。</p>
+    <h4 id="tc">Tactical Commander (Combined Arms を持っている人。試験中)</h4>
+    <ul class="guide-list">
+      <li>両陣営に 4 枠ずつあります。F10 の地図で味方の地上部隊 (守備・攻撃部隊・補給の車列) を選んで動かしたり、車両を自分で運転したりできます。</li>
+      <li>指示が無い部隊は、今までどおり AI が動かします。守備を拠点の外へ全部出すと、約 30 秒でその拠点は中立になります。</li>
+      <li>向かっている途中の攻撃部隊と補給の車列は、10 分ほど同じ所に止めておくと、AI がもう一度拠点へ向かわせます。そこからさらに 10 分動かないと、引き揚げて消えます。拠点に着いた部隊には、残った敵へ向かう指示が AI からも出ます。</li>
+      <li>滑走路の上で車両が壊れると、残骸が片付くまで AI の機体が離着陸できません。滑走路はなるべく通らないでください。</li>
+      <li>F10 の「FFS Campaign」のメニューは出ません。車両で倒した分は、戦果の点になりません。</li>
+    </ul>
     {% else %}
     <p class="guide-warn">If you spawn at a base your side does not hold, your aircraft is removed and you are sent back to spectators.</p>
+    <h4 id="tc">Tactical Commander (needs Combined Arms; being tested)</h4>
+    <ul class="guide-list">
+      <li>Each side has four slots. On the F10 map you can select friendly ground units (garrisons, attack groups and supply convoys) and move them, or drive a vehicle yourself.</li>
+      <li>Units without orders from you keep following the AI. If you move the whole garrison out of a base, the base turns neutral after about 30 seconds.</li>
+      <li>If an attack group or supply convoy on its way stays in one place for about 10 minutes, the AI sends it toward the base again. If it still has not moved after another 10 minutes, it is withdrawn and disappears. Once a group has reached the base, the AI also orders it toward any enemies left there.</li>
+      <li>A vehicle destroyed on a runway stops AI aircraft from taking off and landing until the wreck is cleared, so please keep off runways where you can.</li>
+      <li>The "FFS Campaign" F10 menu does not appear in this role, and kills made with vehicles do not earn points.</li>
+    </ul>
     {% endif %}
   </section>
 
